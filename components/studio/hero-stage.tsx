@@ -72,9 +72,11 @@ export function HeroStage({ ready }: { ready: boolean }) {
       <div className="hero-content flex flex-1 flex-col items-center justify-center pb-10 pt-28 text-center">
         <h1
           id="hero-title"
-          aria-label="We design brands, products, websites, systems and motion."
           className="px-4 font-heading text-[clamp(2.5rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-rc-paper"
         >
+          {/* The sentence screen readers and search engines get; the rolling
+              words below are visual only. */}
+          <span className="sr-only">We design brands, products, websites, systems and motion.</span>
           <span aria-hidden="true" className="hero-line block">We design</span>
           <span aria-hidden="true" className="block overflow-clip pb-[0.06em]">
             <span className="hero-roller relative inline-flex h-[1.04em] overflow-clip align-bottom">

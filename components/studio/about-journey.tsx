@@ -55,10 +55,12 @@ export function AboutJourney() {
               x: () => -distance(),
               ease: "none",
               scrollTrigger: {
-                trigger: ".aj-timeline",
+                // Pin a margin-free wrapper, not the section itself: pinning the
+                // section registered as a full-screen layout shift (CLS ~1).
+                trigger: ".aj-pin",
                 start: "top top",
                 end: () => `+=${distance()}`,
-                pin: true,
+                pin: ".aj-pin",
                 scrub: 0.8,
                 invalidateOnRefresh: true,
               },
@@ -145,6 +147,7 @@ export function AboutJourney() {
       <ThreeLapCircuit />
 
       {/* 3. Timeline: horizontal on wide screens */}
+      <div className="aj-pin">
       <section aria-labelledby="aj-timeline-title" className="aj-timeline relative overflow-clip bg-rc-paper py-24 md:flex md:h-[100svh] md:flex-col md:justify-center md:py-0">
         <h2 id="aj-timeline-title" className="mx-auto w-full max-w-6xl px-4 font-heading text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-rc-night sm:px-6 lg:px-8">
           The road so far.
@@ -208,6 +211,7 @@ export function AboutJourney() {
           })}
         </ol>
       </section>
+      </div>
 
       {/* 4. Why RCintel */}
       <section aria-labelledby="aj-why-title" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-40 lg:px-8">

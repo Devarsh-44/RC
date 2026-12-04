@@ -16,6 +16,7 @@ import { setCurtainActive } from "@/lib/horizon";
  *  4. Lights out: all five go dark at once, and the columns race away
  *     downward, left to right, uncovering the new page.
  *
+ * The browser's Back and Forward buttons skip it (they are not clicks).
  * Only transforms and opacity animate (no blur, no clip-path), so it holds
  * 60fps on phones. Project thumbnails ([data-morph-src]) and colour-flood
  * links ([data-flood]) keep their own transitions.
@@ -97,14 +98,14 @@ export function Horizon() {
       gsap.set(lights, { opacity: 0, scale: 0.4 });
       gsap.set(l, { opacity: 0, yPercent: 60 });
 
-      const step = 0.13;
+      const step = 0.06; // tight cadence: the whole cover takes ~0.7s
       gsap
         .timeline()
         // 1. gantry drops in, left to right
-        .to(cols, { yPercent: 0, duration: 0.55, ease: "expo.out", stagger: step })
+        .to(cols, { yPercent: 0, duration: 0.45, ease: "expo.out", stagger: step })
         // 2. one light per column as it lands
-        .to(lights, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(3)", stagger: step }, 0.22)
-        .to(l, { opacity: 1, yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.35)
+        .to(lights, { opacity: 1, scale: 1, duration: 0.14, ease: "back.out(3)", stagger: step }, 0.14)
+        .to(l, { opacity: 1, yPercent: 0, duration: 0.4, ease: "expo.out" }, 0.2)
         .add(async () => {
           router.push(url.pathname + url.search + url.hash);
           await waitForPath(url.pathname);
@@ -113,7 +114,7 @@ export function Horizon() {
 
           gsap
             .timeline({
-              delay: 0.15,
+              delay: 0.05,
               onComplete: () => {
                 setCurtainActive(false);
                 gsap.set(r, { visibility: "hidden" });
@@ -121,9 +122,9 @@ export function Horizon() {
               },
             })
             // 4. lights out, all at once, then the columns race away
-            .to(lights, { opacity: 0, scale: 0.85, duration: 0.08, ease: "none" })
-            .to(l, { opacity: 0, yPercent: -40, duration: 0.25, ease: "power2.in" }, 0.05)
-            .to(cols, { yPercent: 101, duration: 0.7, ease: "expo.inOut", stagger: 0.07 }, 0.18);
+            .to(lights, { opacity: 0, scale: 0.85, duration: 0.06, ease: "none" })
+            .to(l, { opacity: 0, yPercent: -40, duration: 0.2, ease: "power2.in" }, 0.03)
+            .to(cols, { yPercent: 101, duration: 0.55, ease: "expo.inOut", stagger: 0.04 }, 0.1);
         });
     };
 

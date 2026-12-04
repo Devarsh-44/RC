@@ -193,7 +193,7 @@ export function WorkWheel() {
             </p>
             <Link
               href={`/work/${study.slug}`}
-              className="pointer-events-auto mt-4 inline-flex items-center gap-1.5 text-sm text-rc-night underline decoration-rc-night/30 underline-offset-4 hover:decoration-rc-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue"
+              className="pointer-events-auto mt-2 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm text-rc-night underline decoration-rc-night/30 underline-offset-4 hover:decoration-rc-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue"
             >
               View case study
               <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />

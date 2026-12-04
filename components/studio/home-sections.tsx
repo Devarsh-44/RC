@@ -79,7 +79,7 @@ export function ServicesStack() {
                     const st = CASE_STUDIES.find((c) => c.slug === slug);
                     if (!st) return null;
                     return (
-                      <Link key={slug} href={`/work/${slug}`} className="inline-flex items-center gap-1.5 text-rc-night underline decoration-rc-night/25 underline-offset-4 hover:decoration-rc-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
+                      <Link key={slug} href={`/work/${slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-rc-night underline decoration-rc-night/25 underline-offset-4 hover:decoration-rc-night md:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
                         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full ring-1 ring-rc-night/15" style={{ backgroundColor: st.accent.bg }} />
                         {st.shortTitle}
                       </Link>

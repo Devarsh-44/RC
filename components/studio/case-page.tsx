@@ -252,7 +252,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
             {study.links
               .filter((l) => l !== live)
               .map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-sm underline decoration-rc-night/30 underline-offset-4 hover:decoration-rc-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue">
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline decoration-rc-night/30 underline-offset-4 md:min-h-0 hover:decoration-rc-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue">
                   {l.label}
                 </a>
               ))}

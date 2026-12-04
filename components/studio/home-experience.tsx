@@ -35,7 +35,7 @@ export function HomeExperience() {
           </div>
 
           <CaseCollage studies={CASE_STUDIES} title="Selected work" kicker="Five projects, each told end to end" />
-          <div className="-mt-10 mb-24 flex justify-center">
+          <div className="relative z-10 -mt-10 mb-24 flex justify-center">
             <Link
               href="/work"
               className="rc-pressable inline-flex h-11 items-center rounded-full bg-rc-night px-6 text-sm font-medium text-rc-paper hover:bg-rc-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"

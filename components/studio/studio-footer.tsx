@@ -42,24 +42,24 @@ export function StudioFooter() {
             <h4 className="text-sm text-rc-almond">
               Studio
             </h4>
-            <ul className="space-y-2.5 text-sm text-rc-blue-300">
+            <ul className="text-sm text-rc-blue-300 md:space-y-2.5">
               <li>
-                <Link href="/work" className="transition-colors hover:text-rc-paper">
+                <Link href="/work" className="inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper">
                   Case studies
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="transition-colors hover:text-rc-paper">
+                <Link href="/services" className="inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper">
                   Services
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="transition-colors hover:text-rc-paper">
+                <Link href="/about" className="inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper">
                   About
                 </Link>
               </li>
               <li>
-                <Link href="/work/rcintel-brand-system" className="transition-colors hover:text-rc-paper">
+                <Link href="/work/rcintel-brand-system" className="inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper">
                   Brand Kit v2.0
                 </Link>
               </li>
@@ -71,29 +71,21 @@ export function StudioFooter() {
             <h4 className="text-sm text-rc-almond">
               Direct Contact
             </h4>
-            <ul className="space-y-2.5 text-sm text-rc-blue-300">
+            <ul className="text-sm text-rc-blue-300 md:space-y-2.5">
               <li>
                 <a
                   href={`mailto:${STUDIO_INFO.email}`}
-                  className="text-rc-paper underline decoration-rc-blue/50 underline-offset-4 transition-colors hover:decoration-rc-almond"
+                  className="inline-flex min-h-11 items-center md:min-h-0 text-rc-paper underline decoration-rc-blue/50 underline-offset-4 transition-colors hover:decoration-rc-almond"
                 >
                   {STUDIO_INFO.email}
                 </a>
               </li>
-              <li>
-                <a
-                  href={`mailto:${STUDIO_INFO.founderEmail}`}
-                  className="transition-colors hover:text-rc-paper"
-                >
-                  {STUDIO_INFO.founderEmail}
-                </a>
-              </li>
-              <li className="flex items-center gap-4 pt-1">
+              <li className="flex flex-wrap items-center gap-x-5 md:gap-4 md:pt-1">
                 <a
                   href={STUDIO_INFO.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors hover:text-rc-paper"
+                  className="inline-flex min-h-11 items-center md:min-h-0 text-sm transition-colors hover:text-rc-paper"
                 >
                   GitHub
                 </a>
@@ -101,7 +93,7 @@ export function StudioFooter() {
                   href={STUDIO_INFO.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors hover:text-rc-paper"
+                  className="inline-flex min-h-11 items-center md:min-h-0 text-sm transition-colors hover:text-rc-paper"
                 >
                   LinkedIn
                 </a>
@@ -109,7 +101,7 @@ export function StudioFooter() {
                   href={STUDIO_INFO.portfolio}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors hover:text-rc-paper"
+                  className="inline-flex min-h-11 items-center md:min-h-0 text-sm transition-colors hover:text-rc-paper"
                 >
                   DevarshKotak.com
                 </a>

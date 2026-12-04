@@ -81,7 +81,9 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
         const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", el);
         const mid = (cards.length - 1) / 2;
-        const spot = (i: number) => SPOTS[i % SPOTS.length];
+        // Even spacing by count (not fixed spots), so neighbours only touch at
+        // the corners: whichever card you click is the one you see.
+        const spot = (i: number) => ({ ...SPOTS[i % SPOTS.length], x: (i - mid) * 0.2 });
         gsap.set(cards, { xPercent: -50, yPercent: -50 });
         if (prefersReducedMotion()) {
           cards.forEach((c, i) => gsap.set(c, { x: () => spot(i).x * stage.offsetWidth, y: () => spot(i).y * stage.offsetHeight, rotation: spot(i).r }));
@@ -142,7 +144,7 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
             key={s.slug}
             data-card
             className={cn(
-              "md:absolute md:left-1/2 md:top-1/2 md:w-[clamp(190px,21vw,290px)]",
+              "md:absolute md:left-1/2 md:top-1/2 md:w-[clamp(150px,17vw,240px)]",
               i % 2 ? "rotate-[3deg] md:rotate-0" : "-rotate-[3deg] md:rotate-0"
             )}
             style={{ zIndex: i + 1 }}
