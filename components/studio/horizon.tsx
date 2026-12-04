@@ -6,18 +6,19 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { setCurtainActive } from "@/lib/horizon";
 
 /**
- * Morph page transition (replaces the old horizon gradient curtain).
+ * "Lights out" page transition, after a Formula 1 race start.
  *
- *  - Cover: the link you tapped becomes the transition. A night-slate panel
- *    starts as that link's exact shape (position, size, corner radius) and
- *    grows to fill the screen, with the destination's name in the middle.
- *  - The route changes under the panel.
- *  - Reveal: the panel shrinks into the floating nav pill, which has the same
- *    colour, so it reads as the page "docking" into the nav, then dissolves.
+ *  1. Five gantry columns drop in from the top, left to right, closing over
+ *     the page like shutters. Each carries a light pod.
+ *  2. As each column lands its red light comes on: one, two, three, four,
+ *     five, with the destination's name underneath.
+ *  3. The route changes behind the gantry.
+ *  4. Lights out: all five go dark at once, and the columns race away
+ *     downward, left to right, uncovering the new page.
  *
- * Only `clip-path: inset(...)` and opacity animate: no blur, no filters, so it
- * holds up on phones. Project thumbnails ([data-morph-src]) and colour-flood
- * links ([data-flood]) are left to their own transitions.
+ * Only transforms and opacity animate (no blur, no clip-path), so it holds
+ * 60fps on phones. Project thumbnails ([data-morph-src]) and colour-flood
+ * links ([data-flood]) keep their own transitions.
  * Mounted once in the root layout, so it survives every navigation.
  */
 
@@ -35,34 +36,10 @@ function labelFor(path: string) {
   return "RCintel";
 }
 
-type Box = { top: number; left: number; width: number; height: number; radius: number };
-
-function inset(b: Box) {
-  const r = Math.min(b.radius, b.height / 2, b.width / 2);
-  const right = innerWidth - b.left - b.width;
-  const bottom = innerHeight - b.top - b.height;
-  return `inset(${b.top}px ${right}px ${bottom}px ${b.left}px round ${r}px)`;
-}
-
-function boxOf(el: Element | null, fallbackRadius = 16): Box | null {
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return null;
-  const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || fallbackRadius;
-  return { top: r.top, left: r.left, width: r.width, height: r.height, radius };
-}
-
-/** A small pill in the middle of the screen, for links we can't measure. */
-function centreBox(): Box {
-  const w = Math.min(220, innerWidth * 0.5);
-  return { top: innerHeight / 2 - 24, left: innerWidth / 2 - w / 2, width: w, height: 48, radius: 24 };
-}
-
-const FULL = (): Box => ({ top: 0, left: 0, width: innerWidth, height: innerHeight, radius: 0 });
+const COLUMNS = 5;
 
 export function Horizon() {
   const root = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -109,39 +86,44 @@ export function Horizon() {
       setCurtainActive(true);
       router.prefetch(url.pathname);
 
-      const p = panel.current!;
       const r = root.current!;
+      const cols = r.querySelectorAll<HTMLElement>(".lo-col");
+      const lights = r.querySelectorAll<HTMLElement>(".lo-light");
       const l = label.current!;
       l.textContent = labelFor(url.pathname);
 
-      const from = boxOf(a) ?? centreBox();
       gsap.set(r, { visibility: "visible" });
-      gsap.set(p, { clipPath: inset(from), opacity: 1 });
+      gsap.set(cols, { yPercent: -101 });
+      gsap.set(lights, { opacity: 0, scale: 0.4 });
+      gsap.set(l, { opacity: 0, yPercent: 60 });
 
+      const step = 0.13;
       gsap
         .timeline()
-        .to(p, { clipPath: inset(FULL()), duration: 0.7, ease: "expo.inOut" })
-        .fromTo(l, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.45, ease: "expo.out" }, "-=0.25")
+        // 1. gantry drops in, left to right
+        .to(cols, { yPercent: 0, duration: 0.55, ease: "expo.out", stagger: step })
+        // 2. one light per column as it lands
+        .to(lights, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(3)", stagger: step }, 0.22)
+        .to(l, { opacity: 1, yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.35)
         .add(async () => {
           router.push(url.pathname + url.search + url.hash);
           await waitForPath(url.pathname);
-          // two frames so the new page has painted under the panel
+          // two frames so the new page has painted under the gantry
           await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 
-          const pill = boxOf(document.querySelector("header nav"), 999);
-          const done = () => {
-            setCurtainActive(false);
-            gsap.set(r, { visibility: "hidden" });
-            gsap.set(p, { clearProps: "clipPath,opacity" });
-            busy.current = false;
-          };
-          const tl = gsap.timeline({ onComplete: done });
-          tl.to(l, { opacity: 0, yPercent: -30, duration: 0.25, ease: "power2.in" });
-          if (pill) {
-            tl.to(p, { clipPath: inset(pill), duration: 0.75, ease: "expo.inOut" }, "-=0.05").to(p, { opacity: 0, duration: 0.25, ease: "power1.out" });
-          } else {
-            tl.to(p, { clipPath: inset({ ...FULL(), height: 0 }), duration: 0.7, ease: "expo.inOut" }, "-=0.05");
-          }
+          gsap
+            .timeline({
+              delay: 0.15,
+              onComplete: () => {
+                setCurtainActive(false);
+                gsap.set(r, { visibility: "hidden" });
+                busy.current = false;
+              },
+            })
+            // 4. lights out, all at once, then the columns race away
+            .to(lights, { opacity: 0, scale: 0.85, duration: 0.08, ease: "none" })
+            .to(l, { opacity: 0, yPercent: -40, duration: 0.25, ease: "power2.in" }, 0.05)
+            .to(cols, { yPercent: 101, duration: 0.7, ease: "expo.inOut", stagger: 0.07 }, 0.18);
         });
     };
 
@@ -150,12 +132,27 @@ export function Horizon() {
   }, [router]);
 
   return (
-    <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90]">
-      <div ref={panel} className="absolute inset-0 flex items-center justify-center bg-rc-night will-change-[clip-path]">
-        <p
-          ref={label}
-          className="font-heading text-[clamp(2rem,5vw,4rem)] font-semibold tracking-[-0.04em] text-rc-paper opacity-0"
-        />
+    <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90] overflow-clip">
+      <div className="absolute inset-0 flex">
+        {Array.from({ length: COLUMNS }, (_, i) => (
+          <div
+            key={i}
+            className={`lo-col relative -mr-px h-full flex-1 will-change-transform ${i % 2 ? "bg-rc-deep" : "bg-rc-night"}`}
+          >
+            {/* the gantry beam each pod hangs from */}
+            <span className="absolute inset-x-0 top-[30%] h-1.5 bg-black/25" />
+            {/* light pod: an unlit lamp above a red one */}
+            <span className="absolute left-1/2 top-[30%] flex -translate-x-1/2 flex-col items-center gap-[clamp(6px,1.2vw,12px)] rounded-full bg-black/45 p-[clamp(6px,1vw,10px)] ring-1 ring-white/5">
+              <span className="block size-[clamp(20px,4.2vw,46px)] rounded-full bg-white/[0.06]" />
+              <span className="relative block size-[clamp(20px,4.2vw,46px)] rounded-full bg-white/[0.06]">
+                <span className="lo-light absolute inset-0 rounded-full bg-[var(--rc-case-ri360)] shadow-[0_0_24px_6px_rgba(211,40,44,0.55)]" />
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-x-0 top-[58%] flex justify-center overflow-clip px-6">
+        <p ref={label} className="font-heading text-[clamp(2rem,6vw,4.5rem)] font-semibold tracking-[-0.04em] text-rc-paper" />
       </div>
     </div>
   );

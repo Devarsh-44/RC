@@ -101,6 +101,34 @@ export function HeroReel({ ready }: { ready: boolean }) {
       const faces = gsap.utils.toArray<HTMLElement>(".rc-reel-face", root);
       const leds = gsap.utils.toArray<HTMLElement>(".rc-reel-led", root);
       let tl: gsap.core.Timeline | null = null;
+      let loop: gsap.core.Tween | null = null;
+      let io: IntersectionObserver | null = null;
+
+      // Phones: once the cards have fanned out, the row keeps gliding
+      // sideways as an endless loop, so every card passes through view.
+      // Each card wraps from the left edge back round to the right.
+      const startLoop = () => {
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
+        const list = root.querySelector("ul")!;
+        const gap = parseFloat(getComputedStyle(list).columnGap) || 12;
+        const total = items.reduce((sum, el) => sum + el.offsetWidth + gap, 0);
+        // Measured once (transforms are clear at this point), never per frame.
+        const wraps = new Map(
+          items.map((el) => {
+            const left = el.getBoundingClientRect().left;
+            return [el, gsap.utils.wrap(-left - el.offsetWidth, total - left - el.offsetWidth)] as const;
+          })
+        );
+        loop = gsap.to(items, {
+          x: `-=${total}`,
+          duration: total / 42,
+          ease: "none",
+          repeat: -1,
+          modifiers: { x: (x: string, target: HTMLElement) => `${wraps.get(target)!(parseFloat(x))}px` },
+        });
+        io = new IntersectionObserver(([e]) => (e.isIntersecting ? loop?.play() : loop?.pause()));
+        io.observe(root);
+      };
       // Hold every card invisible until the shuffle has measured and starts.
       gsap.set(items, { opacity: 0 });
 
@@ -112,6 +140,7 @@ export function HeroReel({ ready }: { ready: boolean }) {
           delay: 0.1,
           onComplete: () => {
             gsap.set(items, { clearProps: "transform,opacity" });
+            startLoop();
           },
         });
 
@@ -167,7 +196,11 @@ export function HeroReel({ ready }: { ready: boolean }) {
       });
       ro.observe(center);
 
-      return () => ro.disconnect();
+      return () => {
+        ro.disconnect();
+        io?.disconnect();
+        loop?.kill();
+      };
     },
     { scope: stage, dependencies: [ready] }
   );
