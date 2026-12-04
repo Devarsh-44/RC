@@ -16,6 +16,9 @@ import { useGSAP } from "@gsap/react";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip, Observer, MotionPathPlugin);
   gsap.defaults({ ease: "expo.out", duration: 0.9 });
+  // Phones resize the viewport as the address bar shows and hides; refreshing
+  // every pin on that made sections jump while scrolling.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 /** Brand curves (mirror the CSS custom properties in globals.css). */

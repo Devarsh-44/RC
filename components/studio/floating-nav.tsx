@@ -37,7 +37,7 @@ export function FloatingNav() {
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 sm:pt-5 pointer-events-none">
         <nav
           aria-label="Primary"
-          className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-full border border-rc-almond/15 bg-rc-night/82 px-3 py-2 backdrop-blur-xl shadow-rc-nav"
+          className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-full border border-rc-almond/15 bg-rc-night/95 px-3 py-2 md:bg-rc-night/82 md:backdrop-blur-xl shadow-rc-nav"
         >
           <Link
             href="/"
@@ -108,7 +108,7 @@ export function FloatingNav() {
       <div
         aria-hidden={!open}
         className={cn(
-          "fixed inset-0 z-40 flex flex-col justify-between bg-rc-night/96 px-6 pb-10 pt-28 backdrop-blur-2xl transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden",
+          "fixed inset-0 z-40 flex flex-col justify-between bg-rc-night/98 px-6 pb-10 pt-28 transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:hidden",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         )}
       >

@@ -48,7 +48,7 @@ const RIBBON_B = ["Designed and built by one person", "From the first sketch to 
 function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; reverse?: boolean }) {
   const row = [...items, ...items, ...items];
   return (
-    <div className="se-ribbon absolute inset-x-[-10%] border-y border-rc-paper/10 bg-rc-paper/[0.06] py-3 backdrop-blur-sm" style={{ rotate: `${tilt}deg` }}>
+    <div className="se-ribbon absolute inset-x-[-10%] border-y border-rc-paper/10 bg-rc-paper/[0.08] py-3" style={{ rotate: `${tilt}deg` }}>
       <div className={cn("rc-marquee flex w-max gap-10 whitespace-nowrap text-sm text-rc-paper/70", reverse && "[animation-direction:reverse]")}>
         {[...row, ...row].map((t, i) => (
           <span key={i} className="flex items-center gap-10">

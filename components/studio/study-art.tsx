@@ -189,7 +189,7 @@ const ART: Record<string, () => React.ReactElement> = {
  * Fills its (positioned, sized, `@container`) parent with the study's artwork:
  * the real screenshot when the study has a `cover`, otherwise the drawn poster.
  */
-export function StudyArt({ study, priority = false }: { study: CaseStudy; priority?: boolean }) {
+export function StudyArt({ study, priority = false, sizes = "(min-width: 1024px) 66vw, 100vw" }: { study: CaseStudy; priority?: boolean; sizes?: string }) {
   if (study.cover) {
     return (
       <Image
@@ -197,7 +197,7 @@ export function StudyArt({ study, priority = false }: { study: CaseStudy; priori
         alt={study.cover.alt}
         fill
         priority={priority}
-        sizes="(min-width: 1024px) 66vw, 100vw"
+        sizes={sizes}
         className="object-cover object-top"
       />
     );

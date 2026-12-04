@@ -42,7 +42,7 @@ export function CaseCard({ study, className, onHover }: { study: CaseStudy; clas
       >
         <h3 className="font-heading text-[clamp(1.35rem,2.1vw,2rem)] font-semibold leading-[0.95] tracking-[-0.045em]">{study.shortTitle}</h3>
         <div className="@container relative min-h-0 flex-1 overflow-clip rounded-[0.9rem]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
-          <StudyArt study={study} />
+          <StudyArt study={study} sizes="(min-width: 768px) 290px, 45vw" />
         </div>
       </article>
     </Link>

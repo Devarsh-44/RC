@@ -97,6 +97,8 @@ export interface CaseStudyFilm {
   caption: string;
   /** Plain-language description of what happens in the film (shown to everyone, read by screen readers). */
   description: string;
+  /** Tiny pre-blurred still for the ambient glow behind the campaign frame. */
+  glow?: string;
   width: number;
   height: number;
 }
@@ -293,6 +295,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         src: "/work/ri360/lights-to-flag.mp4",
         poster: "/work/ri360/lights-to-flag-poster.jpg",
+        glow: "/work/ri360/lights-to-flag-glow.jpg",
         kicker: "Campaign film",
         title: "Lights to flag.",
         caption: "A data-art film about one race, from the start lights to the chequered flag.",

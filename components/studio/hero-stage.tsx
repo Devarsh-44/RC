@@ -60,7 +60,7 @@ export function HeroStage({ ready }: { ready: boolean }) {
   );
 
   return (
-    <section ref={root} className="rc-hero-pending relative isolate flex min-h-[100dvh] flex-col overflow-clip rc-grid-dark" aria-labelledby="hero-title">
+    <section ref={root} className="rc-hero-pending relative isolate flex min-h-[100svh] flex-col overflow-clip rc-grid-dark" aria-labelledby="hero-title">
       <noscript>
         <style>{".rc-hero-pending :is(.hero-line,.hero-roller,.hero-fade,.rc-reel-item){visibility:visible}"}</style>
       </noscript>

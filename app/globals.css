@@ -481,11 +481,9 @@
   80% { transform: translate(7%, 3%); }
   100% { transform: translate(0, 0); }
 }
+/* Static: an animated, blended layer over a playing video made it stutter. */
 .cf-grain {
-  animation: rc-grain 0.9s steps(5) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cf-grain { animation: none; }
+  animation: none;
 }
 
 /* /work wheel (components/studio/work-wheel.tsx).
@@ -511,4 +509,14 @@
 }
 .ww:not(.is-live) .ww-caption {
   display: none;
+}
+
+/* Phones: drop effects that are cheap on a laptop but costly on a phone GPU.
+   - the fixed full-screen grain (re-composited on every scroll frame)
+   - the page-change curtain's blur over a 160vw sheet */
+@media (max-width: 1023px), (pointer: coarse) {
+  .rc-grain-overlay { display: none; }
+}
+@media (max-width: 767px) {
+  .rc-horizon-band { filter: none; }
 }

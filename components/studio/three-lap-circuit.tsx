@@ -29,7 +29,7 @@ const TRACK =
   "M 330 440 L 560 440 C 660 440 705 390 695 325 C 685 262 625 250 585 272 C 545 294 500 276 500 232 C 500 182 560 160 612 140 C 686 112 690 54 628 50 L 300 50 C 218 50 186 92 214 142 C 242 192 300 204 280 252 C 262 300 182 292 140 324 C 88 364 92 440 154 440 Z";
 
 export function ThreeLapCircuit() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [lap, setLap] = useState(-1); // -1: on the grid; 0..2 racing; 3: finished
 
   useGSAP(
@@ -87,7 +87,10 @@ export function ThreeLapCircuit() {
   const current = lap >= 0 && lap < 3 ? LAPS[lap] : lap === 3 ? LAPS[2] : null;
 
   return (
-    <section ref={root} aria-labelledby="tl-title" className="tl relative mx-2 overflow-clip rounded-[2rem] bg-rc-night text-rc-paper sm:mx-4">
+    // The pin goes on this margin-free wrapper: pinning the inset, rounded
+    // section itself made it snap wider (a big layout shift) on phones.
+    <div ref={root} className="tl">
+    <section aria-labelledby="tl-title" className="relative mx-2 overflow-clip rounded-[2rem] bg-rc-night text-rc-paper sm:mx-4">
       <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-8 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Circuit */}
         <div className="relative lg:col-span-7">
@@ -225,5 +228,6 @@ export function ThreeLapCircuit() {
         </div>
       </div>
     </section>
+    </div>
   );
 }

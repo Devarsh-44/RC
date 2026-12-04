@@ -74,13 +74,14 @@ export function SpeedField({ className }: { className?: string }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = rect.width;
       h = rect.height;
+      // Phones: 1x pixels and fewer streaks; the field is soft enough not to need more.
+      dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(160, Math.max(60, (w * h) / 9000)));
+      const count = Math.round(Math.min(160, Math.max(w < 768 ? 36 : 60, (w * h) / (w < 768 ? 14000 : 9000))));
       streaks = Array.from({ length: count }, () => makeStreak(true));
     };
 

@@ -111,7 +111,7 @@ export function AboutJourney() {
   return (
     <div ref={root}>
       {/* 1. Hero */}
-      <section className="mx-auto grid min-h-[100dvh] max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-7">
           <h1 className="aj-title font-heading text-[clamp(3.25rem,9vw,8rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-rc-night">
             From data to design.
@@ -145,7 +145,7 @@ export function AboutJourney() {
       <ThreeLapCircuit />
 
       {/* 3. Timeline: horizontal on wide screens */}
-      <section aria-labelledby="aj-timeline-title" className="aj-timeline relative overflow-clip bg-rc-paper py-24 md:flex md:h-[100dvh] md:flex-col md:justify-center md:py-0">
+      <section aria-labelledby="aj-timeline-title" className="aj-timeline relative overflow-clip bg-rc-paper py-24 md:flex md:h-[100svh] md:flex-col md:justify-center md:py-0">
         <h2 id="aj-timeline-title" className="mx-auto w-full max-w-6xl px-4 font-heading text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-rc-night sm:px-6 lg:px-8">
           The road so far.
         </h2>
