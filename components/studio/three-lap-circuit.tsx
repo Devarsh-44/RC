@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Flag } from "@phosphor-icons/react";
+import Image from "next/image";
+import { Check } from "@phosphor-icons/react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
@@ -189,9 +190,15 @@ export function ThreeLapCircuit() {
                 <p className="text-sm text-rc-blue-300">{lap === 3 ? "Chequered flag" : `Lap ${lap + 1}`}</p>
                 <p className="mt-2 font-heading text-[clamp(3rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]">
                   {lap === 3 ? (
-                    <span className="inline-flex items-center gap-3">
-                      RCintel<span className="text-rc-foil">.</span> <Flag className="h-[0.6em] w-[0.6em] text-rc-almond" weight="fill" />
-                    </span>
+                    <Image
+                      src="/brand/rcintel-signature-foil-for-dark.svg"
+                      alt="RCintel"
+                      width={480}
+                      height={210}
+                      loading="eager"
+                      unoptimized
+                      className="h-[1.6em] w-auto"
+                    />
                   ) : (
                     <>
                       {current.word}
