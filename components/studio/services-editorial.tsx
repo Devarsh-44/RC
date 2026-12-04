@@ -1,0 +1,375 @@
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { CASE_STUDIES, SERVICES } from "@/lib/studio-data";
+import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+
+/** Real captures, in greyscale until they come into focus. */
+const SHOT = {
+  brandStudio: { src: "/work/rcintel-brand-system/screen-studio.webp", alt: "RCintel studio holding page" },
+  safal: { src: "/work/safal-vidyalaya/cover.webp", alt: "Safal Vidyalaya home page" },
+  ri360: { src: "/work/ri360/cover.webp", alt: "RI360 overview page" },
+  brand: { src: "/work/rcintel-brand-system/cover.webp", alt: "RCintel brand case study" },
+  portfolio: { src: "/work/portfolio-v2/cover.webp", alt: "Portfolio v2 hero" },
+  safalPhone: { src: "/work/safal-vidyalaya/phone-life.webp", alt: "Safal Vidyalaya on a phone" },
+  pitWall: { src: "/work/ri360/theme-pit.webp", alt: "RI360 in the pit-wall theme" },
+};
+const SERVICE_SHOT: Record<string, { src: string; alt: string }> = {
+  brand: SHOT.brand,
+  product: SHOT.safal,
+  web: SHOT.portfolio,
+  systems: SHOT.brandStudio,
+  data: SHOT.ri360,
+};
+const START_TYPE: Record<string, string> = { brand: "brand", product: "product", web: "website", systems: "system", data: "data" };
+
+const EVERY_PROJECT = [
+  { title: "One person, start to finish", detail: "The person who designs it builds it, so nothing is lost in a handoff." },
+  { title: "A written brief first", detail: "The problem, who it is for and what done looks like, agreed before work starts." },
+  { title: "Live previews as it grows", detail: "You review real, working pages and screens, not just pictures of them." },
+  { title: "Phone, desktop and accessibility", detail: "Designed for every screen size, with readable contrast and keyboard use checked." },
+  { title: "Every file at handover", detail: "Figma files, code, exported assets and notes on how it all fits together." },
+];
+
+const PROCESS = [
+  { title: "Brief", body: "A short call and a written brief: the problem, who it is for, and what done looks like." },
+  { title: "Shape", body: "Structure, flows and a direction in Figma, reviewed together before anything is polished." },
+  { title: "Build", body: "Design and production code from the same hands, shared as live previews as it grows." },
+  { title: "Launch", body: "Ship, hand over the files and the system, and stay close while it settles." },
+];
+
+const RIBBON_A = ["Calm, exact, quietly alive", "Racing + Intelligence"];
+const RIBBON_B = ["Designed and built by one person", "From the first sketch to the live product"];
+
+function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; reverse?: boolean }) {
+  const row = [...items, ...items, ...items];
+  return (
+    <div className="se-ribbon absolute inset-x-[-10%] border-y border-rc-paper/10 bg-rc-paper/[0.06] py-3 backdrop-blur-sm" style={{ rotate: `${tilt}deg` }}>
+      <div className={cn("rc-marquee flex w-max gap-10 whitespace-nowrap text-sm text-rc-paper/70", reverse && "[animation-direction:reverse]")}>
+        {[...row, ...row].map((t, i) => (
+          <span key={i} className="flex items-center gap-10">
+            {t}
+            <span aria-hidden="true" className="h-1 w-5 rounded-full bg-rc-paper/25" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Shot({ src, alt, className, sizes = "30vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
+  return (
+    <div className={cn("relative overflow-clip bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]", className)}>
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top grayscale transition-[filter] duration-700 hover:grayscale-0" />
+    </div>
+  );
+}
+
+function StartButton({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="group inline-flex items-center gap-2 rounded-full bg-rc-paper py-1.5 pl-5 pr-1.5 text-sm font-medium text-rc-night transition-colors hover:bg-rc-almond focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
+    >
+      {children}
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-rc-night/10">
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" weight="bold" />
+      </span>
+    </Link>
+  );
+}
+
+function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="text-sm text-rc-paper/80 underline decoration-rc-paper/30 underline-offset-4 transition-colors hover:text-rc-paper hover:decoration-rc-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue">
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * /services: a dark editorial page with everything a client needs to know.
+ *  1. Hero: "Start with / Strategy" split by a hairline, real work stacked
+ *     through it, crossing ribbons.
+ *  2. Statement, grey to white.
+ *  3. The five services at a glance (jump links).
+ *  4. Each service in full: who it is for, what you get, what you end up
+ *     with, real projects, and a way to start.
+ *  5. What every project includes.
+ *  6. How a project runs.
+ *  7. Closing statement.
+ */
+export function ServicesEditorial() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* Hero entrance */
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from(".se-hair", { scaleX: 0, transformOrigin: "left center", duration: 1.4, ease: "expo.inOut" }, 0)
+          .from(".se-stack > *", { yPercent: 60, opacity: 0, duration: 1.2, stagger: 0.12 }, 0.25)
+          .from(".se-word", { yPercent: 105, duration: 1.1, stagger: 0.1 }, 0.4)
+          .from(".se-fade", { opacity: 0, y: 14, duration: 0.8, stagger: 0.06 }, 0.8)
+          .from(".se-hero .se-ribbon", { xPercent: (i: number) => (i % 2 ? 30 : -30), opacity: 0, duration: 1.4 }, 0.5);
+
+        /* Hero on scroll */
+        const hero = { trigger: ".se-hero", start: "top top", end: "bottom top", scrub: true };
+        gsap.to(".se-left", { xPercent: -18, ease: "none", scrollTrigger: hero });
+        gsap.to(".se-right", { xPercent: 18, ease: "none", scrollTrigger: hero });
+        gsap.to(".se-stack", { yPercent: -22, ease: "none", scrollTrigger: hero });
+        gsap.to(".se-hero .se-ribbon", { yPercent: (i: number) => (i % 2 ? -60 : -120), ease: "none", scrollTrigger: hero });
+
+        /* Statements: grey to white */
+        const statements = gsap.utils.toArray<HTMLElement>(".se-statement").map((el) => {
+          const split = SplitText.create(el, { type: "words" });
+          gsap.fromTo(split.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
+          return split;
+        });
+        gsap.utils.toArray<HTMLElement>(".se-float").forEach((el, i) =>
+          gsap.fromTo(el, { yPercent: 25 + (i % 3) * 15 }, { yPercent: -25 - (i % 3) * 15, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } })
+        );
+
+        /* Each service: image wipes up, details rise */
+        gsap.utils.toArray<HTMLElement>(".se-service").forEach((sec) => {
+          const st = { trigger: sec, start: "top 70%" };
+          gsap.fromTo(sec.querySelector(".se-frame"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "expo.out", scrollTrigger: st });
+          gsap.from(sec.querySelectorAll(".se-in"), { y: 36, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: st });
+          gsap.from(sec.querySelector(".se-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.3, ease: "expo.inOut", scrollTrigger: st });
+        });
+
+        /* Rows that draw in */
+        gsap.utils.toArray<HTMLElement>(".se-row").forEach((row) => {
+          gsap.from(row.querySelector(".se-row-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut", scrollTrigger: { trigger: row, start: "top 88%" } });
+          gsap.from(row.querySelectorAll(".se-row-in"), { y: 26, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: row, start: "top 88%" } });
+        });
+
+        return () => statements.forEach((s) => s.revert());
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
+  return (
+    <div ref={root} className="bg-rc-ink text-rc-paper">
+      {/* 1. Hero */}
+      <section className="se-hero relative overflow-clip px-4 pb-40 pt-32 sm:px-6 md:h-[100svh] md:min-h-[720px] md:p-0">
+        <div aria-hidden="true" className="se-hair absolute inset-x-[4%] top-1/2 hidden h-px bg-rc-paper/20 md:block" />
+
+        <div className="se-stack relative z-10 mx-auto flex w-[min(78vw,300px)] flex-col gap-3 md:absolute md:left-1/2 md:top-[12%] md:w-[min(17vw,250px)] md:-translate-x-1/2">
+          <Shot {...SHOT.brandStudio} className="aspect-[16/10]" priority />
+          <Shot {...SHOT.ri360} className="aspect-[16/10]" priority />
+          <Shot {...SHOT.portfolio} className="aspect-[16/10]" priority />
+          <Shot {...SHOT.safal} className="aspect-[16/10]" />
+        </div>
+
+        <h1 className="relative z-20 mt-10 font-heading text-[clamp(3rem,6.1vw,7rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] md:static md:mt-0">
+          <span className="se-left block overflow-clip md:absolute md:left-[4%] md:top-[calc(50%-1.02em)]">
+            <span className="se-word block">Start with</span>
+          </span>
+          <span className="se-right block overflow-clip text-rc-paper/75 md:absolute md:right-[4%] md:top-[calc(50%+0.12em)]">
+            <span className="se-word block">Strategy</span>
+          </span>
+        </h1>
+
+        <p className="se-fade relative z-20 mt-8 max-w-[17rem] text-sm leading-relaxed text-rc-paper/70 md:absolute md:left-[4%] md:top-[57%] md:mt-0">
+          Brand, product, web, systems and data, designed and built by one person, from the first question to the live product.
+        </p>
+        <div className="se-fade relative z-20 mt-8 flex flex-wrap items-center gap-5 md:absolute md:right-[4%] md:top-[68%] md:mt-0">
+          <StartButton href="/start">Start a project</StartButton>
+          <TextLink href="#services">See every service</TextLink>
+        </div>
+
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-10">
+          <div className="relative h-28">
+            <div className="absolute inset-x-0 top-2">
+              <Ribbon items={RIBBON_A} tilt={-2.5} />
+            </div>
+            <div className="absolute inset-x-0 top-14">
+              <Ribbon items={RIBBON_B} tilt={1.8} reverse />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Statement */}
+      <section className="relative overflow-clip px-4 py-32 sm:px-6 sm:py-40 lg:px-8">
+        <Shot {...SHOT.pitWall} className="se-float absolute right-[6%] top-[8%] hidden aspect-[16/10] w-[18vw] md:block" />
+        <Shot {...SHOT.portfolio} className="se-float absolute bottom-[10%] left-[5%] hidden aspect-[4/3] w-[16vw] md:block" />
+        <Shot {...SHOT.safalPhone} className="se-float absolute bottom-[4%] left-[22%] hidden aspect-[3/4] w-[8vw] md:block" />
+        <div className="relative mx-auto max-w-5xl text-center">
+          <p className="se-statement font-heading text-[clamp(2rem,4.6vw,4.25rem)] font-semibold uppercase leading-[1.02] tracking-[-0.04em]">
+            One person across every stage, from the first question to the last pixel.
+          </p>
+          <p className="mx-auto mt-10 max-w-md text-base leading-relaxed text-rc-paper/60">
+            Every engagement is shaped to the problem. Some start with strategy, others with a brand or a product. The aim stays the same: work that is clear, cohesive and built to last.
+          </p>
+        </div>
+      </section>
+
+      {/* 3. At a glance */}
+      <section id="services" aria-labelledby="se-glance-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <h2 id="se-glance-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em]">
+            What I do
+          </h2>
+          <ul className="mt-10 grid grid-cols-1 gap-px overflow-clip rounded-[1.25rem] bg-rc-paper/10 sm:grid-cols-2 lg:grid-cols-5">
+            {SERVICES.map((s) => (
+              <li key={s.id} className="bg-rc-ink">
+                <a href={`#${s.id}`} className="group flex h-full flex-col justify-between gap-6 p-6 transition-colors hover:bg-rc-night focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rc-blue">
+                  <span className="font-heading text-xl font-semibold leading-tight tracking-[-0.02em]">{s.title}</span>
+                  <span className="text-sm leading-relaxed text-rc-paper/60">{s.line}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-rc-paper/80">
+                    Details
+                    <ArrowUpRight className="h-3.5 w-3.5 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5" weight="bold" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. Each service in full */}
+      {SERVICES.map((s) => {
+        const work = s.work.map((slug) => CASE_STUDIES.find((c) => c.slug === slug)).filter((c): c is (typeof CASE_STUDIES)[number] => !!c);
+        return (
+          <section key={s.id} id={s.id} aria-labelledby={`se-${s.id}`} className="se-service scroll-mt-24 px-4 py-24 sm:px-6 lg:px-8">
+            <div className="relative mx-auto max-w-6xl">
+              <span aria-hidden="true" className="se-line absolute inset-x-0 top-0 h-px bg-rc-paper/15" />
+              <div className="grid grid-cols-1 gap-12 pt-12 lg:grid-cols-12">
+                {/* Left: name, line, the work */}
+                <div className="lg:col-span-5">
+                  <div className="lg:sticky lg:top-28">
+                    <h2 id={`se-${s.id}`} className="se-in font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em]">
+                      {s.title}
+                    </h2>
+                    <p className="se-in mt-5 max-w-md text-lg leading-relaxed text-rc-paper/75">{s.line}</p>
+                    <div className="se-frame relative mt-8 aspect-[16/10] overflow-clip rounded-[1rem] bg-rc-deep">
+                      <Image src={SERVICE_SHOT[s.id].src} alt={SERVICE_SHOT[s.id].alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-top" />
+                    </div>
+                    {work.length > 0 && (
+                      <p className="se-in mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-rc-paper/55">
+                        Seen in
+                        {work.map((c) => (
+                          <TextLink key={c.slug} href={`/work/${c.slug}`}>
+                            {c.shortTitle}
+                          </TextLink>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right: the detail */}
+                <div className="space-y-12 lg:col-span-7">
+                  <div className="se-in">
+                    <h3 className="text-sm text-rc-paper/55">Good for</h3>
+                    <ul className="mt-4 space-y-2.5">
+                      {s.goodFor.map((g) => (
+                        <li key={g} className="flex gap-3 text-lg leading-snug">
+                          <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rc-foil" />
+                          {g}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="se-in">
+                    <h3 className="text-sm text-rc-paper/55">What you get</h3>
+                    <dl className="mt-4 divide-y divide-rc-paper/10 border-y border-rc-paper/10">
+                      {s.includes.map((inc) => (
+                        <div key={inc.title} className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-12 sm:gap-6">
+                          <dt className="font-heading text-lg font-semibold tracking-[-0.02em] sm:col-span-4">{inc.title}</dt>
+                          <dd className="text-base leading-relaxed text-rc-paper/65 sm:col-span-8">{inc.detail}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+
+                  <div className="se-in rounded-[1.25rem] bg-rc-night p-6 sm:p-8">
+                    <h3 className="text-sm text-rc-paper/55">What you end up with</h3>
+                    <p className="mt-3 font-heading text-[clamp(1.4rem,2.4vw,1.9rem)] font-semibold leading-snug tracking-[-0.03em]">{s.outcome}</p>
+                    <div className="mt-6">
+                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>Start a {s.title.toLowerCase()} project</StartButton>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* 5. Every project includes */}
+      <section aria-labelledby="se-every-title" className="px-4 py-24 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <h2 id="se-every-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em]">
+            Every project includes
+          </h2>
+          <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {EVERY_PROJECT.map((e) => (
+              <li key={e.title} className="se-row relative rounded-[1.25rem] bg-rc-night p-6">
+                <span aria-hidden="true" className="se-row-line absolute inset-x-6 top-0 h-px bg-rc-foil/50" />
+                <p className="se-row-in font-heading text-lg font-semibold leading-tight tracking-[-0.02em]">{e.title}</p>
+                <p className="se-row-in mt-3 text-sm leading-relaxed text-rc-paper/65">{e.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 6. Process */}
+      <section aria-labelledby="se-process-title" className="px-4 py-24 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
+          <h2 id="se-process-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em] lg:col-span-5">
+            How a project runs
+          </h2>
+          <ol className="lg:col-span-7">
+            {PROCESS.map((p) => (
+              <li key={p.title} className="se-row relative py-6">
+                <span aria-hidden="true" className="se-row-line absolute inset-x-0 top-0 h-px bg-rc-paper/20" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                  <p className="se-row-in font-heading text-xl font-semibold uppercase tracking-[-0.02em] sm:col-span-4">{p.title}</p>
+                  <p className="se-row-in text-base leading-relaxed text-rc-paper/65 sm:col-span-8">{p.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 7. Closing */}
+      <section className="relative overflow-clip px-4 pb-52 pt-24 sm:px-6 lg:px-8">
+        <Shot {...SHOT.ri360} className="se-float absolute left-[4%] top-[6%] hidden aspect-[16/10] w-[17vw] md:block" />
+        <Shot {...SHOT.brand} className="se-float absolute right-[5%] top-[30%] hidden aspect-[4/3] w-[15vw] md:block" />
+        <div className="relative mx-auto max-w-4xl text-center">
+          <p className="se-statement font-heading text-[clamp(2rem,4.4vw,4rem)] font-semibold uppercase leading-[1.02] tracking-[-0.04em]">
+            Good work starts with good questions. Strategy gives it direction, design gives it form, and the build makes it real.
+          </p>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-6">
+            <StartButton href="/start">Start a project</StartButton>
+            <TextLink href="/work">See the work</TextLink>
+          </div>
+        </div>
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-12">
+          <div className="relative h-28">
+            <div className="absolute inset-x-0 top-2">
+              <Ribbon items={RIBBON_B} tilt={2.2} />
+            </div>
+            <div className="absolute inset-x-0 top-14">
+              <Ribbon items={RIBBON_A} tilt={-1.6} reverse />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

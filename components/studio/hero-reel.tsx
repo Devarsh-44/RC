@@ -1,0 +1,226 @@
+"use client";
+
+import { type ReactNode, useRef } from "react";
+import Image from "next/image";
+import { PillMascot } from "@/components/studio/pill-mascot";
+import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+
+/**
+ * Hero reel: five Brand Kit v2 cards that animate in and stay put.
+ *
+ *   1. Shuffle (~1.5s): the centre card cuts through the brand marks, cycling
+ *      them about two and a half times, fast at first and slowing like a slot reel.
+ *   2. Settle: it lands on the capsule mascot (live: its eyes follow the cursor).
+ *   3. Fan out: the other four slide out from behind it, nearest first.
+ *
+ * Centring is pure CSS: the row is `justify-content: center`, and the cards
+ * come in mirrored width pairs around the capsule, so it is always dead centre
+ * (wider rows overflow evenly on both sides). GSAP only animates FROM the
+ * stacked state and clears its transforms when done.
+ */
+
+const LEDS = ["var(--rc-foil)", "var(--rc-foil)", "var(--rc-foil)", "var(--rc-foil)", "var(--rc-blue)", "var(--rc-blue)", "var(--rc-deep)", "var(--rc-deep)"];
+
+type Card = { key: string; aspect: string; label: string; ground: string; face: ReactNode };
+
+const CARDS: Card[] = [
+  {
+    key: "seal",
+    aspect: "3 / 4",
+    label: "RCintel seal",
+    ground: "var(--rc-paper)",
+    face: <Image src="/brand/rcintel-seal.svg" alt="" width={400} height={400} className="h-auto w-[74%]" />,
+  },
+  {
+    key: "logo",
+    aspect: "5 / 4",
+    label: "RCintel signature logo",
+    ground: "var(--rc-night)",
+    face: <Image src="/brand/rcintel-signature-foil-for-dark.svg" alt="" width={480} height={210} priority className="h-auto w-[66%]" />,
+  },
+  // ---- centre (index 2): capsule mascot, rendered with the shuffle faces ----
+  { key: "capsule", aspect: "4 / 5", label: "The RCintel capsule mascot", ground: "var(--rc-almond)", face: null },
+  {
+    key: "values",
+    aspect: "5 / 4",
+    label: "Calm, exact, alive: the eight-LED shift light",
+    ground: "var(--rc-deep)",
+    face: (
+      <div className="flex flex-col items-center gap-[9cqw]">
+        <div className="flex gap-[2.6cqw]">
+          {LEDS.map((c, i) => (
+            <span key={i} className="rc-reel-led h-[11cqw] w-[6cqw] rounded-[1.4cqw]" style={{ backgroundColor: c }} />
+          ))}
+        </div>
+        <p className="font-heading text-[8.5cqw] font-semibold leading-none tracking-[-0.03em] text-rc-almond">
+          Calm, exact, alive.
+        </p>
+      </div>
+    ),
+  },
+  {
+    key: "watermark",
+    aspect: "3 / 4",
+    label: "RC monogram watermark",
+    ground: "var(--rc-paper)",
+    face: (
+      <>
+        <div aria-hidden="true" className="rc-reel-watermark absolute inset-0" />
+        <Image src="/brand/rcintel-monogram-slate-for-light.svg" alt="" width={300} height={300} className="relative h-auto w-[52%]" />
+      </>
+    ),
+  },
+];
+const CENTER = 2;
+
+/** Shuffle cuts and their pacing: first cut gap, last cut gap (seconds). */
+const CUTS = 13;
+const GAP_FAST = 0.06;
+const GAP_SLOW = 0.18;
+
+/** Marks the centre card cuts through (repeated in order) before landing on the capsule. */
+const SHUFFLE = [
+  { ground: "var(--rc-night)", src: "/brand/rcintel-monogram-mono-white.svg", w: "46%" },
+  { ground: "var(--rc-paper)", src: "/brand/rcintel-signature-mono-slate.svg", w: "72%" },
+  { ground: "var(--rc-deep)", src: "/brand/rcintel-stack-for-dark.svg", w: "62%" },
+  { ground: "var(--rc-paper)", src: "/brand/rcintel-seal.svg", w: "70%" },
+  { ground: "var(--rc-night)", src: "/brand/rcintel-horizontal-for-dark.svg", w: "80%" },
+];
+
+export function HeroReel({ ready }: { ready: boolean }) {
+  const stage = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!ready || prefersReducedMotion() || !stage.current) return;
+      const root = stage.current;
+      const items = gsap.utils.toArray<HTMLElement>(".rc-reel-item", root);
+      const center = items[CENTER];
+      const others = items.filter((el) => el !== center);
+      const faces = gsap.utils.toArray<HTMLElement>(".rc-reel-face", root);
+      const leds = gsap.utils.toArray<HTMLElement>(".rc-reel-led", root);
+      let tl: gsap.core.Timeline | null = null;
+      // Hold every card invisible until the shuffle has measured and starts.
+      gsap.set(items, { opacity: 0 });
+
+      const play = () => {
+        const c = center.getBoundingClientRect();
+        const cx = c.left + c.width / 2;
+
+        tl = gsap.timeline({
+          delay: 0.1,
+          onComplete: () => {
+            gsap.set(items, { clearProps: "transform,opacity" });
+          },
+        });
+
+        // Stage 0: the four side cards wait, stacked behind the centre card.
+        tl.set(others, {
+          x: (_i, el: HTMLElement) => {
+            const r = el.getBoundingClientRect();
+            return cx - (r.left + r.width / 2);
+          },
+          scale: 0.7,
+          opacity: 0,
+        }).set(center, { scale: 0.55, opacity: 0 });
+
+        // 1. Shuffle: cycle the marks CUTS times, each gap a little longer
+        //    than the last (eased), so it reads as a reel winding down.
+        let t = 0.12;
+        for (let k = 0; k < CUTS; k++) {
+          const face = faces[k % faces.length];
+          const prev = k > 0 ? faces[(k - 1) % faces.length] : null;
+          tl.set(face, { opacity: 1 }, t);
+          if (prev && prev !== face) tl.set(prev, { opacity: 0 }, t);
+          t += gsap.utils.interpolate(GAP_FAST, GAP_SLOW, (k / (CUTS - 1)) ** 2);
+        }
+        const landed = t;
+        tl.to(center, { opacity: 1, duration: 0.2 }, 0).to(center, { scale: 0.88, duration: landed, ease: "power2.inOut" }, 0);
+
+        // 2. Settle on the capsule.
+        tl.set(faces[(CUTS - 1) % faces.length], { opacity: 0 }, landed).to(
+          center,
+          { scale: 1, duration: 0.75, ease: "back.out(1.7)" },
+          landed
+        );
+
+        // 3. Fan out, nearest pair first.
+        tl.to(
+          others,
+          {
+            x: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 1.3,
+            ease: "expo.out",
+            stagger: { each: 0.09, from: "center" },
+          },
+          landed + 0.25
+        ).fromTo(leds, { opacity: 0.15 }, { opacity: 1, duration: 0.12, stagger: 0.07 }, landed + 0.7);
+      };
+
+      // Measure only once the cards have real size (a hidden or still-streaming
+      // layout reports 0, which would fan the cards out from the wrong point).
+      const ro = new ResizeObserver(() => {
+        if (!tl && center.offsetWidth) play();
+      });
+      ro.observe(center);
+
+      return () => ro.disconnect();
+    },
+    { scope: stage, dependencies: [ready] }
+  );
+
+  return (
+    <div
+      ref={stage}
+      role="region"
+      aria-label="RCintel Brand Kit"
+      className="rc-reel w-full overflow-clip py-4 [--reel-h:clamp(190px,30vh,340px)]"
+    >
+      <ul className="flex items-center justify-center gap-[clamp(0.75rem,1.6vw,1.5rem)]">
+        {CARDS.map((card, i) => {
+          const isCenter = i === CENTER;
+          return (
+            <li
+              key={card.key}
+              aria-label={card.label}
+              className="rc-reel-item @container shrink-0"
+              style={{
+                aspectRatio: card.aspect,
+                height: isCenter ? "calc(var(--reel-h) * 1.14)" : "var(--reel-h)",
+              }}
+            >
+              <div
+                className={cn(
+                  "relative flex h-full items-center justify-center overflow-clip rounded-[1.25rem] ring-1 ring-rc-almond/10",
+                  isCenter && "shadow-rc-preview"
+                )}
+                style={{ backgroundColor: card.ground }}
+              >
+                {isCenter ? (
+                  <>
+                    <PillMascot className="aspect-square h-[60%]" />
+                    {SHUFFLE.map((f, n) => (
+                      <div
+                        key={n}
+                        aria-hidden="true"
+                        className="rc-reel-face pointer-events-none absolute inset-0 flex items-center justify-center opacity-0"
+                        style={{ backgroundColor: f.ground }}
+                      >
+                        <Image src={f.src} alt="" width={320} height={160} className="h-auto" style={{ width: f.w }} />
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  card.face
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
