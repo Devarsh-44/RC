@@ -30,14 +30,14 @@ const CARDS: Card[] = [
     aspect: "3 / 4",
     label: "RCintel seal",
     ground: "var(--rc-paper)",
-    face: <Image src="/brand/rcintel-seal.svg" alt="" width={400} height={400} className="h-auto w-[74%]" />,
+    face: <Image src="/brand/rcintel-seal.svg" alt="" loading="eager" unoptimized width={400} height={400} className="h-auto w-[74%]" />,
   },
   {
     key: "logo",
     aspect: "5 / 4",
     label: "RCintel signature logo",
     ground: "var(--rc-night)",
-    face: <Image src="/brand/rcintel-signature-foil-for-dark.svg" alt="" width={480} height={210} priority className="h-auto w-[66%]" />,
+    face: <Image src="/brand/rcintel-signature-foil-for-dark.svg" alt="" width={480} height={210} priority unoptimized className="h-auto w-[66%]" />,
   },
   // ---- centre (index 2): capsule mascot, rendered with the shuffle faces ----
   { key: "capsule", aspect: "4 / 5", label: "The RCintel capsule mascot", ground: "var(--rc-almond)", face: null },
@@ -67,7 +67,7 @@ const CARDS: Card[] = [
     face: (
       <>
         <div aria-hidden="true" className="rc-reel-watermark absolute inset-0" />
-        <Image src="/brand/rcintel-monogram-slate-for-light.svg" alt="" width={300} height={300} className="relative h-auto w-[52%]" />
+        <Image src="/brand/rcintel-monogram-slate-for-light.svg" alt="" loading="eager" unoptimized width={300} height={300} className="relative h-auto w-[52%]" />
       </>
     ),
   },

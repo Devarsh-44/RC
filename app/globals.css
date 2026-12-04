@@ -79,22 +79,6 @@
   --rc-grid-line-dark: rgba(157, 180, 203, 0.06);
   --rc-grid-line-light: rgba(43, 58, 76, 0.065);
   --rc-vignette: radial-gradient(ellipse at 30% 50%, rgba(31, 42, 54, 0.92) 0%, rgba(31, 42, 54, 0.55) 45%, rgba(31, 42, 54, 0) 80%);
-  /* Horizon curtain (after the "Horizon Gradient" reference, in brand colours) */
-  --rc-horizon-sky: #0f161e; /* the sheet: night slate taken toward black */
-  --rc-horizon-atmosphere: inset 0 0 70px 18px rgba(115, 147, 179, 0.55), inset 0 0 22px 4px rgba(157, 180, 203, 0.7);
-  --rc-horizon-rim: 0 0 0 2px rgba(243, 238, 229, 0.95), 0 0 14px 3px rgba(243, 238, 229, 0.7);
-  --rc-horizon-band: radial-gradient(
-    closest-side,
-    transparent 0%,
-    transparent 84%,
-    rgba(255, 252, 246, 1) 85%,
-    rgba(243, 238, 229, 1) 86.2%,
-    rgba(225, 212, 192, 1) 88.2%,
-    rgba(201, 184, 154, 1) 91%,
-    color-mix(in srgb, var(--rc-foil) 82%, var(--rc-night)) 94%,
-    color-mix(in srgb, var(--rc-foil) 55%, transparent) 97%,
-    transparent 99.5%
-  );
   /* Safal study stage colours (art material) */
   --rc-stage-1: #E8C9A0;
   --rc-stage-2: #B9CDB0;
@@ -298,39 +282,6 @@
   color: var(--rc-paper);
 }
 
-/* Horizon curtain (components/studio/horizon.tsx). Covers the screen at first
-   paint; GSAP then moves the whole group by yPercent only.
-   Group = the band (a taller ellipse behind, so it is thickest mid-screen and
-   thins to nothing at the sides) + the dark sheet with its inner atmosphere. */
-.rc-horizon-sheet {
-  /* never narrower than 2x the screen height, so portrait screens get a wide,
-     gentle horizon instead of a steep bell */
-  width: max(160vw, 200vh);
-  height: 260vh;
-  translate: -50% -50%;
-  will-change: transform;
-}
-.rc-horizon-band {
-  position: absolute;
-  inset: -24vh -2vw;
-  border-radius: 50%;
-  background-image: var(--rc-horizon-band);
-  /* saturate() lets the quiet foil read as champagne gold, like the reference sunrise */
-  filter: blur(9px) saturate(2.2) brightness(1.04);
-}
-.rc-horizon-body {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background-color: var(--rc-horizon-sky);
-  box-shadow: var(--rc-horizon-rim), var(--rc-horizon-atmosphere);
-}
-@media (prefers-reduced-motion: reduce) {
-  .rc-horizon-band {
-    display: none;
-  }
-}
-
 /* Bulge mask slider (components/studio/bulge-slider.tsx).
    Without JS: a plain horizontal scroll row. Live: cards are placed by script,
    clipped at the content's left edge and allowed to bleed off the right. */
@@ -512,11 +463,8 @@
 }
 
 /* Phones: drop effects that are cheap on a laptop but costly on a phone GPU.
-   - the fixed full-screen grain (re-composited on every scroll frame)
-   - the page-change curtain's blur over a 160vw sheet */
+   - the fixed full-screen grain (re-composited on every scroll frame) */
 @media (max-width: 1023px), (pointer: coarse) {
   .rc-grain-overlay { display: none; }
 }
-@media (max-width: 767px) {
-  .rc-horizon-band { filter: none; }
-}
+

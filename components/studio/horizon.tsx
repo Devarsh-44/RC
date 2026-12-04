@@ -6,26 +6,19 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { setCurtainActive } from "@/lib/horizon";
 
 /**
- * Horizon curtain: the site's intro and page transition, after the
- * "Horizon Gradient" reference, in RCintel colours.
+ * Morph page transition (replaces the old horizon gradient curtain).
  *
- * A huge dark ellipse (wider and taller than the screen) with depth in three
- * layers: a blue "atmosphere" glowing just inside its edge, a warm-white rim,
- * and behind it a lens-shaped gradient band (warm white, almond, foil, deep
- * foil, blue-gray halo) that is thickest mid-screen. Only the group's
- * transform animates; the band's blur is static, so it stays on the GPU.
+ *  - Cover: the link you tapped becomes the transition. A night-slate panel
+ *    starts as that link's exact shape (position, size, corner radius) and
+ *    grows to fill the screen, with the destination's name in the middle.
+ *  - The route changes under the panel.
+ *  - Reveal: the panel shrinks into the floating nav pill, which has the same
+ *    colour, so it reads as the page "docking" into the nav, then dissolves.
  *
- *  - Cover: the ellipse rises from below; its top edge is a glowing dome.
- *  - Lift:  it carries on upward; its bottom edge is a glowing smile, and the
- *           page appears underneath.
- *
- * There is no load intro: the home hero reel is the opening, so the curtain
- * starts hidden and below the fold.
- * Navigation: internal link clicks are intercepted (capture phase), the
- * curtain covers with the destination's name, the route changes, it lifts.
- * Project thumbnails ([data-morph-src]) are left to the shared-element morph.
- * Mounted once in the root layout, so it survives every navigation (pages
- * themselves are kept alive in React <Activity> by cacheComponents).
+ * Only `clip-path: inset(...)` and opacity animate: no blur, no filters, so it
+ * holds up on phones. Project thumbnails ([data-morph-src]) and colour-flood
+ * links ([data-flood]) are left to their own transitions.
+ * Mounted once in the root layout, so it survives every navigation.
  */
 
 const LABELS: Record<string, string> = {
@@ -42,18 +35,34 @@ function labelFor(path: string) {
   return "RCintel";
 }
 
-/**
- * Vertical positions as yPercent of the ellipse's height (260vh). CSS centres
- * it for the first paint with `translate: -50% -50%`; GSAP absorbs that into
- * its own transform (xPercent/yPercent -50), so these values are absolute.
- */
-const BELOW = 36; // dome (and its 24vh glow band) fully under the fold
-const COVER = -50; // centred: covers the whole screen
-const ABOVE = -136; // smile (and its glow band) fully past the top
+type Box = { top: number; left: number; width: number; height: number; radius: number };
+
+function inset(b: Box) {
+  const r = Math.min(b.radius, b.height / 2, b.width / 2);
+  const right = innerWidth - b.left - b.width;
+  const bottom = innerHeight - b.top - b.height;
+  return `inset(${b.top}px ${right}px ${bottom}px ${b.left}px round ${r}px)`;
+}
+
+function boxOf(el: Element | null, fallbackRadius = 16): Box | null {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return null;
+  const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || fallbackRadius;
+  return { top: r.top, left: r.left, width: r.width, height: r.height, radius };
+}
+
+/** A small pill in the middle of the screen, for links we can't measure. */
+function centreBox(): Box {
+  const w = Math.min(220, innerWidth * 0.5);
+  return { top: innerHeight / 2 - 24, left: innerWidth / 2 - w / 2, width: w, height: 48, radius: 24 };
+}
+
+const FULL = (): Box => ({ top: 0, left: 0, width: innerWidth, height: innerHeight, radius: 0 });
 
 export function Horizon() {
   const root = useRef<HTMLDivElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -67,12 +76,6 @@ export function Horizon() {
     waiters.current.forEach((w) => w(pathname));
   }, [pathname]);
 
-  // Park the curtain below the fold until a navigation needs it.
-  useEffect(() => {
-    if (sheet.current) gsap.set(sheet.current, { xPercent: -50, yPercent: BELOW });
-  }, []);
-
-  // Navigation: intercept internal link clicks.
   useEffect(() => {
     const waitForPath = (target: string) =>
       new Promise<void>((resolve) => {
@@ -106,30 +109,39 @@ export function Horizon() {
       setCurtainActive(true);
       router.prefetch(url.pathname);
 
-      const s = sheet.current!;
+      const p = panel.current!;
       const r = root.current!;
-      if (label.current) label.current.textContent = labelFor(url.pathname);
+      const l = label.current!;
+      l.textContent = labelFor(url.pathname);
 
+      const from = boxOf(a) ?? centreBox();
       gsap.set(r, { visibility: "visible" });
+      gsap.set(p, { clipPath: inset(from), opacity: 1 });
+
       gsap
         .timeline()
-        .fromTo(s, { xPercent: -50, yPercent: BELOW }, { yPercent: COVER, duration: 0.75, ease: "power3.inOut" })
-        .fromTo(label.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, "-=0.25")
+        .to(p, { clipPath: inset(FULL()), duration: 0.7, ease: "expo.inOut" })
+        .fromTo(l, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.45, ease: "expo.out" }, "-=0.25")
         .add(async () => {
           router.push(url.pathname + url.search + url.hash);
           await waitForPath(url.pathname);
-          // two frames so the new page has painted under the curtain
+          // two frames so the new page has painted under the panel
           await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-          gsap
-            .timeline({
-              onComplete: () => {
-                setCurtainActive(false);
-                gsap.set(r, { visibility: "hidden" });
-                busy.current = false;
-              },
-            })
-            .to(label.current, { opacity: 0, y: -18, duration: 0.3, ease: "power2.in" })
-            .to(s, { yPercent: ABOVE, duration: 1, ease: "power3.inOut" }, "-=0.1");
+
+          const pill = boxOf(document.querySelector("header nav"), 999);
+          const done = () => {
+            setCurtainActive(false);
+            gsap.set(r, { visibility: "hidden" });
+            gsap.set(p, { clearProps: "clipPath,opacity" });
+            busy.current = false;
+          };
+          const tl = gsap.timeline({ onComplete: done });
+          tl.to(l, { opacity: 0, yPercent: -30, duration: 0.25, ease: "power2.in" });
+          if (pill) {
+            tl.to(p, { clipPath: inset(pill), duration: 0.75, ease: "expo.inOut" }, "-=0.05").to(p, { opacity: 0, duration: 0.25, ease: "power1.out" });
+          } else {
+            tl.to(p, { clipPath: inset({ ...FULL(), height: 0 }), duration: 0.7, ease: "expo.inOut" }, "-=0.05");
+          }
         });
     };
 
@@ -138,15 +150,11 @@ export function Horizon() {
   }, [router]);
 
   return (
-    <div ref={root} aria-hidden="true" className="rc-horizon pointer-events-none invisible fixed inset-0 z-[90] overflow-clip">
-      <div ref={sheet} className="rc-horizon-sheet absolute left-1/2 top-1/2">
-        <div className="rc-horizon-band" />
-        <div className="rc-horizon-body" />
-      </div>
-      <div className="absolute inset-0 flex items-center justify-center">
+    <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90]">
+      <div ref={panel} className="absolute inset-0 flex items-center justify-center bg-rc-night will-change-[clip-path]">
         <p
           ref={label}
-          className="absolute font-heading text-[clamp(2rem,5vw,4rem)] font-semibold tracking-[-0.04em] text-rc-paper opacity-0"
+          className="font-heading text-[clamp(2rem,5vw,4rem)] font-semibold tracking-[-0.04em] text-rc-paper opacity-0"
         />
       </div>
     </div>
