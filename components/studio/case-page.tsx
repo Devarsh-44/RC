@@ -21,18 +21,38 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const heroName = (s: CaseStudy) => s.shortTitle.replace(/\s*\(.*\)\s*$/, "");
 
 /** Up to four distinct images to float around the hero. */
-function heroShots(s: CaseStudy): CaseStudyMedia[] {
-  const pool = [s.cover, s.screens?.[1]?.desk, s.screens?.[0]?.phone ?? s.screens?.[2]?.phone, s.plate, s.screens?.[2]?.desk, s.screens?.[0]?.desk];
+type HeroShot = { src: string; alt: string; bg?: string; mark?: boolean };
+
+/**
+ * Four hero images, one per slot, each matched to its slot's shape:
+ *   A (top left) and D (bottom right) are wide desktop screens,
+ *   B (top right) and C (bottom left) are tall phone screens.
+ * Picks different pages for each so nothing repeats (the cover is usually
+ * the home page, so the second screen comes from another page). If a study
+ * has no second phone, C becomes a brand mark card instead.
+ */
+function heroShots(s: CaseStudy): HeroShot[] {
   const seen = new Set<string>();
-  return pool.filter((m): m is CaseStudyMedia => !!m && !seen.has(m.src) && !!seen.add(m.src)).slice(0, 4);
+  const first = (...ms: (CaseStudyMedia | undefined)[]) => {
+    const m = ms.find((x) => x && !seen.has(x.src));
+    if (m) seen.add(m.src);
+    return m;
+  };
+  const a = first(s.cover, s.screens?.[0]?.desk);
+  const d = first(s.screens?.[1]?.desk, s.screens?.[2]?.desk, s.plate);
+  const b = first(s.screens?.[1]?.phone, s.screens?.[0]?.phone);
+  const c = first(s.screens?.[2]?.phone, s.screens?.[3]?.phone);
+  if (!a && !d && !b) return [];
+  const mark: HeroShot = { src: "/brand/rcintel-monogram-foil-for-dark.svg", alt: "", bg: "var(--rc-night)", mark: true };
+  return [a, b, c ?? mark, d].map((m) => (m && "width" in m ? { src: m.src, alt: m.alt } : (m as HeroShot | undefined) ?? mark));
 }
 
-/** Hero image spots: position, width, tilt and parallax speed. */
+/** Hero slots (desktop): position, width, shape and tilt. The name sits above them. */
 const SPOTS = [
-  "left-[3%] top-[17%] w-[24vw] -rotate-[5deg] aspect-[4/3]",
-  "right-[4%] top-[11%] w-[17vw] rotate-[4deg] aspect-[3/4]",
-  "left-[9%] bottom-[7%] w-[20vw] rotate-[3deg] aspect-[4/3]",
-  "right-[7%] bottom-[9%] w-[25vw] -rotate-[3deg] aspect-[16/10]",
+  "left-[3%] top-[21%] w-[min(24vw,380px)] aspect-[16/10] -rotate-[4deg]",
+  "right-[5%] top-[11%] w-[min(10.5vw,170px)] aspect-[780/1688] rotate-[5deg]",
+  "left-[13%] bottom-[7%] w-[min(9.5vw,150px)] aspect-[780/1688] rotate-[3deg]",
+  "right-[8%] bottom-[8%] w-[min(23vw,360px)] aspect-[16/10] -rotate-[3deg]",
 ];
 const SPEEDS = [-0.35, -0.6, -0.2, -0.45];
 
@@ -195,23 +215,51 @@ export function CasePage({ study }: { study: CaseStudy }) {
         {/* Floating screenshots (desktop) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
           {shots.map((m, i) => (
-            <div key={m.src} className={cn("cp-shot-move absolute", SPOTS[i].split(" ").filter((c) => /^(left|right|top|bottom)-/.test(c)).join(" "))}>
-              <div className={cn("cp-shot relative overflow-clip rounded-[1rem] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.5)]", SPOTS[i].split(" ").filter((c) => !/^(left|right|top|bottom)-/.test(c)).join(" "))}>
-                <Image src={m.src} alt="" fill sizes="25vw" priority={i < 2} className="object-cover object-top" />
+            <div key={`${i}-${m.src}`} className={cn("cp-shot-move absolute", SPOTS[i].split(" ").filter((c) => /^(left|right|top|bottom)-/.test(c)).join(" "))}>
+              <div
+                className={cn("cp-shot relative flex items-center justify-center overflow-clip rounded-[1rem] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.5)] ring-1 ring-black/5", SPOTS[i].split(" ").filter((c) => !/^(left|right|top|bottom)-/.test(c)).join(" "))}
+                style={m.bg ? { backgroundColor: m.bg } : undefined}
+              >
+                {m.mark ? (
+                  <Image src={m.src} alt="" width={160} height={120} unoptimized className="h-auto w-[70%]" />
+                ) : (
+                  <Image src={m.src} alt="" fill sizes="380px" priority={i < 2} className="object-cover object-top" />
+                )}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-16">
+        {/* No screenshots (e.g. a private client build): the project's illustrated card instead */}
+        {shots.length === 0 && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+            <div className="cp-shot-move absolute right-[7%] top-[10%]">
+              <div className="cp-shot @container relative aspect-[3/4] w-[min(12vw,190px)] rotate-[5deg] overflow-clip rounded-[1rem] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.45)]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
+                <StudyArt study={study} sizes="260px" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="pointer-events-none relative z-20 flex flex-1 items-center justify-center px-4 py-16">
           <h1 className="cp-name text-center font-heading text-[clamp(3.5rem,12.5vw,13rem)] font-semibold leading-[0.86] tracking-[-0.065em] [overflow-wrap:anywhere]">
             {heroName(study)}
           </h1>
         </div>
 
         {/* Phones: one shot under the name */}
-        {shots[0] && (
-          <div className="relative mx-4 mb-6 aspect-[16/10] overflow-clip rounded-[1rem] md:hidden">
+        {shots.length === 0 && (
+          <div aria-hidden="true" className="@container relative mx-auto mb-12 aspect-[3/4] w-[46%] rotate-[3deg] overflow-clip rounded-[1rem] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.45)] md:hidden" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
+            <StudyArt study={study} sizes="60vw" />
+          </div>
+        )}
+        {shots[1] && !shots[1].mark && (
+          <div aria-hidden="true" className="pointer-events-none absolute bottom-16 right-5 z-10 aspect-[780/1688] w-[24%] rotate-[6deg] overflow-clip rounded-xl shadow-[0_20px_40px_-18px_rgba(0,0,0,0.55)] ring-1 ring-black/10 md:hidden">
+            <Image src={shots[1].src} alt="" fill sizes="25vw" className="object-cover object-top" />
+          </div>
+        )}
+        {shots[0] && !shots[0].mark && (
+          <div className="relative mb-6 ml-4 mr-12 aspect-[16/10] -rotate-[2deg] overflow-clip rounded-[1rem] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.5)] md:hidden">
             <Image src={shots[0].src} alt={shots[0].alt} fill sizes="100vw" priority className="object-cover object-top" />
           </div>
         )}
