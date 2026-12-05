@@ -7,6 +7,7 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import type { CaseStudy } from "@/lib/studio-data";
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { afterTransition } from "@/lib/horizon";
 import { flood } from "@/lib/flood";
 import { cn } from "@/lib/utils";
 
@@ -79,57 +80,65 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
     () => {
       const el = root.current;
       if (!el) return;
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const stage = el.querySelector<HTMLElement>("[data-stage]")!;
-        const cards = gsap.utils.toArray<HTMLElement>("[data-card]", el);
-        const mid = (cards.length - 1) / 2;
-        const rest = (i: number) => REST[i % REST.length];
-        // How far each card is from the row's centre: the pile starts there.
-        const toCentre = (c: HTMLElement) => stage.offsetWidth / 2 - (c.offsetLeft + c.offsetWidth / 2);
-        if (prefersReducedMotion()) {
-          cards.forEach((c, i) => gsap.set(c, { rotation: rest(i).r, y: rest(i).y }));
-          return;
-        }
-        gsap.fromTo(
-          cards,
-          { x: (_i, c: HTMLElement) => toCentre(c), y: (i) => (i - mid) * -5, rotation: (i) => (i - mid) * 4, scale: 0.86 },
-          {
-            x: 0,
-            y: (i) => rest(i).y,
-            rotation: (i) => rest(i).r,
-            scale: 1,
-            ease: "power2.out",
-            stagger: { each: 0.05, from: "center" },
-            scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8, invalidateOnRefresh: true },
+      // Set up after any page transition, in an idle moment, so opening a
+      // case page (which ends with this row) doesn't pay for it up front.
+      let mm: gsap.MatchMedia | null = null;
+      const cancel = afterTransition([() => {
+        mm = gsap.matchMedia(el);
+        mm.add("(min-width: 768px)", () => {
+          const stage = el.querySelector<HTMLElement>("[data-stage]")!;
+          const cards = gsap.utils.toArray<HTMLElement>("[data-card]", el);
+          const mid = (cards.length - 1) / 2;
+          const rest = (i: number) => REST[i % REST.length];
+          // How far each card is from the row's centre: the pile starts there.
+          const toCentre = (c: HTMLElement) => stage.offsetWidth / 2 - (c.offsetLeft + c.offsetWidth / 2);
+          if (prefersReducedMotion()) {
+            cards.forEach((c, i) => gsap.set(c, { rotation: rest(i).r, y: rest(i).y }));
+            return;
           }
-        );
-        gsap.fromTo(".cc-floor", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, ease: "power2.out", scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8 } });
+          gsap.fromTo(
+            cards,
+            { x: (_i, c: HTMLElement) => toCentre(c), y: (i) => (i - mid) * -5, rotation: (i) => (i - mid) * 4, scale: 0.86 },
+            {
+              x: 0,
+              y: (i) => rest(i).y,
+              rotation: (i) => rest(i).r,
+              scale: 1,
+              ease: "power2.out",
+              stagger: { each: 0.05, from: "center" },
+              scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8, invalidateOnRefresh: true },
+            }
+          );
+          gsap.fromTo(".cc-floor", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, ease: "power2.out", scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8 } });
 
-        // Cursor tag in the hovered project's colour.
-        const t = tag.current!;
-        const qx = gsap.quickTo(t, "x", { duration: 0.35, ease: "power3.out" });
-        const qy = gsap.quickTo(t, "y", { duration: 0.35, ease: "power3.out" });
-        const move = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect();
-          qx(e.clientX - r.left);
-          qy(e.clientY - r.top);
-        };
-        el.addEventListener("pointermove", move);
-        hoverRef.current = (s) => {
-          if (s) {
-            t.style.backgroundColor = s.accent.bg;
-            t.style.color = s.accent.ink;
-            if (tagLabel.current) tagLabel.current.textContent = s.shortTitle;
-          }
-          gsap.to(t, { scale: s ? 1 : 0, opacity: s ? 1 : 0, duration: 0.3, ease: s ? "back.out(2.2)" : "power2.out" });
-        };
-        return () => {
-          el.removeEventListener("pointermove", move);
-          hoverRef.current = () => {};
-        };
-      });
-      return () => mm.revert();
+          // Cursor tag in the hovered project's colour.
+          const t = tag.current!;
+          const qx = gsap.quickTo(t, "x", { duration: 0.35, ease: "power3.out" });
+          const qy = gsap.quickTo(t, "y", { duration: 0.35, ease: "power3.out" });
+          const move = (e: PointerEvent) => {
+            const r = el.getBoundingClientRect();
+            qx(e.clientX - r.left);
+            qy(e.clientY - r.top);
+          };
+          el.addEventListener("pointermove", move);
+          hoverRef.current = (s) => {
+            if (s) {
+              t.style.backgroundColor = s.accent.bg;
+              t.style.color = s.accent.ink;
+              if (tagLabel.current) tagLabel.current.textContent = s.shortTitle;
+            }
+            gsap.to(t, { scale: s ? 1 : 0, opacity: s ? 1 : 0, duration: 0.3, ease: s ? "back.out(2.2)" : "power2.out" });
+          };
+          return () => {
+            el.removeEventListener("pointermove", move);
+            hoverRef.current = () => {};
+          };
+        });
+      }]);
+      return () => {
+        cancel();
+        mm?.revert();
+      };
     },
     { scope: root }
   );
@@ -143,7 +152,7 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
 
       <div data-stage className="relative mx-auto mt-14 grid max-w-6xl grid-cols-2 gap-4 md:mt-16 md:flex md:items-center md:justify-center md:gap-0 md:py-12">
         {/* Soft floor shadow under the row (desktop) */}
-        <div aria-hidden="true" className="cc-floor pointer-events-none absolute inset-x-[12%] bottom-4 hidden h-16 rounded-[50%] bg-rc-night/25 blur-2xl md:block" />
+        <div aria-hidden="true" className="cc-floor pointer-events-none absolute inset-x-[8%] bottom-0 hidden h-24 bg-[radial-gradient(closest-side,rgba(31,42,54,0.28),transparent)] md:block" />
         {studies.map((s, i) => (
           <div
             key={s.slug}

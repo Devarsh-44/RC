@@ -13,6 +13,7 @@ import { CaseCollage } from "@/components/studio/case-collage";
 import { CaseFilm } from "@/components/studio/case-film";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import { afterTransition } from "@/lib/horizon";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -83,9 +84,13 @@ export function CasePage({ study }: { study: CaseStudy }) {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      const scope = root.current!;
+      const motion = "(prefers-reduced-motion: no-preference)";
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // The hero animates straight away: it is what the visitor sees as the
+      // colour flood fades.
+      const mm = gsap.matchMedia(scope);
+      mm.add(motion, () => {
         // 1. Hero entrance (after the colour flood fades) and parallax.
         const name = SplitText.create(".cp-name", { type: "lines,chars", mask: "lines" });
         gsap.from(name.chars, { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.025, delay: 0.35 });
@@ -104,89 +109,108 @@ export function CasePage({ study }: { study: CaseStudy }) {
         );
         gsap.to(".cp-name", { scale: 0.86, opacity: 0.25, ease: "none", scrollTrigger: { trigger: ".cp-hero", start: "top top", end: "bottom top", scrub: true } });
 
+        return () => name.revert();
+      });
+
+      // Everything below the fold is set up only after the transition has
+      // finished, one section per idle moment. Building all of it at once
+      // (SplitText plus a dozen ScrollTriggers measuring layout) froze the
+      // page for 100-170 ms right as it opened.
+      const later: gsap.MatchMedia[] = [];
+      const task = (query: string, setup: () => void | (() => void)) => () => {
+        const m = gsap.matchMedia(scope);
+        m.add(query, setup);
+        later.push(m);
+      };
+      const cancel = afterTransition([
         // 2. Intro rises in.
-        const head = SplitText.create(".cp-headline", { type: "lines", mask: "lines" });
-        gsap.from(head.lines, { yPercent: 105, duration: 1, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: ".cp-intro", start: "top 75%" } });
-        gsap.from(".cp-intro-fade", { opacity: 0, y: 20, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: ".cp-intro", start: "top 70%" } });
+        task(motion, () => {
+          const head = SplitText.create(".cp-headline", { type: "lines", mask: "lines" });
+          gsap.from(head.lines, { yPercent: 105, duration: 1, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: ".cp-intro", start: "top 75%" } });
+          gsap.from(".cp-intro-fade", { opacity: 0, y: 20, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: ".cp-intro", start: "top 70%" } });
+          return () => head.revert();
+        }),
+        // 4-5. Full-bleed image settles; statement fills in word by word.
+        task(motion, () => {
+          // No zoom: the screenshot is shown at a size it can render sharply.
+          gsap.fromTo(".cp-bleed-img", { y: 90, rotation: -3 }, { y: 0, rotation: 0, ease: "power2.out", scrollTrigger: { trigger: ".cp-bleed", start: "top 90%", end: "center 55%", scrub: 0.6 } });
 
-        // 4. Full-bleed image settles.
-        // No zoom: the screenshot is shown at a size it can render sharply.
-        gsap.fromTo(".cp-bleed-img", { y: 90, rotation: -3 }, { y: 0, rotation: 0, ease: "power2.out", scrollTrigger: { trigger: ".cp-bleed", start: "top 90%", end: "center 55%", scrub: 0.6 } });
-
-        // 5. Statement fills in word by word.
-        gsap.fromTo(".cp-word", { opacity: 0.14 }, { opacity: 1, stagger: 0.06, ease: "none", scrollTrigger: { trigger: ".cp-statement", start: "top 78%", end: "bottom 50%", scrub: true } });
-
-        // Self-updating pipeline: track draws in, steps rise, then a light
-        // runs the loop for as long as the section is on screen.
-        if (document.querySelector(".cp-auto")) {
-          gsap.from(".cp-auto-line", { scaleX: 0, transformOrigin: "left center", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: ".cp-auto", start: "top 70%" } });
-          gsap.from(".cp-auto-step", { y: 40, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cp-auto", start: "top 65%" } });
-          const marks = gsap.utils.toArray<HTMLElement>(".cp-auto-glow");
-          const lap = 4.8;
-          const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.8, paused: true });
-          loop.fromTo(".cp-auto-dot", { left: "0%" }, { left: "100%", duration: lap, ease: "none" }, 0);
-          marks.forEach((m, i) =>
-            loop.fromTo(m, { scale: 0.6, opacity: 0 }, { scale: 1.8, opacity: 1, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, (i * lap) / Math.max(1, marks.length - 1) - 0.1)
+          // 5. Statement fills in word by word.
+          gsap.fromTo(".cp-word", { opacity: 0.14 }, { opacity: 1, stagger: 0.06, ease: "none", scrollTrigger: { trigger: ".cp-statement", start: "top 78%", end: "bottom 50%", scrub: true } });
+        }),
+        // Self-updating pipeline.
+        task(motion, () => {
+          // Self-updating pipeline: track draws in, steps rise, then a light
+          // runs the loop for as long as the section is on screen.
+          if (document.querySelector(".cp-auto")) {
+            gsap.from(".cp-auto-line", { scaleX: 0, transformOrigin: "left center", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: ".cp-auto", start: "top 70%" } });
+            gsap.from(".cp-auto-step", { y: 40, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cp-auto", start: "top 65%" } });
+            const marks = gsap.utils.toArray<HTMLElement>(".cp-auto-glow");
+            const lap = 4.8;
+            const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.8, paused: true });
+            loop.fromTo(".cp-auto-dot", { left: "0%" }, { left: "100%", duration: lap, ease: "none" }, 0);
+            marks.forEach((m, i) =>
+              loop.fromTo(m, { scale: 0.6, opacity: 0 }, { scale: 1.8, opacity: 1, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, (i * lap) / Math.max(1, marks.length - 1) - 0.1)
+            );
+            ScrollTrigger.create({ trigger: ".cp-auto", start: "top 80%", end: "bottom top", onToggle: (self) => (self.isActive ? loop.play() : loop.pause()) });
+          }
+        }),
+        // Story cards rise as they arrive; the sticky image follows the chapter in view.
+        task(motion, () => {
+          gsap.utils.toArray<HTMLElement>(".cp-chapter").forEach((el) =>
+            gsap.from(el, { y: 60, rotation: 1.5, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } })
           );
-          ScrollTrigger.create({ trigger: ".cp-auto", start: "top 80%", end: "bottom top", onToggle: (self) => (self.isActive ? loop.play() : loop.pause()) });
-        }
-
-        // Story cards rise as they arrive.
-        gsap.utils.toArray<HTMLElement>(".cp-chapter").forEach((el) =>
-          gsap.from(el, { y: 60, rotation: 1.5, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } })
-        );
-
-        return () => {
-          name.revert();
-          head.revert();
-        };
-      });
-
-      // 3. Results: cards slide in from the right and stack (desktop, pinned).
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>(".cp-stat");
-        if (!cards.length) return;
-        const counted = new Set<number>();
-        const count = (i: number) => {
-          if (counted.has(i)) return;
-          counted.add(i);
-          const el = cards[i].querySelector<HTMLElement>("[data-count]");
-          if (!el) return;
-          const target = Number(el.dataset.count);
-          const dec = Number(el.dataset.decimals);
-          const grouped = el.dataset.grouped === "1";
-          const o = { v: 0 };
-          gsap.to(o, { v: target, duration: 1.2, ease: "power3.out", onUpdate: () => (el.textContent = grouped ? Math.round(o.v).toLocaleString("en-US") : o.v.toFixed(dec)) });
-        };
-        // The cards wait as a tilted pile in the middle (visible from the
-        // start), then deal out into a row as the section scrolls.
-        const row = cards[0].parentElement!;
-        const mid = (cards.length - 1) / 2;
-        const toCentre = (el: HTMLElement) => row.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2);
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: ".cp-stats", start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
-        });
-        cards.forEach((c, i) => {
-          tl.fromTo(
-            c,
-            { x: () => toCentre(c), y: (i - mid) * -6, rotation: (i - mid) * 5 },
-            { x: 0, y: 0, rotation: (i % 2 ? 2 : -2) * (i ? 1 : 0.5), duration: 1, ease: "power2.inOut" },
-            i * 0.12
+        }),
+        task("all", () => {
+          gsap.utils.toArray<HTMLElement>(".cp-chapter").forEach((el, i) =>
+            ScrollTrigger.create({ trigger: el, start: "top 60%", end: "bottom 60%", onToggle: (self) => self.isActive && setChapter(i) })
           );
-        });
-        const st = ScrollTrigger.create({ trigger: ".cp-stats", start: "top 65%", once: true, onEnter: () => cards.forEach((_, i) => count(i)) });
-        return () => {
-          tl.kill();
-          st.kill();
-        };
-      });
+        }),
+        // 3. Results: cards deal out of a pile into a row (desktop).
+        task("(min-width: 768px) and " + motion, () => {
+          const cards = gsap.utils.toArray<HTMLElement>(".cp-stat");
+          if (!cards.length) return;
+          const counted = new Set<number>();
+          const count = (i: number) => {
+            if (counted.has(i)) return;
+            counted.add(i);
+            const el = cards[i].querySelector<HTMLElement>("[data-count]");
+            if (!el) return;
+            const target = Number(el.dataset.count);
+            const dec = Number(el.dataset.decimals);
+            const grouped = el.dataset.grouped === "1";
+            const o = { v: 0 };
+            gsap.to(o, { v: target, duration: 1.2, ease: "power3.out", onUpdate: () => (el.textContent = grouped ? Math.round(o.v).toLocaleString("en-US") : o.v.toFixed(dec)) });
+          };
+          // The cards wait as a tilted pile in the middle (visible from the
+          // start), then deal out into a row as the section scrolls.
+          const row = cards[0].parentElement!;
+          const mid = (cards.length - 1) / 2;
+          const toCentre = (el: HTMLElement) => row.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2);
+          const tl = gsap.timeline({
+            scrollTrigger: { trigger: ".cp-stats", start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
+          });
+          cards.forEach((c, i) => {
+            tl.fromTo(
+              c,
+              { x: () => toCentre(c), y: (i - mid) * -6, rotation: (i - mid) * 5 },
+              { x: 0, y: 0, rotation: (i % 2 ? 2 : -2) * (i ? 1 : 0.5), duration: 1, ease: "power2.inOut" },
+              i * 0.12
+            );
+          });
+          const st = ScrollTrigger.create({ trigger: ".cp-stats", start: "top 65%", once: true, onEnter: () => cards.forEach((_, i) => count(i)) });
+          return () => {
+            tl.kill();
+            st.kill();
+          };
+        }),
+      ]);
 
-      // Sticky story image follows the chapter in view.
-      gsap.utils.toArray<HTMLElement>(".cp-chapter").forEach((el, i) =>
-        ScrollTrigger.create({ trigger: el, start: "top 60%", end: "bottom 60%", onToggle: (self) => self.isActive && setChapter(i) })
-      );
-
-      return () => mm.revert();
+      return () => {
+        cancel();
+        later.forEach((m) => m.revert());
+        mm.revert();
+      };
     },
     { scope: root }
   );
