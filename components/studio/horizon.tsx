@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/gsap";
 import { setCurtainActive } from "@/lib/horizon";
 
 /**
@@ -17,9 +17,10 @@ import { setCurtainActive } from "@/lib/horizon";
  *     downward, left to right, uncovering the new page.
  *
  * The browser's Back and Forward buttons skip it (they are not clicks).
- * Only transforms and opacity animate (no blur, no clip-path), so it holds
- * 60fps on phones. Project thumbnails ([data-morph-src]) and colour-flood
- * links ([data-flood]) keep their own transitions.
+ * Only transforms and opacity animate, through the Web Animations API, so it
+ * runs on the compositor and keeps moving while the next page builds.
+ * Project thumbnails ([data-morph-src]) and colour-flood links ([data-flood])
+ * keep their own transitions. A link to the page you're on scrolls to the top.
  * Mounted once in the root layout, so it survives every navigation.
  */
 
@@ -71,6 +72,59 @@ export function Horizon() {
         waiters.current.push(done);
       });
 
+    // Web Animations (transform / opacity only) run on the compositor, so the
+    // gantry keeps moving even while the new page is being built on the main
+    // thread. (Driving it from JavaScript made it freeze mid-drop.)
+    const play = (el: Element, keyframes: Keyframe[], ms: number, delay = 0, easing = "cubic-bezier(0.16, 1, 0.3, 1)") =>
+      el.animate(keyframes, { duration: ms, delay, easing, fill: "both" }); // "both": hold the first frame during the delay
+    const all = (anims: Animation[]) => Promise.all(anims.map((x) => x.finished.catch(() => undefined)));
+    let pending: string | null = null; // a click made while a transition runs
+
+    const go = async (href: string) => {
+      const url = new URL(href, location.href);
+      busy.current = true;
+      setCurtainActive(true);
+
+      const r = root.current!;
+      const cols = [...r.querySelectorAll<HTMLElement>(".lo-col")];
+      const lights = [...r.querySelectorAll<HTMLElement>(".lo-light")];
+      const l = label.current!;
+      l.textContent = labelFor(url.pathname);
+      r.style.visibility = "visible";
+
+      // 1-2. Gantry drops in left to right; each light comes on as its column lands.
+      const step = 60;
+      const cover = [
+        ...cols.map((c, i) => play(c, [{ transform: "translateY(-101%)" }, { transform: "translateY(0)" }], 450, i * step)),
+        ...lights.map((x, i) => play(x, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], 140, 140 + i * step, "cubic-bezier(0.34, 1.8, 0.64, 1)")),
+        play(l, [{ opacity: 0, transform: "translateY(60%)" }, { opacity: 1, transform: "translateY(0)" }], 400, 200),
+      ];
+
+      // 3. Start the route change while the gantry is still dropping: the new
+      //    page builds behind it instead of after it.
+      window.setTimeout(() => router.push(url.pathname + url.search + url.hash), 120);
+      await Promise.all([all(cover), waitForPath(url.pathname)]);
+      // two frames so the new page has painted under the gantry
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+
+      // 4. Lights out, all at once, then the columns race away downward.
+      const exit = [
+        ...lights.map((x) => play(x, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.85)" }], 60, 50, "linear")),
+        play(l, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-40%)" }], 200, 80, "cubic-bezier(0.5, 0, 0.75, 0)"),
+        ...cols.map((c, i) => play(c, [{ transform: "translateY(0)" }, { transform: "translateY(101%)" }], 550, 150 + i * 40, "cubic-bezier(0.87, 0, 0.13, 1)")),
+      ];
+      await all(exit);
+      r.style.visibility = "hidden";
+      [...cols, ...lights, l].forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
+      setCurtainActive(false);
+      busy.current = false;
+
+      // Someone clicked another link mid-transition: take them there now.
+      const next = pending;
+      pending = null;
+      if (next && new URL(next, location.href).pathname !== location.pathname) go(next);
+    };
+
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a");
@@ -79,53 +133,23 @@ export function Horizon() {
       if (a.hasAttribute("data-flood")) return; // project colour flood handles these
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname) return; // same page (hash links, etc.)
-      if (busy.current || prefersReducedMotion()) return;
-
+      // Same page: a plain link to it (like the logo on the home page) goes
+      // back to the top; hash links are left to the browser.
+      if (url.pathname === location.pathname) {
+        if (!url.hash) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        }
+        return;
+      }
+      if (prefersReducedMotion()) return;
       e.preventDefault();
-      busy.current = true;
-      setCurtainActive(true);
+      if (busy.current) {
+        pending = url.href;
+        return;
+      }
       router.prefetch(url.pathname);
-
-      const r = root.current!;
-      const cols = r.querySelectorAll<HTMLElement>(".lo-col");
-      const lights = r.querySelectorAll<HTMLElement>(".lo-light");
-      const l = label.current!;
-      l.textContent = labelFor(url.pathname);
-
-      gsap.set(r, { visibility: "visible" });
-      gsap.set(cols, { yPercent: -101 });
-      gsap.set(lights, { opacity: 0, scale: 0.4 });
-      gsap.set(l, { opacity: 0, yPercent: 60 });
-
-      const step = 0.06; // tight cadence: the whole cover takes ~0.7s
-      gsap
-        .timeline()
-        // 1. gantry drops in, left to right
-        .to(cols, { yPercent: 0, duration: 0.45, ease: "expo.out", stagger: step })
-        // 2. one light per column as it lands
-        .to(lights, { opacity: 1, scale: 1, duration: 0.14, ease: "back.out(3)", stagger: step }, 0.14)
-        .to(l, { opacity: 1, yPercent: 0, duration: 0.4, ease: "expo.out" }, 0.2)
-        .add(async () => {
-          router.push(url.pathname + url.search + url.hash);
-          await waitForPath(url.pathname);
-          // two frames so the new page has painted under the gantry
-          await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-
-          gsap
-            .timeline({
-              delay: 0.05,
-              onComplete: () => {
-                setCurtainActive(false);
-                gsap.set(r, { visibility: "hidden" });
-                busy.current = false;
-              },
-            })
-            // 4. lights out, all at once, then the columns race away
-            .to(lights, { opacity: 0, scale: 0.85, duration: 0.06, ease: "none" })
-            .to(l, { opacity: 0, yPercent: -40, duration: 0.2, ease: "power2.in" }, 0.03)
-            .to(cols, { yPercent: 101, duration: 0.55, ease: "expo.inOut", stagger: 0.04 }, 0.1);
-        });
+      go(url.href);
     };
 
     document.addEventListener("click", onClick, true);
