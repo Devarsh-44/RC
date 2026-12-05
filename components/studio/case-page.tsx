@@ -9,7 +9,7 @@ import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { CompareSlider } from "@/components/studio/compare-slider";
 import { ScreensViewer } from "@/components/studio/screens-viewer";
 import { CaseLab } from "@/components/studio/case-labs";
-import { CaseCollage } from "@/components/studio/case-collage";
+import { WorkCards } from "@/components/studio/work-cards";
 import { CaseFilm } from "@/components/studio/case-film";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
@@ -68,7 +68,7 @@ const SPEEDS = [-0.35, -0.6, -0.2, -0.45];
  *  6. The story: chapter cards beside a sticky image that changes with them.
  *  7. Dark band: before/after, the product page by page, the hands-on lab,
  *     details and caveats.
- *  8. More work: the other projects as a card collage.
+ *  8. More work: the other projects as colour cards.
  */
 export function CasePage({ study }: { study: CaseStudy }) {
   const root = useRef<HTMLDivElement>(null);
@@ -576,7 +576,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
       </div>
 
       {/* 8. More work */}
-      <CaseCollage studies={others} title="More work" kicker={`${others.length} more case studies`} />
+      <WorkCards studies={others} title="More work." lede={`${others.length} more case studies.`} level="h2" className="pt-24 sm:pt-28" />
     </div>
   );
 }

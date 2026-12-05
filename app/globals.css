@@ -308,20 +308,48 @@
 /* Case films: the grain layer (.cf-grain) is static on purpose: an animated,
    blended layer over a playing video made it stutter. */
 
-/* Project cards (components/studio/case-collage.tsx): layered shadows for
-   depth (contact, near and far), a thin top highlight, deeper when lifted. */
-.rc-deep-card {
+/* Colour project cards (components/studio/work-cards.tsx): a hairline stroke
+   outside, a light stroke inside, and four stacked shadows (contact, near,
+   mid, far) for depth. Static, so they cost nothing while scrolling. */
+.wc-surface {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(31, 42, 54, 0.12),
-    0 8px 18px -8px rgba(31, 42, 54, 0.28),
-    0 28px 56px -22px rgba(31, 42, 54, 0.5);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 0 0 1px rgba(31, 42, 54, 0.09),
+    0 1px 2px rgba(31, 42, 54, 0.1),
+    0 6px 12px -4px rgba(31, 42, 54, 0.14),
+    0 22px 40px -18px rgba(31, 42, 54, 0.32),
+    0 46px 80px -40px rgba(31, 42, 54, 0.42);
 }
-.group:hover .rc-deep-card,
-.group:focus-visible .rc-deep-card {
+.wc-surface:hover,
+.wc-surface:focus-visible {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 2px 4px rgba(31, 42, 54, 0.12),
-    0 18px 30px -12px rgba(31, 42, 54, 0.32),
-    0 50px 90px -30px rgba(31, 42, 54, 0.6);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(31, 42, 54, 0.1),
+    0 2px 4px rgba(31, 42, 54, 0.1),
+    0 12px 22px -8px rgba(31, 42, 54, 0.18),
+    0 34px 60px -24px rgba(31, 42, 54, 0.4),
+    0 70px 110px -50px rgba(31, 42, 54, 0.5);
+}
+/* The deeper band: a lit top edge and a soft shade just under it. */
+.wc-band {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 14px 22px -16px rgba(0, 0, 0, 0.22);
+}
+/* Screens rising out of the card: a stroke, a lit top edge and a cast shadow. */
+.wc-screen {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 -2px 6px -2px rgba(0, 0, 0, 0.18),
+    0 -14px 40px -12px rgba(0, 0, 0, 0.45);
+}
+/* Phone screens: the same, plus the dark bezel (a ring utility would be
+   overridden by the shadow above, so the bezel lives here). */
+.wc-phone {
+  box-shadow:
+    0 0 0 5px rgba(31, 42, 54, 0.92),
+    0 0 0 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 -14px 40px -10px rgba(0, 0, 0, 0.5);
 }

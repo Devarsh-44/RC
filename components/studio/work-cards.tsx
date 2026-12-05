@@ -12,7 +12,9 @@ import { flood } from "@/lib/flood";
 import { cn } from "@/lib/utils";
 
 /**
- * /work: the case studies as a row of tall colour cards you swipe through.
+ * The case studies as a row of tall colour cards you swipe through. Used on
+ * /work (all five, as the page heading), on the home page ("Selected work")
+ * and at the end of each case page ("More work").
  *
  * Each card is two-tone (a soft tint with a deeper band behind the picture),
  * with a small kicker, the project name and one line about it at the top, a
@@ -42,7 +44,21 @@ function pictureFor(s: CaseStudy, i: number): { media: CaseStudyMedia; tall: boo
   return null;
 }
 
-export function WorkCards() {
+export function WorkCards({
+  studies = CASE_STUDIES,
+  title = "Case studies.",
+  lede = "Five projects, each told end to end.",
+  level = "h1",
+  className,
+}: {
+  studies?: CaseStudy[];
+  title?: string;
+  lede?: string;
+  level?: "h1" | "h2";
+  className?: string;
+}) {
+  const Heading = level;
+  const CardTitle = level === "h1" ? "h2" : "h3";
   const root = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
   const router = useRouter();
@@ -78,8 +94,10 @@ export function WorkCards() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".wc-head > *", { y: 24, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.15 });
-        gsap.from(".wc-card", { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.3 });
+        // Plays when the row comes into view (straight away at the top of /work).
+        const st = { trigger: root.current, start: "top 80%" };
+        gsap.from(".wc-head > *", { y: 24, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.1, scrollTrigger: st });
+        gsap.from(".wc-card", { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.2, scrollTrigger: st });
       });
       return () => mm.revert();
     },
@@ -96,21 +114,21 @@ export function WorkCards() {
   };
 
   return (
-    <section ref={root} aria-labelledby="wc-title" className="relative overflow-x-clip pb-20 pt-32 sm:pt-36">
+    <section ref={root} aria-labelledby={`wc-${level}-title`} className={cn("relative overflow-x-clip pb-20 pt-32 sm:pt-36", className)}>
       <div className="wc-head mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h1 id="wc-title" className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-rc-night">
-          Case studies. <span className="text-rc-blue-700">Five projects, each told end to end.</span>
-        </h1>
+        <Heading id={`wc-${level}-title`} className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-rc-night">
+          {title} <span className="text-rc-blue-700">{lede}</span>
+        </Heading>
       </div>
 
       {/* The row lines up with the page's left edge and runs off the right */}
       <ul
         ref={row}
-        aria-label="Case studies"
-        className="wc-row mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-10 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label={title.replace(/\.$/, "")}
+        className="wc-row mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain -mb-10 pb-28 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ paddingInline: "max(1rem, calc((100vw - 72rem) / 2 + 2rem))", scrollPaddingInline: "max(1rem, calc((100vw - 72rem) / 2 + 2rem))" }}
       >
-        {CASE_STUDIES.map((s, i) => {
+        {studies.map((s, i) => {
           const look = LOOK[s.slug] ?? FALLBACK;
           const pic = pictureFor(s, i);
           return (
@@ -120,17 +138,19 @@ export function WorkCards() {
                 data-flood
                 onClick={(e) => open(s, e)}
                 aria-label={`${s.shortTitle}: ${s.category}. Open the case study`}
-                className="group relative flex aspect-[440/560] w-[min(82vw,420px)] flex-col overflow-clip rounded-[1.75rem] shadow-[0_2px_4px_rgba(31,42,54,0.06),0_14px_30px_-16px_rgba(31,42,54,0.35)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1.5 hover:shadow-[0_2px_4px_rgba(31,42,54,0.06),0_30px_60px_-24px_rgba(31,42,54,0.45)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue sm:w-[min(60vw,420px)] lg:w-[400px]"
+                className="group relative flex aspect-[440/560] w-[min(82vw,420px)] flex-col overflow-clip rounded-[1.75rem] wc-surface transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue sm:w-[min(60vw,420px)] lg:w-[400px]"
                 style={{ backgroundColor: look.top, color: look.ink }}
               >
                 {/* Deeper band behind the lower part of the picture */}
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[34%]" style={{ backgroundColor: look.band }} />
+                <span aria-hidden="true" className="wc-band absolute inset-x-0 bottom-0 h-[34%]" style={{ backgroundColor: look.band }} />
+                {/* Light falling on the top of the card */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit] bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0)_28%)]" />
 
                 <div className="relative z-10 px-7 pt-7 sm:px-8 sm:pt-8">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: look.sub }}>
                     {s.year} · {s.tags[0]}
                   </p>
-                  <h2 className="mt-2 font-heading text-[clamp(1.5rem,2.4vw,1.95rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{s.shortTitle}</h2>
+                  <CardTitle className="mt-2 font-heading text-[clamp(1.5rem,2.4vw,1.95rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{s.shortTitle}</CardTitle>
                   <p className="mt-2 text-[0.95rem] leading-snug" style={{ color: look.sub }}>
                     {s.category}
                   </p>
@@ -140,16 +160,16 @@ export function WorkCards() {
                 <div className="relative mt-auto flex h-[58%] items-end justify-center">
                   {pic ? (
                     pic.tall ? (
-                      <div className="relative h-[96%] translate-y-[8%] aspect-[780/1688] overflow-clip rounded-t-[1.4rem] shadow-[0_-6px_30px_-10px_rgba(0,0,0,0.35)] ring-[5px] ring-rc-night/90 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-y-[4%]">
+                      <div className="relative h-[96%] translate-y-[8%] aspect-[780/1688] overflow-clip rounded-t-[1.4rem] wc-phone transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-y-[4%]">
                         <Image src={pic.media.src} alt="" fill sizes="200px" className="object-cover object-top" />
                       </div>
                     ) : (
-                      <div className="relative ml-[14%] h-[88%] w-[118%] translate-y-[6%] overflow-clip rounded-tl-[1rem] shadow-[0_-6px_30px_-10px_rgba(0,0,0,0.35)] ring-1 ring-black/10 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-y-[2%]">
+                      <div className="relative ml-[14%] h-[88%] w-[118%] translate-y-[6%] overflow-clip rounded-tl-[1rem] wc-screen transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-y-[2%]">
                         <Image src={pic.media.src} alt="" fill sizes="480px" className="object-cover object-left-top" />
                       </div>
                     )
                   ) : (
-                    <div className="@container relative h-[96%] translate-y-[8%] aspect-[3/4] -rotate-[3deg] overflow-clip rounded-[1.1rem] shadow-[0_-6px_30px_-10px_rgba(0,0,0,0.3)] transition-transform duration-700 group-hover:-rotate-1" style={{ backgroundColor: STUDY_GROUND[s.slug] }}>
+                    <div className="@container relative h-[96%] translate-y-[8%] aspect-[3/4] -rotate-[3deg] overflow-clip rounded-[1.1rem] wc-screen transition-transform duration-700 group-hover:-rotate-1" style={{ backgroundColor: STUDY_GROUND[s.slug] }}>
                       <StudyArt study={s} sizes="260px" />
                     </div>
                   )}
@@ -158,7 +178,7 @@ export function WorkCards() {
                 {/* Round arrow, bottom right */}
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-rc-card/95 text-rc-night shadow-[0_4px_12px_-4px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110"
+                  className="absolute bottom-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-rc-card text-rc-night shadow-[0_0_0_1px_rgba(31,42,54,0.08),0_1px_2px_rgba(31,42,54,0.12),0_8px_18px_-6px_rgba(31,42,54,0.4),inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-110"
                 >
                   <CaretRight className="h-4 w-4" weight="bold" />
                 </span>
