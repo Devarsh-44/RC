@@ -288,9 +288,10 @@
 /* Colour flood between a project card and its case page (lib/flood.ts) */
 .rc-flood {
   position: fixed;
-  inset: 0;
   z-index: 95;
+  border-radius: 50%;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 /* Home: disciplines marquee (components/studio/home-sections.tsx) */
