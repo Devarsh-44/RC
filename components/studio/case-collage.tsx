@@ -158,7 +158,7 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
             key={s.slug}
             data-card
             className={cn(
-              "relative md:w-[clamp(180px,18vw,250px)] md:shrink-0",
+              "relative will-change-transform md:w-[clamp(180px,18vw,250px)] md:shrink-0",
               i > 0 && "md:-ml-8",
               // Phones: an odd last card sits centred under the pairs
               studies.length % 2 === 1 && i === studies.length - 1 && "col-span-2 mx-auto w-[calc(50%-0.5rem)] md:mx-0 md:col-span-1",

@@ -33,9 +33,21 @@ export function PillMascot({ className }: PillMascotProps) {
   const eyeX = useSpring(rawEyeX, { stiffness: 220, damping: 18 });
   const eyeY = useSpring(rawEyeY, { stiffness: 220, damping: 18 });
 
+  // Only do anything while the mascot is actually on screen. It used to
+  // listen to every mouse move on every page and measure itself each time,
+  // forcing a layout mid-frame while scroll animations were running.
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // Natural periodic blink
   useEffect(() => {
-    if (shouldReduceMotion) return;
+    if (shouldReduceMotion || !onScreen) return;
     let timeoutId: number;
     const scheduleBlink = () => {
       const next = 2800 + Math.random() * 2600;
@@ -47,29 +59,48 @@ export function PillMascot({ className }: PillMascotProps) {
     };
     scheduleBlink();
     return () => window.clearTimeout(timeoutId);
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, onScreen]);
 
-  // Global gentle pointer tracking across the viewport
+  // Gentle pointer tracking across the viewport, at most once a frame, using
+  // a position measured on scroll/resize rather than on every move.
   useEffect(() => {
-    if (shouldReduceMotion) return;
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 380));
-      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 380));
-
+    if (shouldReduceMotion || !onScreen) return;
+    const el = containerRef.current;
+    if (!el) return;
+    let centre = { x: 0, y: 0 };
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+    measure();
+    let frame = 0;
+    let pt = { x: 0, y: 0 };
+    const apply = () => {
+      frame = 0;
+      const dx = Math.max(-1, Math.min(1, (pt.x - centre.x) / 380));
+      const dy = Math.max(-1, Math.min(1, (pt.y - centre.y) / 380));
       rawX.set(dx * 5);
       rawY.set(dy * 4);
       rawRotate.set(dx * 4.5);
       rawEyeX.set(dx * 4.2);
       rawEyeY.set(dy * 3.2);
     };
-
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, [shouldReduceMotion, rawX, rawY, rawRotate, rawEyeX, rawEyeY]);
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pt = { x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onScroll = () => requestAnimationFrame(measure);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [shouldReduceMotion, onScreen, rawX, rawY, rawRotate, rawEyeX, rawEyeY]);
 
   const handleBounce = () => {
     if (shouldReduceMotion) return;

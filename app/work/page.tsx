@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { STUDIO_INFO } from "@/lib/studio-data";
 import { FloatingNav } from "@/components/studio/floating-nav";
-import { WorkWheel } from "@/components/studio/work-wheel";
+import { WorkCards } from "@/components/studio/work-cards";
 import { WorkList } from "@/components/studio/work-index";
 import { StudioFooter } from "@/components/studio/studio-footer";
 import { PageTransition } from "@/components/studio/page-transition";
@@ -18,7 +18,7 @@ export default function CaseStudiesPage() {
       <FloatingNav />
       <PageTransition>
         <main className="flex-1">
-          <WorkWheel />
+          <WorkCards />
 
           <section aria-labelledby="index-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-6xl">

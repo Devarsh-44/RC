@@ -239,7 +239,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         {/* Floating screenshots (desktop) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
           {shots.map((m, i) => (
-            <div key={`${i}-${m.src}`} className={cn("cp-shot-move absolute", SPOTS[i].split(" ").filter((c) => /^(left|right|top|bottom)-/.test(c)).join(" "))}>
+            <div key={`${i}-${m.src}`} className={cn("cp-shot-move absolute will-change-transform", SPOTS[i].split(" ").filter((c) => /^(left|right|top|bottom)-/.test(c)).join(" "))}>
               <div
                 className={cn("cp-shot relative flex items-center justify-center overflow-clip rounded-[1rem] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.5)] ring-1 ring-black/5", SPOTS[i].split(" ").filter((c) => !/^(left|right|top|bottom)-/.test(c)).join(" "))}
                 style={m.bg ? { backgroundColor: m.bg } : undefined}
@@ -358,7 +358,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
                 return (
                   <div
                     key={m.label}
-                    className={cn("cp-stat flex aspect-[4/5] flex-col justify-between rounded-[1.25rem] bg-rc-card p-5 shadow-[0_24px_50px_-24px_rgba(31,42,54,0.45)] ring-1 ring-rc-night/5 md:w-[clamp(220px,23vw,300px)] md:p-7", i > 0 && "md:-ml-10")}
+                    className={cn("cp-stat flex will-change-transform aspect-[4/5] flex-col justify-between rounded-[1.25rem] bg-rc-card p-5 shadow-[0_24px_50px_-24px_rgba(31,42,54,0.45)] ring-1 ring-rc-night/5 md:w-[clamp(220px,23vw,300px)] md:p-7", i > 0 && "md:-ml-10")}
                     style={{ zIndex: i + 1 }}
                   >
                     <p className="font-heading text-[clamp(1.75rem,3.4vw,3.25rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums md:pr-8">
@@ -390,7 +390,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         <figure className="cp-bleed mx-2 mt-16 overflow-clip rounded-[2rem] px-4 py-16 sm:mx-4 sm:py-24" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
           {/* Capped near the capture's own width so it stays sharp */}
           <div
-            className="cp-bleed-img relative mx-auto aspect-[16/10] w-full overflow-clip rounded-[1rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55)] ring-1 ring-black/10"
+            className="cp-bleed-img relative mx-auto will-change-transform aspect-[16/10] w-full overflow-clip rounded-[1rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55)] ring-1 ring-black/10"
             style={{ maxWidth: `min(880px, ${Math.round(bleed.width * 0.66)}px)`, backgroundColor: STUDY_GROUND[study.slug] }}
           >
             <Image src={bleed.src} alt={bleed.alt} fill quality={90} sizes="880px" className="object-cover object-top" />

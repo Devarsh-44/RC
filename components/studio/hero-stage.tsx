@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { SpeedField } from "@/components/studio/speed-field";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { HeroMeta } from "@/components/studio/hero-meta";
@@ -45,6 +45,8 @@ export function HeroStage({ ready }: { ready: boolean }) {
         roll.to(words, { yPercent: -100 * i, duration: 0.75, ease: "power4.inOut" }, `+=${i === 1 ? 0 : 1.6}`);
       }
       roll.set(words, { yPercent: 0 });
+      // Pause the roller while the hero is scrolled out of view.
+      ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? roll.resume() : roll.pause()) });
 
       // 3. Scroll: content lifts and dims as the next section arrives.
       gsap.to(".hero-content", {

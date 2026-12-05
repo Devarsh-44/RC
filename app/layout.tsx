@@ -54,7 +54,6 @@ export default function RootLayout({
       className={`${sora.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-rc-night text-rc-paper selection:bg-rc-blue/30 selection:text-rc-paper">
-        <div aria-hidden="true" className="rc-grain-overlay" />
         {children}
         <Horizon />
         <Analytics />

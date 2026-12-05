@@ -173,16 +173,6 @@
   background-size: 64px 64px;
 }
 
-/* Fixed subtle film grain overlay (pointer-events-none, never on scrolling container) */
-.rc-grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* Interactive press feedback */
 .rc-pressable {
   transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
@@ -317,38 +307,6 @@
 
 /* Case films: the grain layer (.cf-grain) is static on purpose: an animated,
    blended layer over a playing video made it stutter. */
-
-/* /work wheel (components/studio/work-wheel.tsx).
-   Default (no motion): a horizontal row. Live: cards placed on an arc. */
-.ww-card {
-  position: relative;
-  width: min(62vw, 320px);
-  aspect-ratio: 3 / 4;
-}
-.ww.is-live .ww-track {
-  display: block;
-  position: relative;
-  height: 100%;
-  overflow: visible;
-  padding: 0;
-}
-.ww.is-live .ww-card {
-  position: absolute;
-  left: 50%;
-  top: 3%;
-  /* as wide as fits, but never so tall it meets the caption */
-  width: min(clamp(170px, 23vw, 360px), calc((100svh - 370px) * 0.75));
-}
-.ww:not(.is-live) .ww-caption {
-  display: none;
-}
-
-/* Phones: drop effects that are cheap on a laptop but costly on a phone GPU.
-   - the fixed full-screen grain (re-composited on every scroll frame) */
-@media (max-width: 1023px), (pointer: coarse) {
-  .rc-grain-overlay { display: none; }
-}
-
 
 /* Project cards (components/studio/case-collage.tsx): layered shadows for
    depth (contact, near and far), a thin top highlight, deeper when lifted. */

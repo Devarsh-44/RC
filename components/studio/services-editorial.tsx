@@ -63,7 +63,7 @@ function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; rever
 
 function Shot({ src, alt, className, sizes = "30vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
   return (
-    <div className={cn("relative overflow-clip bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]", className)}>
+    <div className={cn("relative overflow-clip bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] will-change-transform", className)}>
       <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top grayscale transition-[filter] duration-700 hover:grayscale-0" />
     </div>
   );

@@ -7,8 +7,10 @@ import { useEffect, useRef } from "react";
  * pit wall. Streaks near the pointer bend away from it (spring-smoothed), and
  * pointer speed briefly raises the field's velocity.
  *
- * Perf: DPR capped at 2, renders only while on screen and the tab is visible,
- * one path per colour bucket. Reduced motion: a single still frame.
+ * Perf: 1x pixels, renders only while on screen and the tab is visible, and
+ * streaks are drawn in batches (one path per colour, alpha step and width)
+ * instead of one stroke each: ~24 draw calls a frame instead of ~150.
+ * Reduced motion: a single still frame.
  */
 
 const COLORS = [
@@ -76,19 +78,34 @@ export function SpeedField({ className }: { className?: string }) {
       const rect = canvas.getBoundingClientRect();
       w = rect.width;
       h = rect.height;
-      // Phones: 1x pixels and fewer streaks; the field is soft enough not to need more.
-      dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 2);
+      // 1x pixels everywhere: the streaks are soft, and a retina-sized canvas
+      // redrawn and uploaded every frame was a real cost on laptops too.
+      dpr = 1;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(160, Math.max(w < 768 ? 36 : 60, (w * h) / (w < 768 ? 14000 : 9000))));
+      const count = Math.round(Math.min(110, Math.max(w < 768 ? 36 : 56, (w * h) / (w < 768 ? 14000 : 12000))));
       streaks = Array.from({ length: count }, () => makeStreak(true));
     };
+
+    // Alpha is snapped to a few steps so streaks can share a path.
+    const ALPHA_STEPS = 4;
+    const alphaStep = (a: number) => Math.min(ALPHA_STEPS - 1, Math.floor(((a - 0.08) / 0.42) * ALPHA_STEPS));
+    const bucketKey = (st: Streak) => (st.color * ALPHA_STEPS + alphaStep(st.alpha)) * 2 + (st.width > 1 ? 1 : 0);
+    const BUCKETS = COLORS.length * ALPHA_STEPS * 2;
+    const styles = Array.from({ length: BUCKETS }, (_, k) => {
+      const wide = k % 2;
+      const a = Math.floor(k / 2) % ALPHA_STEPS;
+      const c = Math.floor(k / 2 / ALPHA_STEPS);
+      return { stroke: `rgba(${COLORS[c].stroke}, ${(0.08 + ((a + 0.5) / ALPHA_STEPS) * 0.42).toFixed(3)})`, width: wide ? 1.6 : 1 };
+    });
+    const paths: Path2D[] = [];
 
     const draw = (step: boolean) => {
       ctx.clearRect(0, 0, w, h);
       boost *= 0.94;
       const radius = Math.min(220, w * 0.18);
+      for (let k = 0; k < BUCKETS; k++) paths[k] = new Path2D();
 
       for (const s of streaks) {
         if (step) {
@@ -103,12 +120,15 @@ export function SpeedField({ className }: { className?: string }) {
         const target = dist2 < radius * radius * 4 ? Math.sign(dy || 1) * 70 * Math.exp(-dist2 / (radius * radius)) : 0;
         s.offset += (target - s.offset) * 0.08;
 
-        ctx.strokeStyle = `rgba(${COLORS[s.color].stroke}, ${s.alpha})`;
-        ctx.lineWidth = s.width;
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.quadraticCurveTo(midX, s.y + s.offset * 2, s.x + s.len, s.y);
-        ctx.stroke();
+        const path = paths[bucketKey(s)];
+        path.moveTo(s.x, s.y);
+        if (Math.abs(s.offset) < 0.05) path.lineTo(s.x + s.len, s.y);
+        else path.quadraticCurveTo(midX, s.y + s.offset * 2, s.x + s.len, s.y);
+      }
+      for (let k = 0; k < BUCKETS; k++) {
+        ctx.strokeStyle = styles[k].stroke;
+        ctx.lineWidth = styles[k].width;
+        ctx.stroke(paths[k]);
       }
     };
 
@@ -145,6 +165,9 @@ export function SpeedField({ className }: { className?: string }) {
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      // Hide the canvas outright while it is off screen: merely having it in
+      // the page, idle, added ~9 ms to every scroll frame further down.
+      canvas.style.visibility = visible ? "" : "hidden";
       if (visible) start();
       else stop();
     });
