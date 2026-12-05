@@ -160,9 +160,7 @@
   }
 
   /* SplitText measures lines itself; balancing would fight it */
-  .hero-line,
-  .cs-title,
-  .cs-chapter-head {
+  .hero-line {
     text-wrap: wrap;
   }
 }
@@ -172,13 +170,6 @@
   background-image:
     linear-gradient(to right, var(--rc-grid-line-dark) 1px, transparent 1px),
     linear-gradient(to bottom, var(--rc-grid-line-dark) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.rc-grid-light {
-  background-image:
-    linear-gradient(to right, var(--rc-grid-line-light) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--rc-grid-line-light) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -201,24 +192,13 @@
   transform: scale(0.97);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .rc-card-lift {
-    transition: transform 420ms var(--ease-drawer), border-color 250ms ease;
-  }
-  .rc-card-lift:hover {
-    transform: translateY(-3px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .rc-card-lift,
   .rc-pressable {
     transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
-  .rc-card-lift:hover,
   .rc-pressable:active {
     transform: none;
   }
@@ -237,7 +217,7 @@
 }
 
 /* Route transitions are GSAP-driven (components/studio/page-transition.tsx,
-   morph-target.tsx, lib/route-morph.ts): React <ViewTransition> never fires
+   components/studio/horizon.tsx, lib/route-morph.ts): React <ViewTransition> never fires
    here because cacheComponents keeps pages alive in <Activity>. */
 
 @media (prefers-reduced-motion: reduce) {
@@ -251,15 +231,6 @@
 
 .rc-hero-vignette {
   background-image: var(--rc-vignette);
-}
-
-/* About scene: captions stack only while the scroll scene is live (JS + motion).
-   Without it, all three chapters read as a list and the counter is hidden. */
-.aj-scene.is-live .aj-caption {
-  grid-area: 1 / 1;
-}
-.aj-scene:not(.is-live) .aj-counter {
-  display: none;
 }
 
 /* Hero reel: watermark card, a faint tiled monogram behind the crisp one. */
@@ -280,42 +251,6 @@
 ::selection {
   background-color: color-mix(in srgb, var(--rc-blue) 35%, transparent);
   color: var(--rc-paper);
-}
-
-/* Bulge mask slider (components/studio/bulge-slider.tsx).
-   Without JS: a plain horizontal scroll row. Live: cards are placed by script,
-   clipped at the content's left edge and allowed to bleed off the right. */
-/* /work focus slider (components/studio/bulge-slider.tsx).
-   Without JS: a plain scrollable row. Live: cards are placed by GSAP. */
-.rc-focus {
-  overflow-x: clip;
-}
-.rc-focus-track {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.rc-focus-card {
-  width: clamp(260px, 72vw, 560px);
-  aspect-ratio: 16 / 10;
-}
-.rc-focus.is-live .rc-focus-stage {
-  height: var(--fs-h);
-  touch-action: pan-y;
-}
-.rc-focus.is-live .rc-focus-track {
-  display: block;
-  height: 100%;
-  padding: 0;
-  overflow: visible;
-}
-.rc-focus.is-live .rc-focus-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--fs-w);
-  height: var(--fs-h);
-  aspect-ratio: auto;
-  will-change: transform, clip-path;
 }
 
 /* Case study labs (components/studio/case-labs.tsx) */
@@ -350,50 +285,6 @@
   outline-offset: 4px;
 }
 
-/* /work scroll mask stack (components/studio/project-stack.tsx).
-   Default (no JS, reduced motion): a list of large cards.
-   .is-live: N screens of scroll, a sticky full-screen frame, layers stacked. */
-.rc-stack-pin {
-  display: grid;
-  gap: 1rem;
-  padding: 0 1rem;
-}
-.rc-stack-layer {
-  position: relative;
-  height: 78vh;
-  overflow: clip;
-  border-radius: 1.25rem;
-}
-.rc-stack-rail {
-  display: none;
-}
-.rc-stack.is-live {
-  height: calc(var(--n) * 100vh);
-}
-.rc-stack.is-live .rc-stack-pin {
-  position: sticky;
-  top: 0;
-  display: block;
-  height: 100dvh;
-  padding: 0;
-  overflow: clip;
-}
-.rc-stack.is-live .rc-stack-layer {
-  position: absolute;
-  inset: 0;
-  height: auto;
-  border-radius: 0;
-  will-change: clip-path;
-}
-.rc-stack.is-live .rc-stack-rail {
-  display: block;
-  position: absolute;
-  right: clamp(0.75rem, 2vw, 2rem);
-  top: 50%;
-  z-index: 50;
-  translate: 0 -50%;
-}
-
 /* Colour flood between a project card and its case page (lib/flood.ts) */
 .rc-flood {
   position: fixed;
@@ -423,19 +314,8 @@
   display: none;
 }
 
-/* Case films: moving grain (components/studio/case-film.tsx) */
-@keyframes rc-grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-6%, 4%); }
-  40% { transform: translate(5%, -5%); }
-  60% { transform: translate(-3%, -7%); }
-  80% { transform: translate(7%, 3%); }
-  100% { transform: translate(0, 0); }
-}
-/* Static: an animated, blended layer over a playing video made it stutter. */
-.cf-grain {
-  animation: none;
-}
+/* Case films: the grain layer (.cf-grain) is static on purpose: an animated,
+   blended layer over a playing video made it stutter. */
 
 /* /work wheel (components/studio/work-wheel.tsx).
    Default (no motion): a horizontal row. Live: cards placed on an arc. */
@@ -468,3 +348,21 @@
   .rc-grain-overlay { display: none; }
 }
 
+
+/* Project cards (components/studio/case-collage.tsx): layered shadows for
+   depth (contact, near and far), a thin top highlight, deeper when lifted. */
+.rc-deep-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(31, 42, 54, 0.12),
+    0 8px 18px -8px rgba(31, 42, 54, 0.28),
+    0 28px 56px -22px rgba(31, 42, 54, 0.5);
+}
+.group:hover .rc-deep-card,
+.group:focus-visible .rc-deep-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 4px rgba(31, 42, 54, 0.12),
+    0 18px 30px -12px rgba(31, 42, 54, 0.32),
+    0 50px 90px -30px rgba(31, 42, 54, 0.6);
+}

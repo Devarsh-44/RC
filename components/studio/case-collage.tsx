@@ -37,11 +37,11 @@ export function CaseCard({ study, className, onHover }: { study: CaseStudy; clas
       aria-label={`${study.shortTitle}: open the case study`}
     >
       <article
-        className="flex aspect-[3/4] flex-col gap-3 rounded-[1.4rem] p-3.5 shadow-[0_18px_40px_-18px_rgba(31,42,54,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]"
+        className="rc-deep-card relative flex aspect-[3/4] flex-col gap-3 rounded-[1.4rem] p-3.5 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-4 group-hover:scale-[1.04]"
         style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}
       >
         <h3 className="font-heading text-[clamp(1.35rem,2.1vw,2rem)] font-semibold leading-[0.95] tracking-[-0.045em]">{study.shortTitle}</h3>
-        <div className="@container relative min-h-0 flex-1 overflow-clip rounded-[0.9rem]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
+        <div className="@container relative min-h-0 flex-1 overflow-clip rounded-[0.9rem] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),0_6px_14px_-8px_rgba(0,0,0,0.35)]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
           <StudyArt study={study} sizes="(min-width: 768px) 290px, 45vw" />
         </div>
       </article>
@@ -49,21 +49,24 @@ export function CaseCard({ study, className, onHover }: { study: CaseStudy; clas
   );
 }
 
-/** Where each card lands, as fractions of the stage (x, y) and a tilt. */
-const SPOTS = [
-  { x: -0.36, y: -0.1, r: -7 },
-  { x: -0.18, y: 0.13, r: 4 },
-  { x: 0, y: -0.09, r: -2 },
-  { x: 0.18, y: 0.12, r: 6 },
-  { x: 0.36, y: -0.05, r: -4 },
-  { x: -0.27, y: 0.02, r: 3 },
+/** Resting tilt (deg) and lift (px) for each card in the row: small and
+ *  uneven, like cards laid down by hand. */
+const REST = [
+  { r: -2.5, y: 6 },
+  { r: 1.8, y: -8 },
+  { r: -1.2, y: 4 },
+  { r: 2.4, y: -6 },
+  { r: -1.8, y: 8 },
+  { r: 1.4, y: -4 },
 ];
 
 /**
- * Selected work as a scattered collage (desktop): the cards start stacked
- * in the centre and fan out to tilted spots as the section scrolls in. A tag
- * in the hovered project's colour follows the cursor. Phones get a two-up
- * grid with the same tilts.
+ * Selected work as a dealt row of cards (desktop), in the style of the case
+ * pages' "By the numbers": cards overlap slightly, each at a small tilt, with
+ * layered shadows and a soft floor shadow for depth. They wait as a pile in
+ * the middle and deal out into the row as the section scrolls in; hovering
+ * lifts a card to the front. A tag in the hovered project's colour follows
+ * the cursor. Phones get a two-up grid with the same tilts.
  */
 export function CaseCollage({ studies, title, kicker, level = "h2", className }: { studies: CaseStudy[]; title: string; kicker?: string; level?: "h1" | "h2"; className?: string }) {
   const Heading = level;
@@ -81,27 +84,27 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
         const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", el);
         const mid = (cards.length - 1) / 2;
-        // Even spacing by count (not fixed spots), so neighbours only touch at
-        // the corners: whichever card you click is the one you see.
-        const spot = (i: number) => ({ ...SPOTS[i % SPOTS.length], x: (i - mid) * 0.2 });
-        gsap.set(cards, { xPercent: -50, yPercent: -50 });
+        const rest = (i: number) => REST[i % REST.length];
+        // How far each card is from the row's centre: the pile starts there.
+        const toCentre = (c: HTMLElement) => stage.offsetWidth / 2 - (c.offsetLeft + c.offsetWidth / 2);
         if (prefersReducedMotion()) {
-          cards.forEach((c, i) => gsap.set(c, { x: () => spot(i).x * stage.offsetWidth, y: () => spot(i).y * stage.offsetHeight, rotation: spot(i).r }));
+          cards.forEach((c, i) => gsap.set(c, { rotation: rest(i).r, y: rest(i).y }));
           return;
         }
         gsap.fromTo(
           cards,
-          { x: 0, y: (i) => (i - mid) * -6, rotation: (i) => (i - mid) * 3, scale: 0.82 },
+          { x: (_i, c: HTMLElement) => toCentre(c), y: (i) => (i - mid) * -5, rotation: (i) => (i - mid) * 4, scale: 0.86 },
           {
-            x: (i) => spot(i).x * stage.offsetWidth,
-            y: (i) => spot(i).y * stage.offsetHeight,
-            rotation: (i) => spot(i).r,
+            x: 0,
+            y: (i) => rest(i).y,
+            rotation: (i) => rest(i).r,
             scale: 1,
             ease: "power2.out",
-            stagger: { each: 0.04, from: "center" },
+            stagger: { each: 0.05, from: "center" },
             scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8, invalidateOnRefresh: true },
           }
         );
+        gsap.fromTo(".cc-floor", { scaleX: 0.3, opacity: 0 }, { scaleX: 1, opacity: 1, ease: "power2.out", scrollTrigger: { trigger: stage, start: "top 85%", end: "center 55%", scrub: 0.8 } });
 
         // Cursor tag in the hovered project's colour.
         const t = tag.current!;
@@ -138,13 +141,18 @@ export function CaseCollage({ studies, title, kicker, level = "h2", className }:
         {kicker && <p className="mx-auto mt-4 w-fit rounded-full bg-rc-almond px-3.5 py-1 text-sm text-rc-night">{kicker}</p>}
       </div>
 
-      <div data-stage className="mx-auto mt-14 grid max-w-6xl grid-cols-2 gap-4 md:relative md:mt-10 md:block md:h-[min(78vh,720px)]">
+      <div data-stage className="relative mx-auto mt-14 grid max-w-6xl grid-cols-2 gap-4 md:mt-16 md:flex md:items-center md:justify-center md:gap-0 md:py-12">
+        {/* Soft floor shadow under the row (desktop) */}
+        <div aria-hidden="true" className="cc-floor pointer-events-none absolute inset-x-[12%] bottom-4 hidden h-16 rounded-[50%] bg-rc-night/25 blur-2xl md:block" />
         {studies.map((s, i) => (
           <div
             key={s.slug}
             data-card
             className={cn(
-              "md:absolute md:left-1/2 md:top-1/2 md:w-[clamp(150px,17vw,240px)]",
+              "relative md:w-[clamp(180px,18vw,250px)] md:shrink-0",
+              i > 0 && "md:-ml-8",
+              // Phones: an odd last card sits centred under the pairs
+              studies.length % 2 === 1 && i === studies.length - 1 && "col-span-2 mx-auto w-[calc(50%-0.5rem)] md:mx-0 md:col-span-1",
               i % 2 ? "rotate-[3deg] md:rotate-0" : "-rotate-[3deg] md:rotate-0"
             )}
             style={{ zIndex: i + 1 }}
