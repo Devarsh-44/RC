@@ -318,6 +318,111 @@ export const CASE_STUDIES: CaseStudy[] = [
     lab: "tyre-wear",
   },
   {
+    slug: "tessra",
+    title: "Tessra — From a screen nobody would pay for to the leads exhibitors already buy",
+    shortTitle: "Tessra",
+    eyebrow: "RCINTEL STUDIO · 2026",
+    category: "Product concept: event badge and lead system",
+    tags: ["Product", "Research", "Device UI"],
+    year: "2026",
+    client: "Self-initiated product concept",
+    role: "Solo, end to end: research, brand, device UI, design system and website",
+    timeline: "2026 · Concept stage, not a commercial product",
+    summary:
+      "Tessra began as a sketch of a programmable event badge. Research turned it into a consent-first lead system for trade shows, and a design review fixed 9 of 10 hardware issues before anything was built.",
+    sections: [
+      {
+        heading: "A stall that ends in a pile of cards",
+        body: "A 9 m² stall at an Indian trade show costs roughly ₹2–2.6 lakh before travel, staff and print. That is my estimate from two published ranges for space and stall build. What exhibitors take home is a pile of business cards: names forgotten by Monday, and no record of who agreed to be contacted.",
+      },
+      {
+        heading: "The research said the money isn’t in the screen",
+        body: "Before designing the badge I checked what people already pay. Organisers spend ₹10–40 on a printed badge. Exhibitors already pay an estimated ₹4,000–12,000 per show to capture leads. So Tessra became a lead and consent system first. It works with ordinary printed badges, and the colour badge is an optional premium.",
+      },
+      {
+        heading: "Freeze the outside, fix the inside",
+        body: "I froze the look of the concept sketch and reviewed it like an engineer, in blue pencil, on the sketch itself. The review found ten issues: an NFC tag that would be detuned between the board and the battery, a 500 mAh battery short of a show day, a glossy front that kills QR scans, buttons on the side where a chest presses them. Nine were fixed inside without changing how the badge looks. The single lanyard lug stays open for Rev B.",
+      },
+      {
+        heading: "Designed for 240 × 320, read from two metres",
+        body: "A small screen, three buttons and bad light is the same problem as a race-car steering-wheel display: one glance, one job per screen. Names are sized from the panel’s real pixel size so they never cut off, the QR gets its own full screen, and the palette is flat because a 16-bit panel bands gradients. Text sits at 7 : 1 contrast or more.",
+      },
+      {
+        heading: "Consent as a piece of interface",
+        body: "A Tessra lead only exists if the attendee agreed to share. Every lead carries a consent stamp: what was shared, with whom and when. The badge screens, the exhibitor dashboard and the website all read from one token file: three colours, one type family, one spacing scale.",
+      },
+    ],
+    impactCaveat:
+      "Tessra is a self-initiated concept, not a commercial product, and nothing has been manufactured or tested on hardware. Market figures are from public sources as of December 2026, with estimates labelled. Battery capacity and dimensions are provisional. People and companies in the drawings are fictional.",
+    metrics: [
+      { label: "Hardware issues fixed", value: "9 of 10", detail: "Found in a design review, fixed before any board was made" },
+      { label: "Badge screen", value: "240 × 320", detail: "Pixels, designed to be read from about two metres" },
+      { label: "Text contrast", value: "7 : 1", detail: "Or more, on a 16-bit colour panel" },
+      { label: "Design system", value: "1 file", detail: "One token file shared by the badge, the dashboard and the website" },
+    ],
+    stack: ["Next.js", "TypeScript", "SVG drawings", "Design tokens", "Figma"],
+    theme: { surface: "paper" },
+    accent: { bg: "var(--rc-case-tessra)", ink: "var(--rc-paper)" },
+    links: [
+      { label: "Live Site", href: "https://tessra-badge.vercel.app/" },
+      { label: "Original Case Study", href: "https://tessra-badge.vercel.app/case-study" },
+    ],
+    visualHighlights: [
+      "Pencil drawings that draw themselves as you scroll, in place of a 3D render",
+      "Badge screens drawn at the panel’s real pixel size and colour depth",
+      "A consent stamp on every lead: what was shared, with whom and when",
+      "Every market figure sourced, and every estimate labelled as one",
+    ],
+    glance: {
+      challenge: "An exhibitor spends lakhs on a trade-show stall and leaves with a pile of business cards and no record of who agreed to a follow-up.",
+      approach: "Researched what people already pay before designing, moved the product from a colour badge to consented lead capture, then reviewed the hardware sketch like an engineer.",
+      outcome: "A consent-first lead system with an optional badge, 9 of 10 hardware issues fixed on paper, and one design system across device, dashboard and website.",
+    },
+    cover: { src: "/work/tessra/cover.webp", alt: "Tessra home page: the wordmark drawn in pencil with a badge as the letter T, and the line Every handshake counts", width: 1440, height: 900 },
+    plate: { src: "/work/tessra/plate.webp", alt: "Exploded pencil drawing of the Tessra badge, front to back: bezel, display, board, battery, ferrite sheet, NFC tag and back cover", width: 1440, height: 900, caption: "The badge front to back after the review: the NFC tag moved onto the back cover, behind a ferrite sheet." },
+    screens: [
+      {
+        label: "The story",
+        note: "The opening: the wordmark with the badge as its T, and the Roman tessera the name comes from.",
+        desk: { src: "/work/tessra/screen-hero.webp", alt: "Tessra home page hero with the pencil-drawn wordmark", width: 1200, height: 750 },
+        phone: { src: "/work/tessra/phone-hero.webp", alt: "Tessra home page hero on a phone", width: 780, height: 1688 },
+      },
+      {
+        label: "Inside",
+        note: "The badge opened up front to back, with the fixes from the review marked on each layer.",
+        desk: { src: "/work/tessra/screen-inside.webp", alt: "Exploded drawing of the badge with seven numbered layers", width: 1200, height: 750 },
+        phone: { src: "/work/tessra/phone-inside.webp", alt: "The exploded badge drawing on a phone", width: 780, height: 1688 },
+      },
+      {
+        label: "The screen",
+        note: "Two badge screens at the panel’s real 240 × 320 size: the name, then a QR with a screen to itself.",
+        desk: { src: "/work/tessra/screen-screen.webp", alt: "Two badge screens: an attendee name screen and a full-screen QR code", width: 1200, height: 750 },
+        phone: { src: "/work/tessra/phone-screen.webp", alt: "The badge screens section on a phone", width: 780, height: 1688 },
+      },
+      {
+        label: "Design review",
+        note: "The corrected badge drawn over the original concept sketch, with the ten issues listed underneath.",
+        desk: { src: "/work/tessra/screen-review.webp", alt: "The Rev A badge drawn over the faded concept sketch, marked fixed 9 of 10", width: 1200, height: 750 },
+      },
+      {
+        label: "Leads",
+        note: "What each side pays, drawn to scale, beside a sample lead list where every entry carries a consent time.",
+        desk: { src: "/work/tessra/screen-turn.webp", alt: "A bar comparing badge and lead-capture prices beside a sample lead list with consent stamps", width: 1200, height: 750 },
+      },
+      {
+        label: "Tap, agree, follow up",
+        note: "The exchange in four steps: tap, profile opens, lead with consent, sponsor report.",
+        desk: { src: "/work/tessra/screen-bond.webp", alt: "A badge and a phone exchanging a contact, with a four-step flow underneath", width: 1200, height: 750 },
+      },
+      {
+        label: "Case study",
+        note: "The full write-up on the Tessra site, with sources for every market figure.",
+        desk: { src: "/work/tessra/screen-case.webp", alt: "The Tessra case study page with a thirty-second summary", width: 1200, height: 750 },
+        phone: { src: "/work/tessra/phone-case.webp", alt: "The Tessra case study page on a phone", width: 780, height: 1688 },
+      },
+    ],
+  },
+  {
     slug: "rcintel-brand-system",
     title: "RCintel — A studio identity that is calm, exact and quietly alive",
     shortTitle: "RCintel Brand System",
@@ -771,7 +876,7 @@ export const SERVICES = [
     title: "Product UI/UX",
     line: "Audits, flows and production interfaces that people understand on first use.",
     deliverables: ["UX and IA audit", "Flows and prototypes", "Production-ready UI"],
-    work: ["safal-vidyalaya", "ri360"],
+    work: ["safal-vidyalaya", "ri360", "tessra"],
     goodFor: ["Web apps and dashboards that people find confusing", "New products going from an idea to a first version", "Teams that want a designer who can also build the front end"],
     includes: [
       { title: "UX audit", detail: "A walk through the current product as your users see it: what blocks them, and why." },

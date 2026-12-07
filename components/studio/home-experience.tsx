@@ -34,7 +34,7 @@ export function HomeExperience() {
             <HeroStage ready={heroReady} />
           </div>
 
-          <WorkCards studies={CASE_STUDIES} title="Selected work." lede="Five projects, each told end to end." level="h2" className="pb-8 pt-24 sm:pt-28" />
+          <WorkCards studies={CASE_STUDIES} title="Selected work." level="h2" className="pb-8 pt-24 sm:pt-28" />
           <div className="mb-24 flex justify-center">
             <Link
               href="/work"

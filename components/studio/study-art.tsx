@@ -29,6 +29,7 @@ export const STUDY_GROUND: Record<string, string> = {
   "safal-vidyalaya": "var(--rc-paper)",
   "portfolio-v2": "var(--rc-mat)",
   "wedding-rsvp": "var(--rc-linen)",
+  tessra: "#F3E8D5",
 };
 
 function Ri360Art() {

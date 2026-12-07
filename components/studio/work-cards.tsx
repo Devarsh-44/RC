@@ -30,8 +30,10 @@ const LOOK: Record<string, Look> = {
   "rcintel-brand-system": { top: "#ECE4D6", band: "#CDBB9C", ink: "var(--rc-night)", sub: "#5E5140" },
   "safal-vidyalaya": { top: "#DCDBF0", band: "#8F8CC6", ink: "var(--rc-night)", sub: "#36336E" },
   "portfolio-v2": { top: "#F6DCD2", band: "#E69A80", ink: "var(--rc-night)", sub: "#6E3220" },
-  "wedding-rsvp": { top: "#DFE7EF", band: "#9DB4CB", ink: "var(--rc-night)", sub: "#2F4A63" },
+  tessra: { top: "#DCE6EC", band: "#5C8098", ink: "var(--rc-night)", sub: "#1F4257" },
+  "wedding-rsvp": { top: "#E2EADD", band: "#A9BFA0", ink: "var(--rc-night)", sub: "#3D5236" },
 };
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const FALLBACK: Look = { top: "#ECE7DE", band: "#C9BBA6", ink: "var(--rc-night)", sub: "#4A4A4A" };
 
 /** The picture for a card: alternate a wide desktop screen and a tall phone screen. */
@@ -47,7 +49,7 @@ function pictureFor(s: CaseStudy, i: number): { media: CaseStudyMedia; tall: boo
 export function WorkCards({
   studies = CASE_STUDIES,
   title = "Case studies.",
-  lede = "Five projects, each told end to end.",
+  lede,
   level = "h1",
   className,
 }: {
@@ -58,6 +60,8 @@ export function WorkCards({
   className?: string;
 }) {
   const Heading = level;
+  // The count in the heading follows the data, so adding a project updates it.
+  const line = lede ?? `${COUNT_WORDS[studies.length] ?? studies.length} projects, each told end to end.`;
   const CardTitle = level === "h1" ? "h2" : "h3";
   const root = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -117,7 +121,7 @@ export function WorkCards({
     <section ref={root} aria-labelledby={`wc-${level}-title`} className={cn("relative overflow-x-clip pb-20 pt-32 sm:pt-36", className)}>
       <div className="wc-head mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <Heading id={`wc-${level}-title`} className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-rc-night">
-          {title} <span className="text-rc-blue-700">{lede}</span>
+          {title} <span className="text-rc-blue-700">{line}</span>
         </Heading>
       </div>
 
