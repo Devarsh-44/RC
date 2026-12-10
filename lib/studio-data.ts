@@ -178,15 +178,15 @@ export const CASE_STUDIES: CaseStudy[] = [
     client: "Self-initiated product",
     role: "Data pipeline, design and front end",
     timeline: "2026 · Live, updated after every race",
-    summary: "Turns 174,452 Formula 1 laps from 159 races into race traces, tyre-wear models, race stories and a strategy lab you can argue with, shipped as 4.6 MB of static files that rebuild themselves after every Grand Prix.",
+    summary: "Turns 175,574 Formula 1 laps from 160 races into race traces, tyre-wear models, race stories and a strategy lab you can argue with, shipped as 4.6 MB of static files that rebuild themselves after every Grand Prix.",
     sections: [
       {
         heading: "The data was counting laps twice",
-        body: "Before designing anything I profiled the lap table the first version of this project had exported. 27,986 rows were the same lap stored twice (23,038 in 2022 and 4,948 in 2023), and they had doubled the stint-age value the old Random Forest learned from. After removing them, rebuilding 612 missing tyre ages and setting aside 370 laps with an unknown tyre, 94,490 lap times were checked against the raw timing feed. Every one matches to the millisecond.",
+        body: "Before designing anything I profiled the lap table the first version of this project had exported. 27,986 rows were the same lap stored twice (23,038 in 2022 and 4,948 in 2023), and they had doubled the stint-age value the old Random Forest learned from. After removing them, rebuilding 612 missing tyre ages and setting aside 593 laps with an unknown tyre, 94,490 lap times were checked against the raw timing feed. Every one matches to the millisecond.",
       },
       {
         heading: "One equation instead of a black box",
-        body: "Each race gets one fitted equation: lap time = driver + fuel × laps left + tyre compound + wear × tyre age. Its median error on held-out laps is 0.46 seconds across 153 races, and every fit carries a public grade. Pit stops are measured from the laps, not assumed: about 19.0 seconds at Monaco and 28.9 at Imola, which decides whether an extra stop can ever pay.",
+        body: "Each race gets one fitted equation: lap time = driver + fuel × laps left + tyre compound + wear × tyre age. Its median error on held-out laps is 0.46 seconds across 154 races, and every fit carries a public grade. Pit stops are measured from the laps, not assumed: about 19.0 seconds at Monaco and 28.9 at Imola, which decides whether an extra stop can ever pay.",
       },
       {
         heading: "No server, and a new source when the archive closed",
@@ -197,10 +197,10 @@ export const CASE_STUDIES: CaseStudy[] = [
         body: "Overview, Races, Stories, Race, Strategy lab, Seasons and Method, each designed in Figma for desktop, a 390 px phone and the dark pit-wall theme. Stories tell every race in six tappable cards. Every chart is hand-built SVG, with d3 used only for scales and line shapes.",
       },
     ],
-    impactCaveat: "The model knows nothing about traffic, dirty air, safety-car timing or tyre warm-up, and treats tyre wear as a straight line. 15 races from 2021 are missing: the archive needs an F1TV login and OpenF1 starts in 2023. Figures here are from the 30 Nov 2026 build; the live site has added races since, because it updates itself. An Android app is planned for 2027.",
+    impactCaveat: "The model knows nothing about traffic, dirty air, safety-car timing or tyre warm-up, and treats tyre wear as a straight line. 15 races from 2021 are missing: the archive needs an F1TV login and OpenF1 starts in 2023. Figures here are from the 10 Dec 2026 build, after the last race of 2026; the live site has added races since, because it updates itself. An Android app is planned for 2027.",
     metrics: [
-      { label: "Laps analysed", value: "174,452", detail: "159 races, 2019 to 2026" },
-      { label: "Median model error", value: "0.46s", detail: "Held-out laps, 153 race models" },
+      { label: "Laps analysed", value: "175,574", detail: "160 races, 2019 to 2026" },
+      { label: "Median model error", value: "0.46s", detail: "Held-out laps, 154 race models" },
       { label: "Timing match", value: "100%", detail: "94,490 laps checked to the millisecond" },
       { label: "Static files", value: "4.6 MB", detail: "No server, no database at runtime" },
     ],
@@ -220,9 +220,9 @@ export const CASE_STUDIES: CaseStudy[] = [
     glance: {
       challenge: "The lap table behind the first version stored 27,986 laps twice, quietly corrupting the model behind every chart.",
       approach: "Cleaned and cross-checked eight seasons of timing data, replaced the black box with one readable equation per race, and designed seven pages in two themes.",
-      outcome: "174,452 laps from 159 races, a 0.46 s median model error, and a site that rebuilds itself the morning after every Grand Prix.",
+      outcome: "175,574 laps from 160 races, a 0.46 s median model error, and a site that rebuilds itself the morning after every Grand Prix.",
     },
-    cover: { src: "/work/ri360/cover.webp", alt: "RI360 overview: 174,452 laps, one pit wall, beside a race trace from Le Castellet 2021", width: 1440, height: 900 },
+    cover: { src: "/work/ri360/cover.webp", alt: "RI360 overview: 175,574 laps, one pit wall, beside a race trace from Le Castellet 2021", width: 1440, height: 900 },
     plate: { src: "/work/ri360/theme-pit.webp", alt: "The RI360 overview in the dark pit-wall theme", width: 1440, height: 900, caption: "The same overview in the pit-wall theme, built from the same tokens." },
     compares: {
       title: "Two themes, one design system",
