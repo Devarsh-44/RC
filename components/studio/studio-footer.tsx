@@ -147,7 +147,7 @@ export function StudioFooter() {
         <div className="mt-14 flex w-full flex-col items-center gap-4 border-t border-rc-almond/10 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-rc-blue-300">
           <div className="flex flex-col items-center gap-3 md:flex-row md:flex-wrap md:justify-center md:gap-x-3">
             <p className="flex items-center gap-2.5">
-              <Image src="/brand/rcintel-badge.svg" alt="" width={22} height={22} className="h-5.5 w-5.5" />
+              <Image src="/favicon.svg" alt="" width={22} height={22} unoptimized className="h-5.5 w-5.5" />
               © 2026 {STUDIO_INFO.name}, founded by {STUDIO_INFO.founder}
             </p>
             <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>

@@ -5,12 +5,13 @@ export default function Loading() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-rc-night px-6">
       <Image
-        src="/brand/rcintel-badge.svg"
+        src="/brand/rcintel-mark-mono-cream.svg"
         alt="RCintel"
-        width={64}
+        width={80}
         height={64}
         priority
-        className="h-16 w-16 animate-pulse"
+        unoptimized
+        className="h-16 w-20 animate-pulse"
       />
       <ShiftLights />
     </div>

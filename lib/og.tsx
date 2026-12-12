@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/tokens";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export async function renderOg({ kicker, title, footer }: { kicker: string; title: string; footer: string }) {
-  const badge = await readFile(join(process.cwd(), "public/brand/rcintel-badge-512px.png"));
+  const badge = await readFile(join(process.cwd(), "public/icon-512.png"));
   const badgeSrc = `data:image/png;base64,${badge.toString("base64")}`;
   const titleSize = title.length > 60 ? 58 : title.length > 34 ? 72 : 92;
 

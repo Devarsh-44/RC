@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Sora, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Horizon } from "@/components/studio/horizon";
@@ -24,6 +24,10 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#212A38",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "RCintel Design Studio — Brand, Product & Web Design",
@@ -31,11 +35,12 @@ export const metadata: Metadata = {
     "RCintel Design Studio, founded by Devarsh Kotak. Rebranding and identity, UI/UX product design, design systems, web builds and motion, plus data-dense dashboards.",
   icons: {
     icon: [
-      { url: "/brand/rcintel-badge-32px.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/rcintel-badge-16px.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
     ],
-    apple: "/brand/rcintel-badge-180px.png",
+    apple: "/apple-touch-icon.png",
   },
+  manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
     siteName: "RCintel Design Studio",
