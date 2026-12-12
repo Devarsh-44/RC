@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -37,6 +37,21 @@ const BAND_SPOTS: CloudSpot[][] = [
  */
 export function HomeWork() {
   const root = useRef<HTMLElement>(null);
+
+  // A band taller than the screen sticks once its bottom edge is in view, so
+  // the project name at the bottom is always seen before the next band covers it.
+  useEffect(() => {
+    const bands = Array.from(root.current!.querySelectorAll<HTMLElement>(".hw-band"));
+    const fit = () => bands.forEach((b) => (b.style.top = `${Math.min(0, window.innerHeight - b.offsetHeight)}px`));
+    fit();
+    const ro = new ResizeObserver(fit);
+    bands.forEach((b) => ro.observe(b));
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
 
   useGSAP(
     () => {
