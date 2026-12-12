@@ -25,7 +25,7 @@ const BAND: Record<string, { bg: string; ink: string }> = {
 
 /** Clouds in the hero's open space. */
 const HERO_SPOTS: CloudSpot[] = [
-  { variant: 0, className: "right-[-12%] top-[18%] w-[46vw] md:right-[4%] md:top-[14%] md:w-[20vw]", delay: -0.8, depth: 0.7 },
+  { variant: 0, className: "right-[-8%] top-[12%] w-[34vw] md:right-[4%] md:top-[14%] md:w-[20vw]", delay: -0.8, depth: 0.7 },
   { variant: 1, className: "hidden md:block right-[26%] top-[34%] w-[9vw]", delay: -3.2, depth: 0.4 },
 ];
 
@@ -167,7 +167,7 @@ export function ServicesPage() {
                 <span className="tabular-nums">From {price.from}</span>
               </div>
 
-              <h2 id={`sp-${s.id}`} className="sp-name mt-10 max-w-[12ch] font-poster text-[clamp(3.25rem,9vw,10rem)] uppercase leading-[0.82] tracking-[-0.01em] [overflow-wrap:anywhere]">
+              <h2 id={`sp-${s.id}`} className="sp-name mt-10 max-w-[12ch] font-poster text-[clamp(3.25rem,9vw,10rem)] uppercase leading-[0.92] tracking-[-0.01em] [overflow-wrap:anywhere]">
                 {s.title}
               </h2>
 
