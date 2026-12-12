@@ -17,6 +17,16 @@ export const BLEED_CLOUDS: CloudSpot[] = [
   { variant: 1, className: "hidden md:block bottom-[10%] left-[6%] w-[11vw]", delay: -5, depth: 0.4 },
 ];
 
+/** Clouds tucked behind the before / after slider, filling the dark space on either side. */
+export const COMPARE_CLOUDS: CloudSpot[] = [
+  { variant: 2, className: "left-[-10%] top-[-4%] w-[38vw] md:left-[-3%] md:top-[2%] md:w-[20vw]", delay: -0.6, depth: 0.7 },
+  { variant: 1, className: "right-[-8%] top-[-6%] w-[26vw] md:right-[1%] md:top-[0%] md:w-[11vw]", delay: -2.4, depth: 0.5 },
+  { variant: 0, className: "bottom-[-6%] right-[-12%] w-[40vw] md:bottom-[4%] md:right-[-3%] md:w-[19vw]", delay: -3.6, depth: 1 },
+  { variant: 1, className: "hidden md:block bottom-[6%] left-[2%] w-[10vw]", delay: -1.8, depth: 0.4 },
+  { variant: 0, className: "hidden lg:block left-[5%] top-[44%] w-[9vw]", delay: -4.4, depth: 0.5 },
+  { variant: 2, className: "hidden lg:block right-[4%] top-[40%] w-[12vw]", delay: -5.2, depth: 0.6 },
+];
+
 /** Flat swirl clouds drawn in the brand ink, bobbing slowly (still for reduced motion). */
 export function CloudField({ spots, className }: { spots: CloudSpot[]; className: string }) {
   return (

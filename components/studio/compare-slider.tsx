@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { CaseStudyCompare } from "@/lib/studio-data";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * and screen readers get a labelled slider. With several pairs, tabs switch
  * between them (the handle keeps its position).
  */
-export function CompareSlider({ items }: { items: CaseStudyCompare[] }) {
+export function CompareSlider({ items, below }: { items: CaseStudyCompare[]; below?: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [pos, setPos] = useState(50);
   const root = useRef<HTMLDivElement>(null);
@@ -43,11 +43,13 @@ export function CompareSlider({ items }: { items: CaseStudyCompare[] }) {
   }, []);
 
   const tall = pair.after.height > pair.after.width; // phone pairs
+  // Never show a picture wider than it stays sharp: the smaller capture sets the cap.
+  const sharpW = Math.min(880, pair.before.width, pair.after.width);
 
   return (
     <div ref={root}>
       {items.length > 1 && (
-        <div role="tablist" aria-label="Compare" className="mb-5 flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Compare" className="relative z-10 mb-6 flex flex-wrap justify-center gap-2">
           {items.map((it, i) => (
             <button
               key={it.label}
@@ -68,15 +70,18 @@ export function CompareSlider({ items }: { items: CaseStudyCompare[] }) {
         </div>
       )}
 
+      <div className="relative">
+      {below}
       <div
         className={cn(
-          "relative mx-auto select-none overflow-clip rounded-[1.25rem] bg-rc-deep ring-1 ring-rc-almond/12 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-rc-blue",
-          tall ? "aspect-[390/844] w-full max-w-xs" : "aspect-[16/10] w-full"
+          "relative z-10 mx-auto select-none overflow-clip rounded-[1.25rem] bg-rc-deep ring-1 ring-rc-almond/12 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-rc-blue",
+          tall ? "aspect-[390/844] w-full max-w-xs" : "aspect-[16/10] w-full shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]"
         )}
+        style={tall ? undefined : { maxWidth: `${sharpW}px` }}
       >
-        <Image src={pair.after.src} alt={pair.after.alt} fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-top" />
+        <Image src={pair.after.src} alt={pair.after.alt} fill quality={90} sizes={`(min-width: ${sharpW}px) ${sharpW}px, 100vw`} className="object-cover object-top" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          <Image src={pair.before.src} alt={pair.before.alt} fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-top" />
+          <Image src={pair.before.src} alt={pair.before.alt} fill quality={90} sizes={`(min-width: ${sharpW}px) ${sharpW}px, 100vw`} className="object-cover object-top" />
         </div>
 
         {/* Labels */}
@@ -104,6 +109,7 @@ export function CompareSlider({ items }: { items: CaseStudyCompare[] }) {
           aria-label={`Compare ${pair.beforeLabel.toLowerCase()} and ${pair.afterLabel.toLowerCase()}: ${pair.label}`}
           className="rc-compare-input absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />
+      </div>
       </div>
     </div>
   );

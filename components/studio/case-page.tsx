@@ -9,7 +9,7 @@ import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { CompareSlider } from "@/components/studio/compare-slider";
 import { ScreensViewer } from "@/components/studio/screens-viewer";
 import { CaseLab } from "@/components/studio/case-labs";
-import { CloudField, HERO_CLOUDS, BLEED_CLOUDS } from "@/components/studio/cloud-field";
+import { CloudField, HERO_CLOUDS, BLEED_CLOUDS, COMPARE_CLOUDS } from "@/components/studio/cloud-field";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
@@ -158,6 +158,8 @@ export function CasePage({ study }: { study: CaseStudy }) {
             gsap.from(el.querySelector(".cp-chapter-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.1, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 88%" } });
             return s;
           });
+          if (document.querySelector(".cp-compare-cloud"))
+            gsap.from(".cp-compare-cloud", { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: "#cp-compare-title", start: "top 70%" } });
           gsap.from(".cp-bleed-cloud", { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cp-bleed", start: "top 70%" } });
           gsap.fromTo(".cp-bleed-img", { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: ".cp-bleed", start: "top bottom", end: "bottom top", scrub: true } });
           return () => splits.forEach((s) => s.revert());
@@ -456,7 +458,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
               {study.compares.title}
             </h2>
             <p className="mb-8 mt-3 max-w-2xl text-base leading-relaxed text-rc-blue-300">{study.compares.intro}</p>
-            <CompareSlider items={study.compares.items} />
+            <CompareSlider items={study.compares.items} below={<CloudField className="cp-compare-cloud" spots={COMPARE_CLOUDS} />} />
           </section>
         )}
         {study.screens && study.screens.length > 0 && <ScreensViewer screens={study.screens} site={siteOf(study)} />}
