@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Anton } from "next/font/google";
 import { CASE_STUDIES, getCaseStudyBySlug } from "@/lib/studio-data";
 import { FloatingNav } from "@/components/studio/floating-nav";
 import { StudioFooter } from "@/components/studio/studio-footer";
@@ -12,6 +13,9 @@ import { PageTransition } from "@/components/studio/page-transition";
  * project art morph from its thumbnail into this cover (no Suspense fallback).
  */
 export const instant = false;
+
+/** Condensed poster type for the big words on case studies. */
+const poster = Anton({ weight: "400", subsets: ["latin"], variable: "--font-poster", display: "swap" });
 
 export function generateStaticParams() {
   return CASE_STUDIES.map((study) => ({ slug: study.slug }));
@@ -44,7 +48,7 @@ async function CaseStudyContent({ params }: { params: Promise<{ slug: string }> 
 
 export default function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <div className="flex min-h-screen flex-col bg-rc-paper text-rc-night">
+    <div className={`${poster.variable} flex min-h-screen flex-col bg-rc-paper text-rc-night`}>
       <FloatingNav />
       <PageTransition>
         <main className="flex-1">

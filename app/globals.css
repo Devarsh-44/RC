@@ -467,3 +467,21 @@
     transform: none;
   }
 }
+
+/* Case study hero: the picture waits small in the top right corner (also the
+   reduced-motion state); scrolling grows it to fill the screen. */
+.cp-media {
+  transform-origin: 86% 20%;
+  transform: scale(0.46);
+  border-radius: 2.5rem;
+}
+.cp-media-shade {
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  .cp-media {
+    transform-origin: 92% 22%;
+    transform: scale(0.24);
+    border-radius: 4.5rem;
+  }
+}
