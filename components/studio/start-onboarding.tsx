@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Check, Copy, EnvelopeSimple } from "@phosphor-icons/react";
 import { PROJECT_TYPES, STUDIO_INFO } from "@/lib/studio-data";
-import { gsap, Flip, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { CloudField, type CloudSpot } from "@/components/studio/cloud-field";
 import { PRICE } from "@/components/studio/services-editorial";
 import { cn } from "@/lib/utils";
@@ -103,14 +103,15 @@ const fieldClass =
  * /start, in the same poster style as Case studies, Media and Services.
  *  1. Dark hero: START A PROJECT set huge, with the three steps.
  *  2. Pick a type: one card per project type in its Services colour, with
- *     the starting price. The chosen card expands (GSAP Flip) into the brief.
+ *     the starting price. Picking one swaps the cards for the brief with a
+ *     light fade and rise (transforms and opacity only, so it stays smooth).
  *  3. What happens after you send it.
  * Briefs post to /api/brief (Resend). If that isn't set up or fails, the
  * visitor gets the brief ready to send from their own email instead.
  */
 export function StartOnboarding({ initialType }: { initialType?: string }) {
   const root = useRef<HTMLDivElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
+  const firstRun = useRef(true);
   const [selected, setSelected] = useState<TypeId | null>(
     PROJECT_TYPES.some((t) => t.id === initialType) ? (initialType as TypeId) : null
   );
@@ -129,7 +130,6 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
   const type = PROJECT_TYPES.find((t) => t.id === selected);
 
   const toggle = (id: TypeId | null) => {
-    flipState.current = Flip.getState(".so-card", { props: "borderRadius,backgroundColor,color" });
     setSelected(id);
     setStatus("idle");
   };
@@ -154,32 +154,26 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
     { scope: root }
   );
 
-  // Play the FLIP after React commits the new layout.
+  // Swap between the cards and the brief after React commits the new layout.
   useGSAP(
     () => {
-      const state = flipState.current;
-      if (!state) return;
-      flipState.current = null;
-      const reduce = prefersReducedMotion();
-      Flip.from(state, {
-        duration: reduce ? 0 : 0.8,
-        ease: "power4.inOut",
-        targets: ".so-card",
-        absolute: true,
-        nested: true,
-        zIndex: 20,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.3 }),
-      });
-      if (selected && !reduce) {
-        gsap.fromTo(
-          ".so-form > *",
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.7, stagger: 0.05, delay: 0.45, ease: "expo.out" }
-        );
+      if (firstRun.current) {
+        firstRun.current = false;
+        return;
       }
+      const scope = root.current!;
+      const reduce = prefersReducedMotion();
+      ScrollTrigger.refresh();
+      const stage = scope.querySelector<HTMLElement>(".so-stage");
+      if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start", behavior: "auto" });
       if (selected) {
-        root.current?.querySelector<HTMLElement>(".so-stage")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-        window.setTimeout(() => root.current?.querySelector<HTMLInputElement>("#so-name")?.focus({ preventScroll: true }), reduce ? 0 : 850);
+        if (!reduce) {
+          gsap.fromTo(".so-panel", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", clearProps: "opacity,transform" });
+          gsap.fromTo(".so-form > *", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.035, delay: 0.1, ease: "power3.out", clearProps: "opacity,transform" });
+        }
+        window.setTimeout(() => scope.querySelector<HTMLInputElement>("#so-name")?.focus({ preventScroll: true }), reduce ? 0 : 450);
+      } else if (!reduce) {
+        gsap.fromTo(".so-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.04, ease: "power3.out", clearProps: "opacity,transform" });
       }
     },
     { scope: root, dependencies: [selected] }
@@ -293,30 +287,20 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
           <span aria-hidden="true" className="block h-px bg-current opacity-20" />
         </div>
 
-        <div className={cn("so-stage relative mt-12 scroll-mt-28", selected && "min-h-[70rem] sm:min-h-[54rem]")}>
+        <div className="so-stage relative mt-12 scroll-mt-28">
+          {!type ? (
           <ul className="so-pick grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {PROJECT_TYPES.map((t, i) => {
-              const expanded = selected === t.id;
-              const dimmed = selected !== null && !expanded;
               const price = PRICE_OF[t.id];
               return (
                 <li key={t.id} className="relative min-h-[17rem]">
-                  {expanded ? (
-                    <div aria-hidden="true" className="absolute inset-0" />
-                  ) : (
                     <div
-                      data-flip-id={t.id}
-                      className={cn(
-                        "so-card absolute inset-0 overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-34px_rgb(26_36_47/0.55)] transition-[opacity,translate] duration-300 hover:-translate-y-1",
-                        dimmed && "pointer-events-none opacity-20"
-                      )}
+                      className="so-card absolute inset-0 overflow-clip rounded-[1.25rem] shadow-[0_24px_44px_-30px_rgb(26_36_47/0.5)] transition-transform duration-300 hover:-translate-y-1"
                       style={{ backgroundColor: TONES[t.id].bg, color: TONES[t.id].ink }}
                     >
                       <button
                         type="button"
                         onClick={() => toggle(t.id)}
-                        disabled={dimmed}
-                        tabIndex={dimmed ? -1 : undefined}
                         className="group flex h-full w-full cursor-pointer flex-col justify-between p-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
                       >
                         <div className="flex items-start justify-between gap-4">
@@ -335,21 +319,17 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
                         </div>
                       </button>
                     </div>
-                  )}
                 </li>
               );
             })}
           </ul>
-
-          {/* The expanded card is re-parented over the whole stage */}
-          {type && (
+          ) : (
             <section
-              data-flip-id={type.id}
               aria-labelledby="so-type-title"
-              className="so-card absolute inset-0 z-20 overflow-y-auto rounded-[1.5rem] bg-rc-ink text-rc-paper shadow-[0_40px_80px_-35px_rgb(26_36_47/0.65)]"
+              className="so-panel overflow-clip rounded-[1.5rem] bg-rc-ink text-rc-paper shadow-[0_30px_60px_-34px_rgb(26_36_47/0.6)]"
             >
               {/* Way back to the choices, and a quick switch to any other type */}
-              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-rc-paper/10 bg-rc-ink/95 px-6 py-4 backdrop-blur sm:px-10">
+              <div className="flex flex-wrap items-center gap-2 border-b border-rc-paper/10 px-6 py-4 sm:px-10">
                 <button
                   type="button"
                   onClick={() => toggle(null)}
