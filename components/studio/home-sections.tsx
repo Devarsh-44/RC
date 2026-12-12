@@ -77,7 +77,10 @@ export function ServicesStack() {
                   ))}
                 </div>
               </div>
-              <span className="pb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-rc-foil">/ {pad(STEPS.length)}</span>
+              <span className="flex flex-col pb-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-rc-foil">
+                <span>Step</span>
+                <span>/ {pad(STEPS.length)}</span>
+              </span>
             </div>
             <ol className="mt-8 flex flex-wrap items-center gap-2 lg:mt-5" aria-label="How a project runs">
               {STEPS.map((s, i) => (
