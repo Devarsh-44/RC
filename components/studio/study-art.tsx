@@ -130,21 +130,14 @@ function SafalArt() {
 
 function PortfolioArt() {
   return (
-    <div
-      className="absolute inset-0 bg-rc-mat text-rc-chalk"
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, rgba(237,232,223,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(237,232,223,0.09) 1px, transparent 1px), linear-gradient(to right, rgba(237,232,223,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(237,232,223,0.035) 1px, transparent 1px)",
-        backgroundSize: "12cqw 12cqw, 12cqw 12cqw, 3cqw 3cqw, 3cqw 3cqw",
-      }}
-    >
+    <div className="absolute inset-0 bg-rc-mat text-rc-chalk">
       <div className="absolute inset-0 flex flex-col justify-between p-[5cqw]">
         <div className="flex items-center justify-between font-mono text-[1.5cqw] text-rc-blue-300">
-          <span>Cutting mat, #141416</span>
-          <span className="text-rc-foil">15.1 : 1</span>
+          <span>Desk, #111111</span>
+          <span className="text-rc-foil">15.5 : 1</span>
         </div>
         <div className="font-heading text-[8cqw] font-light leading-[0.95] tracking-[-0.02em]">
-          A design desk,
+          A drawing desk,
           <br />
           <span className="not-italic font-heading font-semibold tracking-[-0.045em]">not a dashboard.</span>
         </div>

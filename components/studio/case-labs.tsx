@@ -291,7 +291,7 @@ function MarkExplorer() {
 // Values read from each site (published in the portfolio case study).
 const TOKENS = {
   old: { page: "#0b0b0f", accent: "#e10600", card: "#15151e", text: "#ffffff", radius: "0px" },
-  new: { page: "#111111", accent: "#d94e34", card: "#f4efe6", text: "#1d1b18", radius: "16px" },
+  new: { page: "#111111", accent: "#d94e34", card: "#111111", text: "#ede8df", radius: "16px" },
 } as const;
 const ROWS = [
   { k: "Page background", old: ["Near-black", "#0b0b0f"], next: ["Canvas", "#111111"] },
@@ -309,7 +309,7 @@ function TokenSwitch() {
     <LabFrame
       kicker="Try it"
       title="Same content, two token sets"
-      intro="The hero of each site rebuilt from its own design tokens. Switch between them to see what changing four colours, three typefaces and one corner radius does."
+      intro="The hero of each site rebuilt from its own design tokens. Switch between them to see what changing four colours, the typefaces and the corners does."
     >
       <div className="mb-5 flex gap-2" role="radiogroup" aria-label="Token set">
         {(["old", "new"] as const).map((x) => (
@@ -333,24 +333,24 @@ function TokenSwitch() {
         <div className="flex aspect-[16/10] items-center justify-center p-6 transition-colors duration-500 sm:p-10 lg:col-span-7" style={{ backgroundColor: t.page, borderRadius: "1.25rem" }}>
           <div
             className="w-full max-w-md p-6 transition-[background-color,border-radius,border-color] duration-500 sm:p-8"
-            style={{ backgroundColor: t.card, borderRadius: t.radius, border: `1px solid ${isNew ? t.accent : "rgba(255,255,255,0.08)"}` }}
+            style={{ backgroundColor: t.card, borderRadius: t.radius, border: `1px solid ${isNew ? "transparent" : "rgba(255,255,255,0.08)"}` }}
           >
-            <p className="font-mono text-[11px]" style={{ color: isNew ? "#6b6356" : "#8a8a99" }}>
+            <p className="font-mono text-[11px]" style={{ color: isNew ? "#a3a3a8" : "#8a8a99" }}>
               {isNew ? "product engineer & designer" : "system_online :: engineering_control_active"}
             </p>
             <p
-              className={cn("mt-3 leading-[0.95] transition-all duration-500", isNew ? "font-heading text-4xl font-semibold tracking-tight" : "font-poster text-4xl uppercase")}
-              style={{ color: t.text }}
+              className={cn("mt-3 leading-[0.95] transition-all duration-500", isNew ? "font-poster text-6xl uppercase tracking-tight" : "font-poster text-4xl uppercase")}
+              style={{ color: t.text, textShadow: isNew ? "2px 2px 0 #111111, 4px 4px 0 #d94e34, 6px 6px 0 #d94e34" : undefined }}
             >
               {isNew ? (
-                "Devarsh Kotak"
+                "Devarsh"
               ) : (
                 <>
                   Devarsh <span style={{ color: t.accent }}>Kotak</span>
                 </>
               )}
             </p>
-            <p className="mt-3 text-base" style={{ color: isNew ? "#3a352e" : "#b8b8c4" }}>
+            <p className="mt-3 text-base" style={{ color: isNew ? "#ede8df" : "#b8b8c4" }}>
               {isNew ? (
                 <>
                   I design and build <em style={{ color: t.accent }}>websites</em>
@@ -361,10 +361,10 @@ function TokenSwitch() {
             </p>
             <div className="mt-5 flex gap-2">
               <span className="px-4 py-2 text-xs font-medium text-white transition-[border-radius] duration-500" style={{ backgroundColor: t.accent, borderRadius: isNew ? "999px" : "0px" }}>
-                {isNew ? "See the work" : "VIEW PROJECTS"}
+                {isNew ? "Start a project" : "VIEW PROJECTS"}
               </span>
-              <span className="border px-4 py-2 text-xs transition-[border-radius] duration-500" style={{ borderColor: isNew ? "#cfc6b6" : "#ffffff40", color: isNew ? "#3a352e" : "#ffffff", borderRadius: isNew ? "999px" : "0px" }}>
-                {isNew ? "Start a project" : "DOWNLOAD CV"}
+              <span className="border px-4 py-2 text-xs transition-[border-radius] duration-500" style={{ borderColor: isNew ? "#ede8df40" : "#ffffff40", color: isNew ? "#ede8df" : "#ffffff", borderRadius: isNew ? "999px" : "0px" }}>
+                {isNew ? "See the work" : "DOWNLOAD CV"}
               </span>
             </div>
           </div>
@@ -386,11 +386,11 @@ function TokenSwitch() {
           })}
           <div className="flex items-center justify-between gap-4 py-4">
             <dt className="text-sm text-rc-blue-300">Type</dt>
-            <dd className="text-right text-base text-rc-paper">{isNew ? "Fraunces, Geist, Geist Mono" : "Inter capitals, Roboto Mono"}</dd>
+            <dd className="text-right text-base text-rc-paper">{isNew ? "Dela Gothic One, Unbounded, Archivo, Space Mono" : "Inter capitals, Roboto Mono"}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-4">
             <dt className="text-sm text-rc-blue-300">Corners</dt>
-            <dd className="text-right text-base text-rc-paper">{isNew ? "12–16 px, pill buttons" : "Square, 0 px"}</dd>
+            <dd className="text-right text-base text-rc-paper">{isNew ? "12–22 px, pill buttons" : "Square, 0 px"}</dd>
           </div>
         </dl>
       </div>
