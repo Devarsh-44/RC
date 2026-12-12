@@ -109,6 +109,32 @@ function tilted(el: Element | null): boolean {
   return v;
 }
 
+/**
+ * How far the page's own entrance animations have nudged an element right now.
+ * GSAP moves things with `transform`; Tailwind places things with `translate`,
+ * so only the transform part is taken off, and the sketch lands where the
+ * element will settle rather than where it is mid-entrance.
+ */
+let driftCache = new WeakMap<Element, [number, number]>();
+function drift(el: Element | null): [number, number] {
+  if (!el || el.tagName === "MAIN" || el === document.body) return [0, 0];
+  const known = driftCache.get(el);
+  if (known) return known;
+  const [px, py] = drift(el.parentElement);
+  let dx = 0;
+  let dy = 0;
+  const m = getComputedStyle(el).transform.match(/^matrix\(([^)]+)\)$/);
+  if (m) {
+    const v = m[1].split(",").map(Number);
+    dx = v[4] || 0;
+    dy = v[5] || 0;
+  }
+  const out: [number, number] = [px + dx, py + dy];
+  driftCache.set(el, out);
+  return out;
+}
+const settle = (r: DOMRect, d: [number, number]) => new DOMRect(r.left - d[0], r.top - d[1], r.width, r.height);
+
 function paints(cs: CSSStyleDeclaration) {
   const bg = cs.backgroundColor;
   const hasBg = bg && bg !== "transparent" && !/rgba?\([^)]*,\s*0\)$/.test(bg) && !bg.endsWith(" / 0)");
@@ -118,6 +144,7 @@ function paints(cs: CSSStyleDeclaration) {
 /** Trace what the visitor will see when the sheet lifts. */
 function tracePage(skip: Element): Shape[] {
   tiltCache = new WeakMap();
+  driftCache = new WeakMap();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const shapes: Shape[] = [];
@@ -127,11 +154,13 @@ function tracePage(skip: Element): Shape[] {
   for (const el of els) {
     if (shapes.length > 90) break;
     if (skip.contains(el) || el.closest(".sr-only,[hidden]")) continue;
-    const r = el.getBoundingClientRect();
+    const d = drift(el);
+    const r = settle(el.getBoundingClientRect(), d);
     // A heading whose lines are positioned out of its own box (absolute spans) can
     // measure 0 tall, so text is judged by its lines, not by the element's box.
     const isText = el.matches(TEXT);
-    if (!isText && !onScreen(r)) continue;
+    const rule = r.height > 0 && r.height <= 3 && (r.width > 0 || ((el as HTMLElement).offsetWidth || 0) > 0);
+    if (!isText && !rule && !onScreen(r)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "contents" || tilted(el)) continue;
 
@@ -145,12 +174,20 @@ function tracePage(skip: Element): Shape[] {
       }
     }
 
+    // Hairlines and dividers: a painted strip only a pixel or two tall.
+    if (rule && r.top >= 0 && r.top < vh && paints(cs) && !el.closest("a,button")) {
+      // A rule that draws itself in (scaleX) is measured at its full width.
+      const w = Math.max(r.width, (el as HTMLElement).offsetWidth || 0);
+      if (w > 40 && r.left < vw && r.left + w > 0) shapes.push({ kind: "line", x: r.left, y: r.top, w, h: 1 });
+    }
+
     // Text: one stroke per line, headings as hollow bars, copy as rules.
     const inText = el.parentElement?.closest(TEXT);
     const leaf = el.matches("a,button,summary,li,span,label") && el.childElementCount === 0 && !!el.textContent?.trim();
     if (!inText && (isText || leaf)) {
       const head = /^H[1-3]$/.test(el.tagName) || parseFloat(cs.fontSize) >= 28;
-      for (const line of textLines(el)) {
+      for (const raw of textLines(el)) {
+        const line = settle(raw, d);
         if (!onScreen(line)) continue;
         if (head) {
           const h = line.height * 0.62;
