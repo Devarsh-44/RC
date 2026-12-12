@@ -70,7 +70,13 @@ function textLines(el: Element): DOMRect[] {
     const own = [...range.getClientRects()].filter((r) => r.width > 3 && r.height > 3);
     if (!own.length) continue;
     const clip = clipBox(n.parentElement, el);
-    if (clip && clip.height > 3 && clip.height < own[0].height * 2.2) rects.push(clip);
+    if (clip && clip.height > 3 && clip.height < own[0].height * 2.2) {
+      // A line mask: its height is the line, but its width can be the whole column,
+      // so take the width from the words themselves.
+      const l = Math.max(clip.left, Math.min(...own.map((r) => r.left)));
+      const rt = Math.min(clip.right, Math.max(...own.map((r) => r.right)));
+      rects.push(rt - l > 3 ? new DOMRect(l, clip.top, rt - l, clip.height) : clip);
+    }
     else if (clip) rects.push(...own.filter((r) => r.bottom > clip.top && r.top < clip.bottom && r.right > clip.left && r.left < clip.right));
     else rects.push(...own);
   }
