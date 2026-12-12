@@ -339,7 +339,7 @@ function TokenSwitch() {
               {isNew ? "product engineer & designer" : "system_online :: engineering_control_active"}
             </p>
             <p
-              className={cn("mt-3 leading-[0.95] transition-all duration-500", isNew ? "font-serif text-4xl" : "font-sans text-4xl font-black uppercase tracking-tight")}
+              className={cn("mt-3 leading-[0.95] transition-all duration-500", isNew ? "font-heading text-4xl font-semibold tracking-tight" : "font-poster text-4xl uppercase")}
               style={{ color: t.text }}
             >
               {isNew ? (

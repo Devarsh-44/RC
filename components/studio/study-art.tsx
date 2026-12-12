@@ -143,7 +143,7 @@ function PortfolioArt() {
           <span>Cutting mat, #141416</span>
           <span className="text-rc-foil">15.1 : 1</span>
         </div>
-        <div className="font-serif text-[8cqw] italic leading-[0.95] tracking-[-0.02em]">
+        <div className="font-heading text-[8cqw] font-light leading-[0.95] tracking-[-0.02em]">
           A design desk,
           <br />
           <span className="not-italic font-heading font-semibold tracking-[-0.045em]">not a dashboard.</span>
@@ -165,7 +165,7 @@ function WeddingArt() {
     <div className="absolute inset-0 flex items-center justify-center bg-rc-linen text-rc-night">
       <div className="flex h-[78%] w-[52%] flex-col items-center justify-between border border-rc-night/25 bg-rc-card px-[4cqw] py-[4.5cqw] text-center shadow-rc-paper">
         <span className="font-mono text-[1.3cqw] text-rc-blue-700">The pleasure of your company</span>
-        <div className="font-serif text-[6cqw] italic leading-none">Kindly Respond</div>
+        <div className="font-heading text-[6cqw] font-light leading-none">Kindly Respond</div>
         <div className="flex w-full flex-col gap-[1.2cqw]">
           <span className="rounded-full bg-rc-night py-[1.2cqw] font-mono text-[1.4cqw] text-rc-paper">With pleasure</span>
           <span className="rounded-full border border-rc-night/30 py-[1.2cqw] font-mono text-[1.4cqw]">In spirit</span>

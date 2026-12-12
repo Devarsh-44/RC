@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Sora, Anton } from "next/font/google";
 import "./globals.css";
 import { Horizon } from "@/components/studio/horizon";
 import { SmoothScroll } from "@/components/studio/smooth-scroll";
@@ -12,16 +12,12 @@ const sora = Sora({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+/** The site uses two fonts only: Sora for all text, Anton for the big poster words. */
+const poster = Anton({
+  variable: "--font-poster",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -57,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${sora.variable} ${poster.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-rc-night text-rc-paper selection:bg-rc-blue/30 selection:text-rc-paper">
         {children}
