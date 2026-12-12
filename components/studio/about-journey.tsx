@@ -210,7 +210,7 @@ export function AboutJourney() {
                 width={220}
                 height={220}
                 unoptimized
-                className="aj-seal pointer-events-none absolute -bottom-8 -left-7 z-10 h-24 w-24 -rotate-[8deg] drop-shadow-[0_8px_12px_rgba(31,42,54,0.25)] sm:h-28 sm:w-28"
+                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] drop-shadow-[0_8px_12px_rgba(31,42,54,0.25)] sm:h-28 sm:w-28"
               />
               <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
                 Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}
@@ -219,7 +219,7 @@ export function AboutJourney() {
           </figure>
 
           <Cloud variant={2} depth={1.4} className="bottom-[2%] right-[-6%] z-30 w-[clamp(160px,36vw,460px)]" delay={-4} />
-          <Cloud variant={1} depth={1.2} side="left" className="bottom-[-2%] left-[0%] z-30 w-[clamp(90px,14vw,190px)]" delay={-1} />
+          <Cloud variant={1} depth={1.2} side="left" className="bottom-[-2%] left-[0%] z-30 hidden w-[clamp(90px,14vw,190px)] sm:block" delay={-1} />
         </div>
 
         <div className="relative z-30 mx-auto grid w-full max-w-6xl grid-cols-1 items-end gap-6 lg:grid-cols-12">
