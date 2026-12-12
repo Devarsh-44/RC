@@ -15,14 +15,19 @@ import { cn } from "@/lib/utils";
  * coloured racing line, so all three stay on the track at the end, and the
  * timing board beside it marks the chapter on track and the ones done.
  *
+ * Everything is in the brand palette: blue, foil and paper racing lines,
+ * paper and foil kerbs, almond start lights. Each chapter is set big in the
+ * poster face with its lap number behind the circuit, a pit board line
+ * gives the real milestone, and a bar under the board shows the race.
+ *
  * Without motion (reduced motion or no JS) the circuit shows all three
  * racing lines and the board lists every chapter.
  */
 
 const LAPS = [
-  { word: "Data", text: "Computer Science, because I loved data, AI and machine learning.", color: "var(--rc-blue-300)", width: 9 },
-  { word: "Design", text: "Somewhere along the way, I fell harder for design.", color: "var(--rc-foil)", width: 6 },
-  { word: "Decision", text: "After my degree, I chose to do what I really like.", color: "var(--rc-case-ri360)", width: 3.5 },
+  { word: "Data", text: "Computer Science, because I loved data, AI and machine learning.", pit: "Bachelor's in Computer Science", color: "var(--rc-blue-300)", width: 9 },
+  { word: "Design", text: "Somewhere along the way, I fell harder for design.", pit: "First freelance commission, 2024", color: "var(--rc-foil)", width: 6 },
+  { word: "Decision", text: "After my degree, I chose to do what I really like.", pit: "RCintel opens, January 2027", color: "var(--rc-paper)", width: 3.5 },
 ] as const;
 
 // A closed circuit in a 800 x 520 viewBox, starting on the start/finish straight.
@@ -60,7 +65,7 @@ export function ThreeLapCircuit() {
         });
 
         // Lights: on one by one, then out together.
-        tl.to(".tl-light", { fill: "var(--rc-case-ri360)", duration: 0.06, stagger: 0.08 }, 0)
+        tl.to(".tl-light", { fill: "var(--rc-almond)", duration: 0.06, stagger: 0.08 }, 0)
           .to(".tl-light", { fill: "var(--rc-deep)", duration: 0.04 }, 0.5)
           .fromTo(".tl-go", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.08 }, 0.5)
           .to(".tl-go", { opacity: 0, duration: 0.1 }, 0.75);
@@ -77,6 +82,9 @@ export function ThreeLapCircuit() {
 
         // Chequered flag at the finish.
         tl.fromTo(".tl-flag", { opacity: 0, rotation: -25, scale: 0.6 }, { opacity: 1, rotation: 0, scale: 1, duration: 0.15, ease: "back.out(2)" }, 3.55).to({}, { duration: 0.08 });
+
+        // The race bar under the board fills across the whole section.
+        tl.fromTo(".tl-progress", { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: "none" }, 0);
 
         return () => el.classList.remove("is-live");
       });
@@ -95,6 +103,12 @@ export function ThreeLapCircuit() {
       <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Circuit */}
         <div className="relative lg:col-span-7">
+          <span
+            aria-hidden="true"
+            className="tl-only font-poster pointer-events-none absolute -top-6 right-0 select-none text-[clamp(7rem,20vw,16rem)] leading-none text-rc-almond/[0.07]"
+          >
+            {lap < 0 ? "00" : `0${Math.min(3, lap + (lap === 3 ? 0 : 1))}`}
+          </span>
           <h2 id="tl-title" className="sr-only">
             The story in three laps: {LAPS.map((l) => l.word).join(", ")}
           </h2>
@@ -112,7 +126,7 @@ export function ThreeLapCircuit() {
           <svg viewBox="0 0 800 520" className="h-auto w-full" role="img" aria-label="A top-down race circuit with three racing lines, one per chapter">
             {/* Kerbs: white base, red dashes, then asphalt on top */}
             <path d={TRACK} fill="none" stroke="var(--rc-paper)" strokeWidth="46" strokeLinejoin="round" />
-            <path d={TRACK} fill="none" stroke="var(--rc-case-ri360)" strokeWidth="46" strokeLinejoin="round" strokeDasharray="10 10" />
+            <path d={TRACK} fill="none" stroke="var(--rc-foil)" strokeWidth="46" strokeLinejoin="round" strokeDasharray="10 10" />
             <path className="tl-track" d={TRACK} fill="none" stroke="var(--rc-deep)" strokeWidth="36" strokeLinejoin="round" />
             <path d={TRACK} fill="none" stroke="var(--rc-blue-700)" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="6 10" />
 
@@ -152,7 +166,7 @@ export function ThreeLapCircuit() {
           <div className="rounded-[1.25rem] bg-rc-ink p-5 ring-1 ring-rc-almond/10">
             <div className="flex items-center justify-between border-b border-rc-almond/10 pb-3 text-sm">
               <span className="text-rc-almond">The road to RCintel</span>
-              <span className="tl-only font-mono tabular-nums text-rc-foil">Lap {Math.min(3, Math.max(0, lap + (lap === 3 ? 0 : 1)))}/3</span>
+              <span className="tl-only font-mono tabular-nums text-rc-foil">{lap < 0 ? "On the grid" : lap === 3 ? "Finished" : `Lap ${lap + 1}/3`}</span>
             </div>
             <ol className="mt-2">
               {LAPS.map((l, i) => {
@@ -170,7 +184,7 @@ export function ThreeLapCircuit() {
                         </>
                       ) : state === "now" ? (
                         <span className="flex items-center gap-1.5 text-rc-almond">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rc-case-ri360" style={{ backgroundColor: "var(--rc-case-ri360)" }} />
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rc-almond" />
                           On track
                         </span>
                       ) : (
@@ -181,14 +195,17 @@ export function ThreeLapCircuit() {
                 );
               })}
             </ol>
+            <div aria-hidden="true" className="tl-only mt-3 h-1 overflow-clip rounded-full bg-rc-deep">
+              <div className="tl-progress h-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-rc-blue-300 via-rc-foil to-rc-paper" />
+            </div>
           </div>
 
           {/* Current chapter (motion) */}
-          <div aria-live="polite" className="tl-only mt-8 min-h-[11rem]">
+          <div aria-live="polite" className="tl-only mt-8 min-h-[14rem]">
             {current ? (
               <div key={current.word} className="animate-[rc-fade-in_0.45s_ease-out]">
                 <p className="text-sm text-rc-blue-300">{lap === 3 ? "Chequered flag" : `Lap ${lap + 1}`}</p>
-                <p className="mt-2 font-heading text-[clamp(3rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]">
+                <p className="mt-2 font-poster text-[clamp(3.5rem,8vw,6.5rem)] uppercase leading-[0.9]">
                   {lap === 3 ? (
                     <Image
                       src="/brand/rcintel-signature-foil-for-dark.svg"
@@ -209,11 +226,17 @@ export function ThreeLapCircuit() {
                 <p className="mt-4 max-w-md text-lg leading-relaxed text-rc-blue-300">
                   {lap === 3 ? "Three laps, one studio: RCintel opens in January 2027." : current.text}
                 </p>
+                {lap < 3 ? (
+                  <p className="mt-5 inline-flex items-center gap-2 rounded-md bg-rc-ink px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-rc-almond ring-1 ring-rc-almond/15">
+                    <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: current.color }} />
+                    {current.pit}
+                  </p>
+                ) : null}
               </div>
             ) : (
               <div>
                 <p className="text-sm text-rc-blue-300">On the grid</p>
-                <p className="mt-2 font-heading text-[clamp(3rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]">Three laps.</p>
+                <p className="mt-2 font-poster text-[clamp(3.5rem,8vw,6.5rem)] uppercase leading-[0.9]">Three laps.</p>
                 <p className="mt-4 max-w-md text-lg leading-relaxed text-rc-blue-300">Keep scrolling: the story so far, one lap at a time.</p>
               </div>
             )}
@@ -224,11 +247,12 @@ export function ThreeLapCircuit() {
             {LAPS.map((l, i) => (
               <li key={l.word}>
                 <p className="text-sm text-rc-blue-300">Lap {i + 1}</p>
-                <p className="font-heading text-4xl font-semibold tracking-[-0.05em]">
+                <p className="font-poster text-5xl uppercase">
                   {l.word}
                   <span style={{ color: l.color }}>.</span>
                 </p>
                 <p className="mt-2 text-base leading-relaxed text-rc-blue-300">{l.text}</p>
+                <p className="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-rc-almond">{l.pit}</p>
               </li>
             ))}
           </ul>

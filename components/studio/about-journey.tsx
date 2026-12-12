@@ -41,13 +41,19 @@ export function AboutJourney() {
              clouds puff out and then drift as you scroll and move. */
           const title = SplitText.create(".aj-title", { type: "lines", mask: "lines" });
           gsap.from(title.lines, { yPercent: 110, duration: 1.1, stagger: 0.08, ease: "expo.out", delay: 0.2 });
-          const giant = SplitText.create(".aj-giant", { type: "chars", mask: "chars" });
-          gsap.from(giant.chars, { yPercent: 105, duration: 1.3, stagger: 0.05, ease: "expo.out", delay: 0.05 });
+          /* The giant word is wiped on left to right, like a line being ruled */
+          gsap.fromTo(".aj-giant-in", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.5, ease: "expo.inOut", delay: 0.1 });
           const name = SplitText.create(".aj-name", { type: "chars", mask: "chars" });
           gsap.from(name.chars, { yPercent: 105, duration: 1, stagger: 0.025, ease: "expo.out", delay: 0.55 });
           gsap.from(".aj-hero-fade", { opacity: 0, y: 16, duration: 0.9, stagger: 0.08, delay: 0.75 });
-          gsap.from(".aj-print", { y: 160, rotate: -16, opacity: 0, duration: 1.6, ease: "expo.out", delay: 0.35 });
-          gsap.from(".aj-hero .aj-cloud-in", { scale: 0, opacity: 0, duration: 1.1, ease: "back.out(1.7)", stagger: 0.09, delay: 0.8 });
+          /* The print settles in calmly, then the seal is stamped on it */
+          gsap.from(".aj-print", { y: 70, rotate: 0, scale: 0.96, opacity: 0, duration: 1.5, ease: "power3.out", delay: 0.55 });
+          gsap.from(".aj-seal", { scale: 1.6, rotate: -40, opacity: 0, duration: 0.7, ease: "back.out(1.6)", delay: 1.45 });
+          /* Clouds drift in from their own side and keep floating */
+          gsap.utils.toArray<HTMLElement>(".aj-hero .aj-cloud-in").forEach((el, i) => {
+            const fromLeft = el.parentElement?.dataset.side === "left";
+            gsap.from(el, { x: fromLeft ? -90 : 90, opacity: 0, duration: 1.8, ease: "power2.out", delay: 0.9 + i * 0.12 });
+          });
 
           const heroScroll = { trigger: ".aj-hero", start: "top top", end: "bottom top", scrub: true };
           gsap.to(".aj-giant", { xPercent: -8, ease: "none", scrollTrigger: heroScroll });
@@ -143,7 +149,6 @@ export function AboutJourney() {
 
           return () => {
             title.revert();
-            giant.revert();
             name.revert();
             if (onMove) window.removeEventListener("pointermove", onMove);
             why.revert();
@@ -157,9 +162,10 @@ export function AboutJourney() {
 
   return (
     <div ref={root}>
-      {/* 1. Hero: a flat poster. Small credits at the top, one giant word in
-          racing red, the process photo pinned over it, cartoon clouds with
-          turning curls around it, the name set big at the bottom. */}
+      {/* 1. Hero: a flat poster in the brand colours. Small credits at the
+          top, one giant word in brand blue, the desk photo pinned over it with
+          the RCintel seal stamped on, cartoon clouds with turning curls
+          around it, the name set big at the bottom. */}
       <section className="aj-hero relative flex min-h-[100svh] flex-col overflow-clip bg-rc-paper px-4 pb-12 pt-28 sm:px-6 lg:px-8">
         <div className="relative z-30 mx-auto flex w-full max-w-6xl items-start justify-between gap-6">
           <p className="aj-hero-fade font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-rc-deep sm:text-xs">
@@ -168,7 +174,7 @@ export function AboutJourney() {
             RCintel Design Studio
           </p>
           <h1 className="aj-title text-right font-heading text-[clamp(2rem,4.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">
-            <span className="block text-[#D3282C]">From data</span>
+            <span className="block text-rc-blue-700">From data</span>
             <span className="block text-rc-night">to design.</span>
           </h1>
         </div>
@@ -176,27 +182,36 @@ export function AboutJourney() {
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center py-10 sm:py-6">
           <p
             aria-hidden="true"
-            className="aj-giant font-poster pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(7.5rem,27vw,25rem)] uppercase leading-[0.8] text-[#D3282C]"
+            className="aj-giant font-poster pointer-events-none absolute left-1/2 top-[4%] -translate-x-1/2 select-none whitespace-nowrap text-[clamp(7rem,27vw,25rem)] uppercase leading-[0.8] text-rc-blue sm:top-1/2 sm:-translate-y-1/2"
           >
-            RCintel
+            <span className="aj-giant-in block">RCintel</span>
           </p>
 
-          <Cloud variant={0} depth={0.6} className="left-[-2%] top-[4%] z-10 w-[clamp(130px,30vw,400px)]" delay={0} />
+          <Cloud variant={0} depth={0.6} side="left" className="left-[-2%] top-[4%] z-10 w-[clamp(130px,30vw,400px)]" delay={0} />
           <Cloud variant={1} depth={0.9} className="right-[2%] top-[0%] z-10 w-[clamp(90px,16vw,220px)]" delay={-2} />
 
-          <figure className="aj-print relative z-20 w-[min(50vw,330px)] -rotate-[4deg]">
+          <figure className="aj-print relative z-20 mt-28 w-[min(86vw,560px)] -rotate-[3deg] sm:mt-0 sm:w-[min(60vw,560px)]">
             <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-3deg] bg-rc-almond/80 shadow-sm" />
             <div className="bg-rc-card p-2.5 pb-9 shadow-[0_40px_80px_-30px_rgba(31,42,54,0.65)] sm:p-3 sm:pb-11">
-              <div className="relative aspect-[3/4] overflow-clip bg-rc-ink">
+              <div className="relative aspect-[4/3] overflow-clip bg-rc-ink">
                 <Image
-                  src="/about/process-full.jpg"
-                  alt={`${STUDIO_INFO.founder} in a hoodie, with a comic-style eye frame, lightning and hand-drawn smoke drawn over the photo`}
+                  src="/about/desk-sketch.jpg"
+                  alt={`${STUDIO_INFO.founder} in a brown hoodie, sketching in a notebook at a desk`}
                   fill
                   priority
-                  sizes="(min-width: 640px) 330px, 64vw"
+                  sizes="(min-width: 640px) 560px, 86vw"
                   className="object-cover"
                 />
               </div>
+              <Image
+                src="/brand/rcintel-seal.svg"
+                alt=""
+                aria-hidden="true"
+                width={220}
+                height={220}
+                unoptimized
+                className="aj-seal pointer-events-none absolute -bottom-7 -right-6 z-10 h-24 w-24 -rotate-[8deg] drop-shadow-[0_8px_12px_rgba(31,42,54,0.25)] sm:h-28 sm:w-28"
+              />
               <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
                 Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}
               </figcaption>
@@ -204,7 +219,7 @@ export function AboutJourney() {
           </figure>
 
           <Cloud variant={2} depth={1.4} className="bottom-[2%] right-[-6%] z-30 w-[clamp(160px,36vw,460px)]" delay={-4} />
-          <Cloud variant={1} depth={1.2} className="bottom-[-2%] left-[10%] z-30 w-[clamp(90px,14vw,190px)]" delay={-1} />
+          <Cloud variant={1} depth={1.2} side="left" className="bottom-[-2%] left-[10%] z-30 w-[clamp(90px,14vw,190px)]" delay={-1} />
         </div>
 
         <div className="relative z-30 mx-auto grid w-full max-w-6xl grid-cols-1 items-end gap-6 lg:grid-cols-12">
@@ -367,9 +382,9 @@ export function AboutJourney() {
 
 /** One cloud: the outer box takes scroll movement, the inner one the entrance
     and pointer lean, the drawing itself bobs on a CSS loop. */
-function Cloud({ variant, depth, className, delay }: { variant: 0 | 1 | 2; depth: number; className: string; delay: number }) {
+function Cloud({ variant, depth, className, delay, side = "right" }: { variant: 0 | 1 | 2; depth: number; className: string; delay: number; side?: "left" | "right" }) {
   return (
-    <div aria-hidden="true" data-depth={depth} className={`aj-cloud pointer-events-none absolute ${className}`}>
+    <div aria-hidden="true" data-depth={depth} data-side={side} className={`aj-cloud pointer-events-none absolute ${className}`}>
       <div className="aj-cloud-in">
         <div className="sc-bob" style={{ animationDelay: `${delay}s` }}>
           <SwirlCloud variant={variant} className="h-auto w-full drop-shadow-[0_10px_14px_rgba(31,42,54,0.12)]" />
