@@ -128,13 +128,16 @@ function tracePage(skip: Element): Shape[] {
     if (shapes.length > 90) break;
     if (skip.contains(el) || el.closest(".sr-only,[hidden]")) continue;
     const r = el.getBoundingClientRect();
-    if (!onScreen(r)) continue;
+    // A heading whose lines are positioned out of its own box (absolute spans) can
+    // measure 0 tall, so text is judged by its lines, not by the element's box.
+    const isText = el.matches(TEXT);
+    if (!isText && !onScreen(r)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "contents" || tilted(el)) continue;
 
     // Cards, pills and pictures: an outline with the element's own corners.
     const isMedia = el.matches(BOXY) || (el.tagName === "svg" && r.width > 40 && r.height > 40 && !el.closest("a,button"));
-    if ((isMedia || paints(cs)) && r.width * r.height < vw * vh * 0.7) {
+    if (onScreen(r) && (isMedia || paints(cs)) && r.width * r.height < vw * vh * 0.7) {
       const dup = boxes.some((b) => Math.abs(b.left - r.left) < 3 && Math.abs(b.top - r.top) < 3 && Math.abs(b.width - r.width) < 3 && Math.abs(b.height - r.height) < 3);
       if (!dup) {
         boxes.push(r);
@@ -145,7 +148,7 @@ function tracePage(skip: Element): Shape[] {
     // Text: one stroke per line, headings as hollow bars, copy as rules.
     const inText = el.parentElement?.closest(TEXT);
     const leaf = el.matches("a,button,summary,li,span,label") && el.childElementCount === 0 && !!el.textContent?.trim();
-    if (!inText && (el.matches(TEXT) || leaf)) {
+    if (!inText && (isText || leaf)) {
       const head = /^H[1-3]$/.test(el.tagName) || parseFloat(cs.fontSize) >= 28;
       for (const line of textLines(el)) {
         if (!onScreen(line)) continue;
