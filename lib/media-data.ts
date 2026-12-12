@@ -11,6 +11,10 @@ import { CASE_STUDIES, type CaseStudyFilm } from "@/lib/studio-data";
  * image) in /public/media/ and add one entry to CAROUSELS with its size and
  * how many slides it holds. On a phone it swipes one slide at a time.
  *
+ * To add a reel: put the vertical .mp4 (720 wide is plenty) and a still
+ * (.jpg) in /public/media/ and add one entry to REELS. Reels play muted
+ * when they come into view, with a button to turn the sound on.
+ *
  * To add a film: put the .mp4 and a still (.jpg) in /public/media/ and add
  * one entry to FILMS. The first film opens wide as you scroll; the rest
  * play in a widescreen frame.
@@ -38,6 +42,55 @@ export interface MediaCarousel {
   height: number;
   slides: number;
 }
+
+export interface MediaReel {
+  src: string;
+  poster: string;
+  title: string;
+  caption: string;
+  /** What happens in the reel, for screen readers and anyone with motion off. */
+  description: string;
+  /** Length, as shown, e.g. "0:09". */
+  length: string;
+  width: number;
+  height: number;
+}
+
+export const REELS: MediaReel[] = [
+  {
+    src: "/media/reel-torch.mp4",
+    poster: "/media/reel-torch.jpg",
+    title: "Lights on",
+    caption: "A spotlight finds each thing the studio makes",
+    description:
+      "A small capsule character swings a spotlight across a dark stage. Each beam reveals one service: brand identity, product UI/UX, and motion and film. The light opens onto the RCintel mark: a design studio of one, opening January 2027.",
+    length: "0:09",
+    width: 720,
+    height: 1280,
+  },
+  {
+    src: "/media/reel-grid.mp4",
+    poster: "/media/reel-grid.jpg",
+    title: "This is my work",
+    caption: "The studio's projects, then its Instagram grid",
+    description:
+      "This is my work: the screens of Tessra, Safal Vidyalaya and RI360 flip past in turn. Then the rc.intel Instagram profile fills in post by post, and the page closes on the round RCintel badge.",
+    length: "0:10",
+    width: 720,
+    height: 1280,
+  },
+  {
+    src: "/media/reel-mark.mp4",
+    poster: "/media/reel-mark.jpg",
+    title: "Building the mark",
+    caption: "How the RCintel mark is drawn and where it lives",
+    description:
+      "Start with a capsule: the RCintel mark is drawn on a grid, a capsule with two eyes inside a selection frame. It becomes an app icon on a home screen, then shows it works in one colour on any surface, and ends on the full RCintel logo on navy.",
+    length: "0:21",
+    width: 720,
+    height: 1280,
+  },
+];
 
 const ri360Films = CASE_STUDIES.find((s) => s.slug === "ri360")?.films ?? [];
 

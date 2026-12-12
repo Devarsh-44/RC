@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowsOut } from "@phosphor-icons/react";
 import { CASE_STUDIES } from "@/lib/studio-data";
-import { CAROUSELS, FILMS, POSTERS } from "@/lib/media-data";
+import { CAROUSELS, FILMS, POSTERS, REELS } from "@/lib/media-data";
+import { MediaReelCard } from "@/components/studio/media-reel";
 import { MediaCarouselStrip } from "@/components/studio/media-carousel";
 import { CaseFilm } from "@/components/studio/case-film";
 import { CloudField, HERO_CLOUDS, type CloudSpot } from "@/components/studio/cloud-field";
@@ -54,6 +55,7 @@ const POSTER_CLOUDS: CloudSpot[][] = [
  *     top right corner to a framed size (never past sharp), with clouds.
  *  2. Dark band: what is on the page, with a jump list.
  *  3. Films, each in a cinema frame that plays on screen.
+ *  3b. Reels, three phone-shaped frames that play on screen.
  *  4. Carousels, whole on a laptop and one swipe per slide on a phone.
  *  5. Posters, each on a colour panel with clouds around it, shown no
  *     bigger than its own size so it stays sharp.
@@ -114,6 +116,10 @@ export function MediaPage() {
           gsap.from(scope.querySelectorAll(".md-fade"), { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: scope.querySelector(".md-intro"), start: "top 60%" } });
           return () => head.revert();
         }),
+        // 3b. Reels rise in one after another.
+        task(() => {
+          gsap.from(scope.querySelectorAll(".md-reel"), { y: RISE.y * 2, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: scope.querySelector("#reels"), start: "top 75%" } });
+        }),
         // 4 and 5. Carousels and posters: the panel rises, the clouds drift in, the poster settles.
         task(() => {
           const splits = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".md-poster")).map((el) => {
@@ -167,9 +173,9 @@ export function MediaPage() {
         <div className="cp-ink absolute inset-x-0 top-0 z-20 flex h-[100svh] flex-col px-5 pb-[6svh] pt-28 motion-reduce:relative motion-reduce:h-auto motion-reduce:pb-12 sm:px-6">
           <div className="mt-auto">
             <p className={`cp-kick ${KICKER} flex flex-wrap gap-x-6 gap-y-1`}>
-              <span>Films, carousels and posters</span>
+              <span>Films, reels, carousels and posters</span>
               <span className="tabular-nums">
-                {pad(FILMS.length + CAROUSELS.length + POSTERS.length)} pieces
+                {pad(FILMS.length + REELS.length + CAROUSELS.length + POSTERS.length)} pieces
               </span>
             </p>
             <h1 className="cp-name mt-4 font-poster text-[30vw] md:text-[clamp(5rem,24vw,26rem)] uppercase leading-[0.82] tracking-[-0.01em]">Media</h1>
@@ -185,12 +191,13 @@ export function MediaPage() {
         </h2>
         <div className="mt-16 grid grid-cols-1 gap-x-6 gap-y-10 md:mt-24 md:grid-cols-8">
           <p className="md-fade max-w-[40ch] font-heading text-[clamp(1.25rem,1.7vw,1.7rem)] font-semibold leading-[1.3] tracking-[-0.02em] text-rc-almond md:col-span-4">
-            Launch films, Instagram carousels and posters made at RCintel, each one shown the way it was meant to be seen.
+            Launch films, reels, Instagram carousels and posters made at RCintel, each one shown the way it was meant to be seen.
           </p>
           <nav aria-label="On this page" className="md-fade md:col-span-3 md:col-start-6">
             <ol className="border-t border-rc-paper/15">
               {[
                 { href: "#films", label: "Films", count: FILMS.length },
+                { href: "#reels", label: "Reels", count: REELS.length },
                 { href: "#carousels", label: "Carousels", count: CAROUSELS.length },
                 { href: "#posters", label: "Posters", count: POSTERS.length },
               ]
@@ -220,6 +227,20 @@ export function MediaPage() {
           <div className="space-y-6">
             {FILMS.map((f, i) => (
               <CaseFilm key={f.src} film={f} variant={i === 0 ? "launch" : "campaign"} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3b. Reels */}
+      {REELS.length > 0 && (
+        <section id="reels" aria-labelledby="md-reels-title" className="scroll-mt-24 bg-rc-ink pb-28 pt-8 text-rc-paper">
+          <h2 id="md-reels-title" className={`${KICKER} mb-8 px-5 text-rc-blue-300 sm:px-6`}>
+            Reels
+          </h2>
+          <div className="-mb-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-6 md:mx-auto md:grid md:max-w-[1180px] md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden">
+            {REELS.map((r, i) => (
+              <MediaReelCard key={r.src} reel={r} index={i} />
             ))}
           </div>
         </section>
