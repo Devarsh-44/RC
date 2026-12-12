@@ -12,7 +12,7 @@ import { PageTransition } from "@/components/studio/page-transition";
 /**
  * Home: a light page with dark rounded bands.
  *  1. Hero (dark): headline, brand-card reel, CTAs.
- *  2. Selected work: big title, project index, colour bands (as on /work).
+ *  2. Selected work: big title and numbered project list.
  *  3. Services (dark): the /services look, index with prices and a picture.
  *  4. One person: headline with inline picture chips, disciplines marquee.
  *  5. The capsule toggle: the brand moment.
