@@ -152,7 +152,7 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
                         alt={s.desk.alt}
                         width={s.desk.width}
                         height={s.desk.height}
-                        sizes="(min-width: 1152px) 760px, 100vw"
+                        sizes="(min-width: 1024px) 66vw, 100vw"
                         className="block h-auto w-full"
                         loading={i === 0 ? "eager" : "lazy"}
                       />
@@ -174,8 +174,8 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
                     i === active ? "z-20" : "pointer-events-none z-0 opacity-0"
                   )}
                 >
-                  <div className="relative aspect-[390/844] overflow-clip rounded-[1.2rem]">
-                    <Image src={s.phone.src} alt={s.phone.alt} fill sizes="200px" className="object-cover object-top" />
+                  <div className="relative overflow-clip rounded-[1.2rem]" style={{ aspectRatio: `${s.phone.width} / ${s.phone.height}` }}>
+                    <Image src={s.phone.src} alt={s.phone.alt} fill sizes="300px" quality={90} className="object-cover object-top" />
                   </div>
                 </div>
               ) : null

@@ -60,6 +60,8 @@ export interface CaseStudy {
   cover?: CaseStudyMedia;
   /** Image revealed by the split curtains after the first chapter. */
   plate?: CaseStudyMedia;
+  /** Square-ish picture beside the summary in the dark intro band. Falls back to a screen, the plate or the cover. */
+  intro?: CaseStudyMedia;
   /** Before/after pairs shown in a drag-to-compare slider (tabs when several). */
   compares?: { title: string; intro: string; items: CaseStudyCompare[] };
   /** Pages of the live product: full-length desktop capture, plus its phone view. */
@@ -672,8 +674,9 @@ export const CASE_STUDIES: CaseStudy[] = [
       approach: "Rebuilt it as a drawing desk: my name big with me sitting on it, paper and ink, four typefaces with one job each, and only claims I can back up.",
       outcome: "Eight sections where there were five, zero fake readouts, and a site that says designer and builder from the first screen.",
     },
-    cover: { src: "/work/portfolio-v2/cover.webp", alt: "Portfolio v2 hero: DEVARSH in huge cream letters with a terracotta print shadow, small drawings of Devarsh on the letters and cartoon clouds", width: 1440, height: 900 },
-    plate: { src: "/work/portfolio-v2/studio-door.webp", alt: "The RCintel studio door on the portfolio home page: the RCintel logo, Launching January 2027 and a Step into the studio button", width: 1280, height: 800, caption: "A separate door to RCintel, so the studio never competes with my own work." },
+    cover: { src: "/work/portfolio-v2/cover.webp", alt: "Portfolio v2 hero: DEVARSH in huge cream letters with a terracotta print shadow, small drawings of Devarsh on the letters and cartoon clouds", width: 1920, height: 1200 },
+    intro: { src: "/work/portfolio-v2/intro.webp", alt: "The portfolio case study on a phone: the heading From a server dashboard to a drawing desk, with a terracotta underline and the opening paragraph", width: 970, height: 970 },
+    plate: { src: "/work/portfolio-v2/studio-door.webp", alt: "The RCintel studio door on the portfolio home page: the RCintel logo, Launching January 2027 and a Step into the studio button", width: 2528, height: 1580, caption: "A separate door to RCintel, so the studio never competes with my own work." },
     compares: {
       title: "Side by side, section by section",
       intro: "Both sites captured at 1280 × 800 from the top of each section. Drag the handle, then switch sections.",
@@ -683,35 +686,35 @@ export const CASE_STUDIES: CaseStudy[] = [
           beforeLabel: "Old site",
           afterLabel: "New site",
           before: { src: "/work/portfolio-v2/old-hero.webp", alt: "Old hero: name in huge white and red capitals with a status badge and a telemetry panel", width: 1280, height: 800 },
-          after: { src: "/work/portfolio-v2/new-hero.webp", alt: "New hero: DEVARSH in huge cream letters with drawings of Devarsh on them, cartoon clouds, I design and build and a Start a project button", width: 1280, height: 800 },
+          after: { src: "/work/portfolio-v2/new-hero.webp", alt: "New hero: DEVARSH in huge cream letters with drawings of Devarsh on them, cartoon clouds, I design and build and a Start a project button", width: 2528, height: 1580 },
         },
         {
           label: "About",
           beforeLabel: "Old site",
           afterLabel: "New site",
           before: { src: "/work/portfolio-v2/old-about.webp", alt: "Old About: Engineering core heading, red stats and a server diagnostics panel", width: 1280, height: 800 },
-          after: { src: "/work/portfolio-v2/new-about.webp", alt: "New About: a polaroid photo, the heading Design first. Then I build it. and grouped skills", width: 1280, height: 800 },
+          after: { src: "/work/portfolio-v2/new-about.webp", alt: "New About: a polaroid photo, the heading Design first. Then I build it. and grouped skills", width: 2528, height: 1580 },
         },
         {
           label: "Work",
           beforeLabel: "Old site",
           afterLabel: "New site",
           before: { src: "/work/portfolio-v2/old-work-full.webp", alt: "Old Deployment logs section: three equal dark project cards", width: 1280, height: 872 },
-          after: { src: "/work/portfolio-v2/new-work.webp", alt: "New Selected work section: RI360 with a slider between its paper and pit wall themes", width: 1280, height: 800 },
+          after: { src: "/work/portfolio-v2/new-work.webp", alt: "New Selected work section: RI360 with a slider between its paper and pit wall themes", width: 2528, height: 1580 },
         },
         {
           label: "Skills → Beliefs",
           beforeLabel: "Old site",
           afterLabel: "New site",
           before: { src: "/work/portfolio-v2/old-skills.webp", alt: "Old Technical arsenal section listing nineteen skills", width: 1280, height: 802 },
-          after: { src: "/work/portfolio-v2/new-beliefs.webp", alt: "New Beliefs section: three paper notes on the paper half of the page", width: 1280, height: 800 },
+          after: { src: "/work/portfolio-v2/new-beliefs.webp", alt: "New Beliefs section: three paper notes on the paper half of the page", width: 2528, height: 1580 },
         },
         {
           label: "Contact",
           beforeLabel: "Old site",
           afterLabel: "New site",
           before: { src: "/work/portfolio-v2/old-contact.webp", alt: "Old System connection section with email and phone cards", width: 1280, height: 800 },
-          after: { src: "/work/portfolio-v2/new-contact.webp", alt: "New What I look for checklist, with a drawing that grows as you tick items", width: 1280, height: 800 },
+          after: { src: "/work/portfolio-v2/new-contact.webp", alt: "New What I look for checklist, with a drawing that grows as you tick items", width: 2528, height: 1580 },
         },
       ],
     },
@@ -719,14 +722,14 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         label: "Home",
         note: "The first screen on a laptop and on a phone, where a bottom bar takes the place of the side rail.",
-        desk: { src: "/work/portfolio-v2/new-hero.webp", alt: "Portfolio v2 home page first screen", width: 1280, height: 800 },
-        phone: { src: "/work/portfolio-v2/phone-home.webp", alt: "Portfolio v2 home page on a phone", width: 780, height: 1548 },
+        desk: { src: "/work/portfolio-v2/new-hero.webp", alt: "Portfolio v2 home page first screen", width: 2528, height: 1580 },
+        phone: { src: "/work/portfolio-v2/phone-home.webp", alt: "Portfolio v2 home page on a phone", width: 970, height: 1984 },
       },
       {
         label: "Portfolio case study",
         note: "The write-up for this redesign, with before-and-after sliders and three small labs.",
-        desk: { src: "/work/portfolio-v2/screen-case.webp", alt: "The portfolio case study: From a server dashboard to a drawing desk", width: 1280, height: 800 },
-        phone: { src: "/work/portfolio-v2/phone-case.webp", alt: "The portfolio case study on a phone", width: 780, height: 1548 },
+        desk: { src: "/work/portfolio-v2/screen-case.webp", alt: "The portfolio case study: From a server dashboard to a drawing desk", width: 2528, height: 1580 },
+        phone: { src: "/work/portfolio-v2/phone-case.webp", alt: "The portfolio case study on a phone", width: 970, height: 1984 },
       },
     ],
     lab: "tokens",

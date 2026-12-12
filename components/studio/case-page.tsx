@@ -48,7 +48,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
   const [lead, ...rest] = study.title.split(" — ");
   const headline = rest.join(" — ") || lead;
   const heroImg = study.cover;
-  const introImg: CaseStudyMedia | undefined = study.screens?.[1]?.desk ?? study.screens?.[0]?.desk ?? study.plate ?? study.cover;
+  const introImg: CaseStudyMedia | undefined = study.intro ?? study.screens?.[1]?.desk ?? study.screens?.[0]?.desk ?? study.plate ?? study.cover;
   const bleed = study.plate ?? study.cover;
   const ideas = [
     { title: "The brief", body: study.glance.challenge },
@@ -250,7 +250,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
           <figure className="cp-intro-fig relative aspect-[1.18] overflow-clip rounded-[1rem] md:col-span-3 md:self-start" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
             <div className="cp-intro-img absolute inset-x-0 -inset-y-[8%] will-change-transform">
               {introImg ? (
-                <Image src={introImg.src} alt={introImg.alt} fill sizes="(min-width: 768px) 38vw, 100vw" className="object-cover object-top" />
+                <Image src={introImg.src} alt={introImg.alt} fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover object-top" quality={90} />
               ) : (
                 <div className="@container absolute inset-0">
                   <StudyArt study={study} sizes="40vw" />
