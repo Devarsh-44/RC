@@ -24,35 +24,6 @@ export function ServicesStack() {
   useWordFade(root, ".hs-words");
   useBandGrow(root);
 
-  // Depth: each card sinks back and dims as the next one slides over it,
-  // and each card tips up into place as it arrives.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const items = gsap.utils.toArray<HTMLElement>(".hs-stack-item", root.current);
-        items.slice(0, -1).forEach((item, i) => {
-          gsap.to(item.querySelector("article"), {
-            scale: 0.92,
-            opacity: 0.45,
-            transformOrigin: "50% 0%",
-            ease: "none",
-            scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 30%", scrub: true },
-          });
-        });
-        items.forEach((item) => {
-          gsap.fromTo(
-            item,
-            { y: 120, rotation: 3 },
-            { y: 0, rotation: 0, ease: "none", transformOrigin: "0% 100%", scrollTrigger: { trigger: item, start: "top bottom", end: "top 55%", scrub: 0.6 } }
-          );
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: root }
-  );
-
   return (
     <section ref={root} id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
@@ -85,7 +56,7 @@ export function ServicesStack() {
 
         <ol className="lg:col-span-7">
           {SERVICES.map((s, i) => (
-            <li key={s.id} className="hs-stack-item sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
+            <li key={s.id} className="sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
               <article className="rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">
                 <div className="flex items-start justify-between gap-6">
                   <div>
