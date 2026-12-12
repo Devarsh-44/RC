@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { Pause, Play, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import type { CaseStudyFilm } from "@/lib/studio-data";
@@ -35,6 +35,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
   const [muted, setMuted] = useState(true);
   const [clock, setClock] = useState("0:00");
   const userPaused = useRef(false);
+  const descId = useId();
 
   // Play while on screen, pause when it leaves (unless the visitor paused it).
   useEffect(() => {
@@ -159,7 +160,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
             loop
             playsInline
             preload="metadata"
-            aria-describedby={`cf-desc-${variant}`}
+            aria-describedby={descId}
             className="absolute inset-0 h-full w-full object-cover"
             onClick={togglePlay}
           />
@@ -203,7 +204,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
           </div>
         </div>
 
-        <p id={`cf-desc-${variant}`} className="mt-5 max-w-3xl text-sm leading-relaxed text-rc-paper/55">
+        <p id={descId} className="mt-5 max-w-3xl text-sm leading-relaxed text-rc-paper/55">
           {film.description}
         </p>
       </div>

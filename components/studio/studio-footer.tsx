@@ -29,6 +29,7 @@ const link = "inline-flex min-h-11 items-center transition-colors hover:text-rc-
 
 const LOOK = [
   { href: "/work", text: "Case studies" },
+  { href: "/media", text: "Media" },
   { href: "/services", text: "Services" },
   { href: "/about", text: "About" },
   { href: "/work/rcintel-brand-system", text: "Brand Kit v2.0" },
