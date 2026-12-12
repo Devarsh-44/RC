@@ -18,7 +18,7 @@ const SHOT = {
   safalPhone: { src: "/work/safal-vidyalaya/phone-life.webp", alt: "Safal Vidyalaya on a phone" },
   pitWall: { src: "/work/ri360/theme-pit.webp", alt: "RI360 in the pit-wall theme" },
 };
-const SERVICE_SHOT: Record<string, { src: string; alt: string }> = {
+export const SERVICE_SHOT: Record<string, { src: string; alt: string }> = {
   brand: SHOT.brand,
   product: SHOT.safal,
   web: SHOT.portfolio,
@@ -26,7 +26,7 @@ const SERVICE_SHOT: Record<string, { src: string; alt: string }> = {
   data: SHOT.ri360,
 };
 /** Founding starting prices, in US dollars. The full price is agreed from a written brief. */
-const PRICE: Record<string, { from: string; note?: string }> = {
+export const PRICE: Record<string, { from: string; note?: string }> = {
   brand: { from: "$1,000" },
   product: { from: "$2,000", note: "or a UX audit for a fixed $350" },
   web: { from: "$1,200" },
@@ -59,10 +59,10 @@ const PROCESS = [
   { title: "Launch", body: "Ship, hand over the files and the system, and stay close while it settles." },
 ];
 
-const RIBBON_A = ["Calm, exact, quietly alive", "Racing + Intelligence"];
-const RIBBON_B = ["Designed and built by one person", "From the first sketch to the live product"];
+export const RIBBON_A = ["Calm, exact, quietly alive", "Racing + Intelligence"];
+export const RIBBON_B = ["Designed and built by one person", "From the first sketch to the live product"];
 
-function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; reverse?: boolean }) {
+export function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; reverse?: boolean }) {
   const row = [...items, ...items, ...items];
   return (
     <div className="se-ribbon absolute inset-x-[-10%] border-y border-rc-paper/10 bg-rc-paper/[0.08] py-3" style={{ rotate: `${tilt}deg` }}>
@@ -86,7 +86,7 @@ function Shot({ src, alt, className, sizes = "30vw", priority }: { src: string; 
   );
 }
 
-function StartButton({ href, children }: { href: string; children: React.ReactNode }) {
+export function StartButton({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
@@ -100,7 +100,7 @@ function StartButton({ href, children }: { href: string; children: React.ReactNo
   );
 }
 
-function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="text-sm text-rc-paper/80 underline decoration-rc-paper/30 underline-offset-4 transition-colors hover:text-rc-paper hover:decoration-rc-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue">
       {children}

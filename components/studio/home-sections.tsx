@@ -7,7 +7,8 @@ import Link from "next/link";
 import { ArrowUpRight, Plus, X } from "@phosphor-icons/react";
 import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, RISE } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion, RISE } from "@/lib/gsap";
+import { PRICE, SERVICE_SHOT, Ribbon, RIBBON_A, RIBBON_B, StartButton, TextLink } from "@/components/studio/services-editorial";
 import { cn } from "@/lib/utils";
 import { BigTitle } from "@/components/studio/big-title";
 import { useBandGrow, useLineReveal, useWordFade } from "@/components/studio/line-reveal";
@@ -16,27 +17,43 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const STEPS = ["Brief", "Shape", "Build", "Launch"];
 
 /* ------------------------------------------------------------------ */
-/* Services: sticky title, cards that stack as you scroll               */
+/* Services: the Services page's look, in a shorter home version       */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Home services, in the same dark editorial style as /services:
+ *  - SERVICES set big, the promise fading from grey to white, the four steps
+ *    and a way to start.
+ *  - A framed picture that follows the service you point at or scroll past.
+ *  - The five services as a numbered index with starting prices, each row
+ *    drawing in, with where it was used and a link to its full detail.
+ *  - The two crossing ribbons from the Services page along the bottom.
+ */
 export function ServicesStack() {
   const root = useRef<HTMLElement>(null);
-  useLineReveal(root, ".hs-reveal");
-  useWordFade(root, ".hs-words");
-  useBandGrow(root);
+  const [active, setActive] = useState(0);
 
-  // Each service card comes up from below its slot and opens from the bottom
-  // edge as it arrives, fully solid the whole way (no see-through stacking).
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".hs-svc", root.current).forEach((card) => {
-          gsap.fromTo(
-            card,
-            { y: 70, clipPath: "inset(18% 0% 0% 0% round 1.5rem)" },
-            { y: 0, clipPath: "inset(0% 0% 0% 0% round 1.5rem)", clearProps: "clipPath", duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: card, start: "top 92%" } }
-          );
+        const statement = SplitText.create(".hs-statement", { type: "words" });
+        gsap.fromTo(statement.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: ".hs-statement", start: "top 80%", end: "bottom 50%", scrub: true } });
+        gsap.from(".hs-fade", { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: ".hs-statement", start: "top 85%" } });
+        gsap.fromTo(".hs-frame", { clipPath: "inset(100% 0% 0% 0% round 1rem)" }, { clipPath: "inset(0% 0% 0% 0% round 1rem)", duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".hs-frame", start: "top 85%" } });
+        gsap.utils.toArray<HTMLElement>(".hs-row").forEach((row) => {
+          gsap.from(row.querySelector(".hs-row-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut", scrollTrigger: { trigger: row, start: "top 88%" } });
+          gsap.from(row.querySelectorAll(".hs-row-in"), { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: { trigger: row, start: "top 88%" } });
+        });
+        gsap.from(".hs-ribbons .se-ribbon", { xPercent: (i: number) => (i % 2 ? 30 : -30), opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ".hs-ribbons", start: "top 95%" } });
+        return () => statement.revert();
+      });
+
+      // Laptops: the picture follows the row in the middle of the screen.
+      // A plain swap, so it also runs with reduced motion.
+      mm.add("(min-width: 1024px)", () => {
+        gsap.utils.toArray<HTMLElement>(".hs-row").forEach((row, i) => {
+          ScrollTrigger.create({ trigger: row, start: "top 55%", end: "bottom 55%", onToggle: (self) => self.isActive && setActive(i) });
         });
       });
       return () => mm.revert();
@@ -45,75 +62,119 @@ export function ServicesStack() {
   );
 
   return (
-    <section ref={root} id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
+    <section ref={root} id="services" aria-labelledby="hs-services-title" className="relative mx-2 overflow-clip rounded-[2rem] bg-rc-ink px-4 pb-0 pt-24 text-rc-paper sm:mx-4 sm:px-6 sm:pt-32 lg:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <BigTitle id="hs-services-title" label="Services" size="text-[clamp(3.5rem,7.5vw,7rem)]" />
-            <p className="hs-words mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
-              Brand, product, web, systems and data, designed and built by the same hands. You brief one person, and it goes from the first sketch to the live product.
+            <BigTitle id="hs-services-title" label="Services" meta={`${pad(SERVICES.length)} services`} metaTone="text-rc-foil" size="text-[clamp(3.5rem,7.5vw,7rem)]" />
+            <p className="hs-statement mt-8 font-heading text-[clamp(1.5rem,2.4vw,2.125rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
+              One person across every stage, from the first question to the live product.
             </p>
-            <ol className="mt-8 flex flex-wrap items-center gap-2" aria-label="How a project runs">
+            <ol className="hs-fade mt-7 flex flex-wrap items-center gap-2" aria-label="How a project runs">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-2 text-sm">
-                  <span className="rc-chip rounded-full bg-rc-paper/8 px-3 py-1 text-rc-almond">{s}</span>
-                  {i < STEPS.length - 1 && <span aria-hidden="true" className="h-px w-4 bg-rc-almond/30" />}
+                  <span className="font-mono text-xs text-rc-foil">{pad(i + 1)}</span>
+                  <span className="text-rc-paper/80">{s}</span>
+                  {i < STEPS.length - 1 && <span aria-hidden="true" className="ml-1 h-px w-5 bg-rc-paper/25" />}
                 </li>
               ))}
             </ol>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <PillButton href="/start" variant="almond">
-                Start a project
-              </PillButton>
-              <Link href="/services" className="inline-flex h-11 items-center rounded-full border border-rc-almond/25 px-5 text-sm text-rc-almond transition-colors hover:border-rc-almond/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
-                All services
-              </Link>
+            <p className="hs-fade mt-5 max-w-md text-sm leading-relaxed text-rc-paper/60">
+              Starting prices are in US dollars. Every project gets a written brief and a fixed price before any work begins.
+            </p>
+
+            <div className="hs-frame relative mt-10 hidden aspect-[4/3] overflow-clip rounded-[1rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] lg:block">
+              {SERVICES.map((s, i) => (
+                <Image
+                  key={s.id}
+                  src={SERVICE_SHOT[s.id].src}
+                  alt={i === active ? SERVICE_SHOT[s.id].alt : ""}
+                  aria-hidden={i !== active}
+                  fill
+                  sizes="420px"
+                  className={cn(
+                    "object-cover object-top transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.14,1,0.34,1)]",
+                    i === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
+                  )}
+                />
+              ))}
+              <span className="absolute bottom-3 left-3 rounded-full bg-rc-night/80 px-3 py-1 text-xs text-rc-paper backdrop-blur">{SERVICES[active].title}</span>
+            </div>
+
+            <div className="hs-fade mt-10 flex flex-wrap items-center gap-5">
+              <StartButton href="/start">Start a project</StartButton>
+              <TextLink href="/services">See every service</TextLink>
             </div>
           </div>
         </div>
 
         <ol className="lg:col-span-7">
           {SERVICES.map((s, i) => (
-            <li key={s.id} className="sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
-              <article className="hs-svc rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">
-                <div className="flex items-start justify-between gap-6">
-                  <div>
-                    <p className="text-sm tabular-nums text-rc-blue-700">{pad(i + 1)}</p>
-                    <h3 className="mt-2 font-heading text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.045em]">{s.title}</h3>
-                  </div>
-                  <Link
-                    href={`/services#${s.id}`}
-                    aria-label={`${s.title}: more`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rc-night text-rc-paper transition-transform duration-300 hover:-rotate-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
-                  >
-                    <ArrowUpRight className="h-4 w-4" weight="bold" />
-                  </Link>
+            <li
+              key={s.id}
+              className="hs-row relative py-8 lg:py-10"
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+            >
+              <span aria-hidden="true" className="hs-row-line absolute inset-x-0 top-0 h-px bg-rc-paper/15" />
+              <div className="grid grid-cols-12 items-start gap-x-4 gap-y-4">
+                <span className="hs-row-in col-span-2 font-mono text-xs text-rc-foil sm:col-span-1">{pad(i + 1)}</span>
+                <div className="col-span-10 sm:col-span-8">
+                  <h3 className="hs-row-in">
+                    <Link
+                      href={`/services#${s.id}`}
+                      className={cn(
+                        "group inline-flex items-baseline gap-3 font-heading text-[clamp(1.75rem,3vw,2.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.04em] transition-colors hover:text-rc-almond focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue",
+                        i === active ? "lg:text-rc-paper" : "lg:text-rc-paper/55"
+                      )}
+                    >
+                      {s.title}
+                      <ArrowUpRight className="h-5 w-5 shrink-0 translate-y-0.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" weight="bold" />
+                    </Link>
+                  </h3>
+                  <p className="hs-row-in mt-3 max-w-lg text-base leading-relaxed text-rc-paper/65">{s.line}</p>
+                  <ul className="hs-row-in mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-rc-paper/80">
+                    {s.deliverables.map((d) => (
+                      <li key={d} className="flex items-center gap-2">
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rc-foil" />
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                  {s.work.length > 0 && (
+                    <p className="hs-row-in mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-rc-paper/50">
+                      Seen in
+                      {s.work.map((slug) => {
+                        const st = CASE_STUDIES.find((c) => c.slug === slug);
+                        if (!st) return null;
+                        return (
+                          <TextLink key={slug} href={`/work/${slug}`}>
+                            {st.shortTitle}
+                          </TextLink>
+                        );
+                      })}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed text-rc-deep">{s.line}</p>
-                <ul className="mt-6 flex flex-wrap gap-1.5">
-                  {s.deliverables.map((d) => (
-                    <li key={d} className="rc-chip rounded-full bg-rc-almond/55 px-3 py-1 text-sm">
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rc-night/8 pt-5 text-sm text-rc-blue-700">
-                  Seen in
-                  {s.work.map((slug) => {
-                    const st = CASE_STUDIES.find((c) => c.slug === slug);
-                    if (!st) return null;
-                    return (
-                      <Link key={slug} href={`/work/${slug}`} className="rc-seen inline-flex min-h-11 items-center gap-1.5 text-rc-night underline decoration-rc-night/25 underline-offset-4 hover:decoration-rc-night md:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
-                        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full ring-1 ring-rc-night/15" style={{ backgroundColor: st.accent.bg }} />
-                        {st.shortTitle}
-                      </Link>
-                    );
-                  })}
-                </p>
-              </article>
+                <div className="hs-row-in col-span-10 col-start-3 sm:col-span-3 sm:col-start-auto sm:text-right">
+                  <span className="block text-xs uppercase tracking-[0.08em] text-rc-paper/45">From</span>
+                  <span className="font-heading text-2xl font-semibold tracking-[-0.02em] text-rc-almond">{PRICE[s.id].from}</span>
+                </div>
+              </div>
             </li>
           ))}
         </ol>
+      </div>
+
+      <div aria-hidden="true" className="hs-ribbons relative -mx-4 mt-16 sm:-mx-6 lg:-mx-8">
+        <div className="relative h-32">
+          <div className="absolute inset-x-0 top-4">
+            <Ribbon items={RIBBON_A} tilt={-2.5} />
+          </div>
+          <div className="absolute inset-x-0 top-16">
+            <Ribbon items={RIBBON_B} tilt={1.8} reverse />
+          </div>
+        </div>
       </div>
     </section>
   );
