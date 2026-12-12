@@ -130,11 +130,11 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
     <section
       ref={section}
       aria-labelledby="sv-title"
-      className="relative mx-auto max-w-6xl px-4 pt-28 sm:px-6 lg:h-[var(--sv-h)] lg:px-8 motion-reduce:lg:h-auto"
+      className="relative mx-auto max-w-[88rem] px-4 pt-28 sm:px-6 lg:h-[var(--sv-h)] lg:px-8 motion-reduce:lg:h-auto"
       style={{ ["--sv-h" as string]: `calc(100vh + ${total}vh)` }}
     >
-      <div className="lg:sticky lg:top-24 motion-reduce:lg:static">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+      <div className="lg:sticky lg:top-24 lg:flex lg:h-[calc(100svh-6rem)] lg:items-center motion-reduce:lg:static motion-reduce:lg:block motion-reduce:lg:h-auto">
+        <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
           {/* Page picker */}
           <div className="lg:col-span-4">
             <h2 id="sv-title" className="font-heading text-3xl font-semibold tracking-[-0.03em] text-rc-paper sm:text-4xl">
@@ -206,7 +206,7 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
                         alt={s.desk.alt}
                         width={s.desk.width}
                         height={s.desk.height}
-                        sizes="(min-width: 1024px) 66vw, 100vw"
+                        sizes="(min-width: 1408px) 920px, (min-width: 1024px) 66vw, 100vw"
                         className="block h-auto w-full"
                         loading={i === 0 ? "eager" : "lazy"}
                       />
