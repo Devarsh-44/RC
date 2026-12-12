@@ -123,8 +123,8 @@ export function StudioFooter() {
             alt="RCintel Design Studio"
             width={2150}
             height={1000}
-            sizes="(min-width: 1152px) 1152px, 100vw"
-            className="h-auto w-full select-none"
+            sizes="(min-width: 768px) 768px, 100vw"
+            className="h-auto w-full max-w-3xl select-none"
             draggable={false}
           />
         </div>
