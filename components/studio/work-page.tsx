@@ -136,7 +136,7 @@ export function WorkPage() {
             <li key={s.slug} id={s.slug} className="wp-band scroll-mt-0">
               <Link
                 href={`/work/${s.slug}`}
-                className="group relative flex flex-col overflow-clip px-5 pb-10 pt-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6 md:min-h-[100svh]"
+                className="group relative flex flex-col overflow-clip px-5 pb-10 pt-24 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6 md:min-h-[100svh]"
                 style={{ backgroundColor: s.accent.bg, color: s.accent.ink }}
               >
                 <CloudField className="wp-cloud" spots={BAND_SPOTS[i % BAND_SPOTS.length]} />

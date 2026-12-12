@@ -25,12 +25,12 @@ const PANELS = [
 /** Clouds in the open colour around each poster, placed inside its panel. */
 const POSTER_CLOUDS: CloudSpot[][] = [
   [
-    { variant: 0, className: "left-[-10%] top-[6%] w-[42%]", delay: -0.5, depth: 0.6 },
-    { variant: 2, className: "bottom-[4%] right-[-12%] w-[50%]", delay: -2.4, depth: 1 },
+    { variant: 0, className: "left-[-9%] top-[5%] w-[30%] md:w-[26%]", delay: -0.5, depth: 0.6 },
+    { variant: 2, className: "bottom-[3%] right-[-10%] w-[34%] md:w-[28%]", delay: -2.4, depth: 1 },
   ],
   [
-    { variant: 2, className: "right-[-10%] top-[8%] w-[44%]", delay: -1.6, depth: 0.7 },
-    { variant: 1, className: "bottom-[6%] left-[-8%] w-[38%]", delay: -3.8, depth: 1 },
+    { variant: 2, className: "right-[-9%] top-[6%] w-[30%] md:w-[26%]", delay: -1.6, depth: 0.7 },
+    { variant: 1, className: "bottom-[4%] left-[-9%] w-[30%] md:w-[24%]", delay: -3.8, depth: 1 },
   ],
 ];
 
