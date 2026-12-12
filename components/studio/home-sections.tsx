@@ -64,13 +64,13 @@ export function ServicesStack() {
   return (
     <section ref={root} id="services" aria-labelledby="hs-services-title" className="relative mx-2 overflow-clip rounded-[2rem] bg-rc-ink px-4 pb-0 pt-24 text-rc-paper sm:mx-4 sm:px-6 sm:pt-32 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+        <BigTitle id="hs-services-title" label="Services" meta={`${pad(SERVICES.length)} services`} metaTone="text-rc-foil" size="text-[clamp(3.5rem,9vw,9.5rem)]" className="lg:col-span-12" />
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <BigTitle id="hs-services-title" label="Services" meta={`${pad(SERVICES.length)} services`} metaTone="text-rc-foil" size="text-[clamp(3.5rem,7.5vw,7rem)]" />
-            <p className="hs-statement mt-8 font-heading text-[clamp(1.5rem,2.4vw,2.125rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
+            <p className="hs-statement font-heading text-[clamp(1.375rem,2vw,1.75rem)] font-semibold leading-[1.15] tracking-[-0.03em]">
               One person across every stage, from the first question to the live product.
             </p>
-            <ol className="hs-fade mt-7 flex flex-wrap items-center gap-2" aria-label="How a project runs">
+            <ol className="hs-fade mt-6 flex flex-wrap items-center gap-2" aria-label="How a project runs">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-2 text-sm">
                   <span className="font-mono text-xs text-rc-foil">{pad(i + 1)}</span>
@@ -79,11 +79,8 @@ export function ServicesStack() {
                 </li>
               ))}
             </ol>
-            <p className="hs-fade mt-5 max-w-md text-sm leading-relaxed text-rc-paper/60">
-              Starting prices are in US dollars. Every project gets a written brief and a fixed price before any work begins.
-            </p>
 
-            <div className="hs-frame relative mt-10 hidden aspect-[4/3] overflow-clip rounded-[1rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] lg:block">
+            <div className="hs-frame relative mt-8 hidden aspect-[16/11] overflow-clip rounded-[1rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] lg:block">
               {SERVICES.map((s, i) => (
                 <Image
                   key={s.id}
@@ -101,10 +98,13 @@ export function ServicesStack() {
               <span className="absolute bottom-3 left-3 rounded-full bg-rc-night/80 px-3 py-1 text-xs text-rc-paper backdrop-blur">{SERVICES[active].title}</span>
             </div>
 
-            <div className="hs-fade mt-10 flex flex-wrap items-center gap-5">
+            <div className="hs-fade mt-8 flex flex-wrap items-center gap-5">
               <StartButton href="/start">Start a project</StartButton>
               <TextLink href="/services">See every service</TextLink>
             </div>
+            <p className="hs-fade mt-5 max-w-md text-sm leading-relaxed text-rc-paper/55">
+              Starting prices are in US dollars. Every project gets a written brief and a fixed price before any work begins.
+            </p>
           </div>
         </div>
 

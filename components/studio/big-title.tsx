@@ -48,7 +48,7 @@ export function BigTitle({
 
   return (
     <div ref={root} className={cn("bt", className)}>
-      <div className="flex items-end justify-between gap-6 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-4">
         <h2 id={id} className={cn("bt-title font-poster uppercase leading-[0.82] tracking-[-0.01em]", size)}>
           {label}
         </h2>
