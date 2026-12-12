@@ -11,7 +11,7 @@ import { setCurtainActive } from "@/lib/horizon";
  *
  *  1. A slate sheet with the layout grid slides up over the page.
  *  2. The next page is sketched on it in thin almond lines: the nav pill,
- *     its name in outline type, two lines of copy and a row of cards.
+ *     its name pencilled in faint type, two lines of copy and a row of cards.
  *     The corner tag reads "sketch".
  *  3. The route changes behind the sheet.
  *  4. Live: the name fills in, the cards take the brand colours and the tag
@@ -105,7 +105,7 @@ export function Horizon() {
         play(sheet, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], 520, 0, "cubic-bezier(0.76, 0, 0.24, 1)"),
         ...strokesX.map((x, i) => play(x, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 420, 260 + i * 55, ease)),
         ...strokesY.map((x, i) => play(x, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], 420, 380 + i * 70, ease)),
-        play(l, [{ opacity: 0, transform: "translateY(40%)" }, { opacity: 1, transform: "translateY(0)" }], 480, 300, ease),
+        play(l, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], 560, 280, ease),
         play(tagSketch, [{ opacity: 0 }, { opacity: 1 }], 200, 300, "linear"),
       ];
 
@@ -118,7 +118,8 @@ export function Horizon() {
 
       // 4. Live: colour and type fill the sketch, then the sheet lifts away.
       const live = [
-        play(f, [{ opacity: 0 }, { opacity: 1 }], 260, 0, "linear"),
+        play(f, [{ opacity: 0, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 320, 0, ease),
+        play(l, [{ opacity: 1 }, { opacity: 0 }], 200, 0, "linear"),
         ...fills.map((x, i) => play(x, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1)" }], 320, i * 60, ease)),
         play(tagSketch, [{ opacity: 1 }, { opacity: 0 }], 120, 0, "linear"),
         play(tagLive, [{ opacity: 0 }, { opacity: 1 }], 160, 100, "linear"),
@@ -180,12 +181,12 @@ export function Horizon() {
             <span className="sk-tag-live absolute text-rc-foil opacity-0">live</span>
           </span>
 
-          {/* the page name: outline first, then filled */}
+          {/* the page name: pencilled in first, then filled */}
           <div className="absolute inset-x-4 top-[30%] sm:inset-x-6 lg:inset-x-8">
             <div className="relative">
               <p
                 ref={label}
-                className="font-heading text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_var(--rc-almond)]"
+                className="font-heading text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-rc-almond/25 [clip-path:inset(0_100%_0_0)]"
               />
               <p
                 ref={fill}
