@@ -158,8 +158,17 @@ export function AboutJourney() {
                 <span className="rounded-full bg-rc-night/10 px-3 py-1 text-sm">{STUDIO_INFO.founderRole}</span>
                 <span className="text-sm tabular-nums opacity-70">RCintel</span>
               </div>
-              <div className="aj-plate-img mx-auto flex aspect-square w-[62%] items-center justify-center rounded-full bg-rc-paper shadow-[0_20px_50px_-20px_rgba(31,42,54,0.6)]">
-                <Image src="/brand/rcintel-badge-flat.svg" alt="" width={240} height={240} priority className="h-[86%] w-[86%]" />
+              <div className="mx-auto aspect-square w-[66%] rounded-full bg-rc-paper p-[3.5%] shadow-[0_20px_50px_-20px_rgba(31,42,54,0.6)]">
+                <div className="relative h-full w-full overflow-clip rounded-full bg-rc-ink">
+                  <Image
+                    src="/about/devarsh-face.jpg"
+                    alt={`${STUDIO_INFO.founder}, with a comic-style frame drawn over one eye`}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 300px, 240px"
+                    className="aj-plate-img object-cover"
+                  />
+                </div>
               </div>
               <div>
                 <p className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-none tracking-[-0.05em]">Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}.</p>
@@ -254,13 +263,13 @@ export function AboutJourney() {
           </p>
         </div>
         <figure className="lg:col-span-6">
-          <div className="aj-wipe relative mx-auto aspect-[4/5] max-w-md overflow-clip rounded-[1.75rem] bg-rc-ink shadow-[0_40px_80px_-35px_rgba(31,42,54,0.6)] lg:max-w-none">
+          <div className="aj-wipe relative mx-auto aspect-[16/9] overflow-clip rounded-[1.75rem] bg-rc-ink shadow-[0_40px_80px_-35px_rgba(31,42,54,0.6)]">
             <Image
-              src="/about/the-process.jpg"
-              alt={`${STUDIO_INFO.founder} at work, with a comic-style frame drawn over one eye`}
+              src="/about/the-process-sketch.jpg"
+              alt="Hand-drawn smoke and the words The process, sketched over a photo of a hoodie"
               fill
-              sizes="(min-width: 1024px) 540px, (min-width: 640px) 448px, 92vw"
-              className="aj-wipe-img object-cover object-[70%_40%]"
+              sizes="(min-width: 1024px) 560px, 92vw"
+              className="aj-wipe-img object-cover"
             />
           </div>
         </figure>
@@ -272,7 +281,7 @@ export function AboutJourney() {
           Why RCintel
         </h2>
         <p className="aj-why mt-8 max-w-5xl font-heading text-[clamp(2rem,4.6vw,4rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-rc-night">
-          {ABOUT.why}
+          {ABOUT.whyStudio}
         </p>
 
         <dl className="aj-rise mt-20 grid grid-cols-1 gap-3 sm:grid-cols-3">

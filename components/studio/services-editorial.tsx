@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { CASE_STUDIES, SERVICES } from "@/lib/studio-data";
-import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /** Real captures, in greyscale until they come into focus. */
@@ -24,6 +24,14 @@ const SERVICE_SHOT: Record<string, { src: string; alt: string }> = {
   web: SHOT.portfolio,
   systems: SHOT.brandStudio,
   data: SHOT.ri360,
+};
+/** Founding starting prices, in US dollars. The full price is agreed from a written brief. */
+const PRICE: Record<string, { from: string; note?: string }> = {
+  brand: { from: "$1,000" },
+  product: { from: "$2,000", note: "or a UX audit for a fixed $350" },
+  web: { from: "$1,200" },
+  systems: { from: "$1,500" },
+  data: { from: "$2,000" },
 };
 const START_TYPE: Record<string, string> = { brand: "brand", product: "product", web: "website", systems: "system", data: "data" };
 
@@ -64,7 +72,7 @@ function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; rever
 function Shot({ src, alt, className, sizes = "30vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
   return (
     <div className={cn("relative overflow-clip bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] will-change-transform", className)}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top grayscale transition-[filter] duration-700 hover:grayscale-0" />
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />
     </div>
   );
 }
@@ -194,6 +202,7 @@ function ServicesMobile() {
                 <span className="min-w-0 flex-1">
                   <span className="block font-heading text-lg font-semibold leading-tight tracking-[-0.02em]">{s.title}</span>
                   <span className="mt-1 block text-[0.8125rem] leading-snug text-rc-paper/60">{s.line}</span>
+                  <span className="mt-1.5 block text-xs text-rc-almond/90">From {PRICE[s.id].from}</span>
                 </span>
                 <span
                   aria-hidden="true"
@@ -242,6 +251,10 @@ function ServicesMobile() {
                     <div className="sm-in rounded-2xl bg-rc-paper/[0.06] p-4">
                       <h3 className="text-xs uppercase tracking-[0.08em] text-rc-paper/50">What you end up with</h3>
                       <p className="mt-2 font-heading text-lg font-semibold leading-snug tracking-[-0.02em]">{s.outcome}</p>
+                      <p className="mt-4 border-t border-rc-paper/10 pt-3 text-sm text-rc-paper/70">
+                        From <span className="font-heading text-base font-semibold text-rc-almond">{PRICE[s.id].from}</span>
+                        {PRICE[s.id].note && <span>, {PRICE[s.id].note}</span>}
+                      </p>
                     </div>
                     {work.length > 0 && (
                       <p className="sm-in flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-rc-paper/55">
@@ -269,15 +282,15 @@ function ServicesMobile() {
 
 /**
  * /services: a dark editorial page with everything a client needs to know.
- *  1. Hero: "Start with / Strategy" split by a hairline, real work stacked
+ *  1. Hero: "Design it. / Build it." split by a hairline, real work stacked
  *     through it, crossing ribbons.
  *  2. Statement, grey to white.
  *  3. The five services at a glance (jump links).
  *  4. Each service in full: who it is for, what you get, what you end up
- *     with, real projects, and a way to start.
- *  5. What every project includes.
- *  6. How a project runs.
- *  7. Closing statement.
+ *     with, the starting price, real projects and a way to start. On laptops
+ *     one picture stays in place and follows the service being read.
+ *  5. How a project runs, with what every project includes beside it.
+ *  6. Closing statement.
  */
 export function ServicesEditorial() {
   const root = useRef<HTMLDivElement>(null);
@@ -332,11 +345,31 @@ export function ServicesEditorial() {
 
         /* Rows that draw in */
         gsap.utils.toArray<HTMLElement>(".se-row").forEach((row) => {
-          gsap.from(row.querySelector(".se-row-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut", scrollTrigger: { trigger: row, start: "top 88%" } });
+          const line = row.querySelector(".se-row-line");
+          if (line) gsap.from(line, { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut", scrollTrigger: { trigger: row, start: "top 88%" } });
           gsap.from(row.querySelectorAll(".se-row-in"), { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: { trigger: row, start: "top 88%" } });
         });
 
         return () => statements.forEach((s) => s.revert());
+      });
+
+      /* Laptops: the sticky picture and the list beside it follow the service
+         being read. A plain swap, so it also runs with reduced motion. */
+      mm.add("(min-width: 1024px)", () => {
+        const pics = gsap.utils.toArray<HTMLElement>(".se-pic");
+        const navs = gsap.utils.toArray<HTMLElement>(".se-nav");
+        gsap.utils.toArray<HTMLElement>(".se-service").forEach((sec, i) => {
+          ScrollTrigger.create({
+            trigger: sec,
+            start: "top 55%",
+            end: "bottom 55%",
+            onToggle: (self) => {
+              if (!self.isActive) return;
+              pics.forEach((p, j) => (p.dataset.active = String(j === i)));
+              navs.forEach((n, j) => (n.dataset.active = String(j === i)));
+            },
+          });
+        });
       });
       return () => mm.revert();
     },
@@ -358,10 +391,10 @@ export function ServicesEditorial() {
 
         <h1 className="relative z-20 font-heading text-[clamp(3rem,6.1vw,7rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] md:static md:mt-0">
           <span className="se-left block overflow-clip md:absolute md:left-[4%] md:top-[calc(50%-1.02em)]">
-            <span className="se-word block">Start with</span>
+            <span className="se-word block">Design it.</span>
           </span>
           <span className="se-right block overflow-clip text-rc-paper/75 md:absolute md:right-[4%] md:top-[calc(50%+0.12em)]">
-            <span className="se-word block">Strategy</span>
+            <span className="se-word block">Build it.</span>
           </span>
         </h1>
 
@@ -410,12 +443,19 @@ export function ServicesEditorial() {
           <h2 id="se-glance-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em]">
             What I do
           </h2>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-rc-paper/60">
+            Starting prices in US dollars. Every project gets a written brief and a fixed price before any work begins.
+          </p>
           <ul className="mt-10 grid grid-cols-1 gap-px overflow-clip rounded-[1.25rem] bg-rc-paper/10 sm:grid-cols-2 lg:grid-cols-5">
             {SERVICES.map((s) => (
               <li key={s.id} className="bg-rc-ink">
                 <a href={`#${s.id}`} className="group flex h-full flex-col justify-between gap-6 p-6 transition-colors hover:bg-rc-night focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rc-blue">
                   <span className="font-heading text-xl font-semibold leading-tight tracking-[-0.02em]">{s.title}</span>
                   <span className="text-sm leading-relaxed text-rc-paper/60">{s.line}</span>
+                  <span className="font-heading text-lg font-semibold tracking-[-0.02em] text-rc-almond">
+                    <span className="mr-1.5 font-sans text-xs font-normal uppercase tracking-[0.08em] text-rc-paper/50">From</span>
+                    {PRICE[s.id].from}
+                  </span>
                   <span className="inline-flex items-center gap-1.5 text-sm text-rc-paper/80">
                     Details
                     <ArrowUpRight className="h-3.5 w-3.5 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5" weight="bold" />
@@ -427,26 +467,83 @@ export function ServicesEditorial() {
         </div>
       </section>
 
-      {/* 4. Each service in full */}
-      {SERVICES.map((s) => {
-        const work = s.work.map((slug) => CASE_STUDIES.find((c) => c.slug === slug)).filter((c): c is (typeof CASE_STUDIES)[number] => !!c);
-        return (
-          <section key={s.id} id={s.id} aria-labelledby={`se-${s.id}`} className="se-service hidden scroll-mt-24 px-4 py-24 sm:px-6 md:block lg:px-8">
-            <div className="relative mx-auto max-w-6xl">
-              <span aria-hidden="true" className="se-line absolute inset-x-0 top-0 h-px bg-rc-paper/15" />
-              <div className="grid grid-cols-1 gap-12 pt-12 lg:grid-cols-12">
-                {/* Left: name, line, the work */}
-                <div className="lg:col-span-5">
-                  <div className="lg:sticky lg:top-28">
-                    <h2 id={`se-${s.id}`} className="se-in font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em]">
-                      {s.title}
-                    </h2>
-                    <p className="se-in mt-5 max-w-md text-lg leading-relaxed text-rc-paper/75">{s.line}</p>
-                    <div className="se-frame relative mt-8 aspect-[16/10] overflow-clip rounded-[1rem] bg-rc-deep">
-                      <Image src={SERVICE_SHOT[s.id].src} alt={SERVICE_SHOT[s.id].alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-top" />
+      {/* 4. Each service in full: on laptops one picture stays in place on the
+          left and changes to match the service you are reading. */}
+      <section aria-label="Services in detail" className="se-detail hidden px-4 sm:px-6 md:block lg:px-8">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12 lg:gap-16">
+          <div aria-hidden="true" className="hidden lg:col-span-5 lg:block">
+            <div className="sticky top-28 pt-24">
+              <div className="relative aspect-[4/3] overflow-clip rounded-[1.25rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+                {SERVICES.map((s, i) => (
+                  <div key={s.id} data-active={i === 0 ? "true" : "false"} className="se-pic absolute inset-0">
+                    <Image src={SERVICE_SHOT[s.id].src} alt="" fill sizes="40vw" className="object-cover object-top" />
+                  </div>
+                ))}
+              </div>
+              <ol className="mt-6 space-y-1">
+                {SERVICES.map((s, i) => (
+                  <li key={s.id} data-active={i === 0 ? "true" : "false"} className="se-nav flex items-center gap-3 text-sm">
+                    <span className="se-nav-dot h-1.5 w-1.5 rounded-full bg-rc-paper/25" />
+                    {s.title}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            {SERVICES.map((s) => {
+              const work = s.work.map((slug) => CASE_STUDIES.find((c) => c.slug === slug)).filter((c): c is (typeof CASE_STUDIES)[number] => !!c);
+              return (
+                <article key={s.id} id={s.id} aria-labelledby={`se-${s.id}`} className="se-service relative scroll-mt-24 py-24">
+                  <span aria-hidden="true" className="se-line absolute inset-x-0 top-0 h-px bg-rc-paper/15" />
+                  <h2 id={`se-${s.id}`} className="se-in font-heading text-[clamp(2.5rem,5vw,4.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em]">
+                    {s.title}
+                  </h2>
+                  <p className="se-in mt-5 max-w-lg text-lg leading-relaxed text-rc-paper/75">{s.line}</p>
+                  <div className="se-frame relative mt-8 aspect-[16/10] overflow-clip rounded-[1rem] bg-rc-deep lg:hidden">
+                    <Image src={SERVICE_SHOT[s.id].src} alt={SERVICE_SHOT[s.id].alt} fill sizes="100vw" className="object-cover object-top" />
+                  </div>
+
+                  <div className="mt-12 space-y-12">
+                    <div className="se-in">
+                      <h3 className="text-sm text-rc-paper/55">Good for</h3>
+                      <ul className="mt-4 space-y-2.5">
+                        {s.goodFor.map((g) => (
+                          <li key={g} className="flex gap-3 text-lg leading-snug">
+                            <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rc-foil" />
+                            {g}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
+
+                    <div className="se-in">
+                      <h3 className="text-sm text-rc-paper/55">What you get</h3>
+                      <dl className="mt-4 divide-y divide-rc-paper/10 border-y border-rc-paper/10">
+                        {s.includes.map((inc) => (
+                          <div key={inc.title} className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-12 sm:gap-6">
+                            <dt className="font-heading text-lg font-semibold tracking-[-0.02em] sm:col-span-4">{inc.title}</dt>
+                            <dd className="text-base leading-relaxed text-rc-paper/65 sm:col-span-8">{inc.detail}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+
+                    <div className="se-in rounded-[1.25rem] bg-rc-night p-6 sm:p-8">
+                      <h3 className="text-sm text-rc-paper/55">What you end up with</h3>
+                      <p className="mt-3 font-heading text-[clamp(1.4rem,2.4vw,1.9rem)] font-semibold leading-snug tracking-[-0.03em]">{s.outcome}</p>
+                      <p className="mt-5 text-sm text-rc-paper/65">
+                        From <span className="font-heading text-xl font-semibold text-rc-almond">{PRICE[s.id].from}</span>
+                        {PRICE[s.id].note && <span>, {PRICE[s.id].note}</span>}
+                      </p>
+                      <div className="mt-6">
+                        <StartButton href={`/start?type=${START_TYPE[s.id]}`}>Start a {s.title.toLowerCase()} project</StartButton>
+                      </div>
+                    </div>
+
                     {work.length > 0 && (
-                      <p className="se-in mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-rc-paper/55">
+                      <p className="se-in flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-rc-paper/55">
                         Seen in
                         {work.map((c) => (
                           <TextLink key={c.slug} href={`/work/${c.slug}`}>
@@ -456,79 +553,44 @@ export function ServicesEditorial() {
                       </p>
                     )}
                   </div>
-                </div>
-
-                {/* Right: the detail */}
-                <div className="space-y-12 lg:col-span-7">
-                  <div className="se-in">
-                    <h3 className="text-sm text-rc-paper/55">Good for</h3>
-                    <ul className="mt-4 space-y-2.5">
-                      {s.goodFor.map((g) => (
-                        <li key={g} className="flex gap-3 text-lg leading-snug">
-                          <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rc-foil" />
-                          {g}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="se-in">
-                    <h3 className="text-sm text-rc-paper/55">What you get</h3>
-                    <dl className="mt-4 divide-y divide-rc-paper/10 border-y border-rc-paper/10">
-                      {s.includes.map((inc) => (
-                        <div key={inc.title} className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-12 sm:gap-6">
-                          <dt className="font-heading text-lg font-semibold tracking-[-0.02em] sm:col-span-4">{inc.title}</dt>
-                          <dd className="text-base leading-relaxed text-rc-paper/65 sm:col-span-8">{inc.detail}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-
-                  <div className="se-in rounded-[1.25rem] bg-rc-night p-6 sm:p-8">
-                    <h3 className="text-sm text-rc-paper/55">What you end up with</h3>
-                    <p className="mt-3 font-heading text-[clamp(1.4rem,2.4vw,1.9rem)] font-semibold leading-snug tracking-[-0.03em]">{s.outcome}</p>
-                    <div className="mt-6">
-                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>Start a {s.title.toLowerCase()} project</StartButton>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        );
-      })}
-
-      {/* 5. Every project includes */}
-      <section aria-labelledby="se-every-title" className="px-4 py-14 sm:px-6 md:py-24 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <h2 id="se-every-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em]">
-            Every project includes
-          </h2>
-          <p className="mt-3 text-sm text-rc-paper/50 md:hidden">Swipe for all five</p>
-          <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-5">
-            {EVERY_PROJECT.map((e) => (
-              <li key={e.title} className="se-row relative w-[78%] shrink-0 snap-start rounded-[1.25rem] bg-rc-night p-5 md:w-auto md:p-6">
-                <span aria-hidden="true" className="se-row-line absolute inset-x-6 top-0 h-px bg-rc-foil/50" />
-                <p className="se-row-in font-heading text-lg font-semibold leading-tight tracking-[-0.02em]">{e.title}</p>
-                <p className="se-row-in mt-2 text-sm leading-relaxed text-rc-paper/65 md:mt-3">{e.detail}</p>
-              </li>
-            ))}
-          </ul>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 6. Process */}
+      {/* 5. How a project runs, with what every project includes beside it */}
       <section aria-labelledby="se-process-title" className="px-4 py-14 sm:px-6 md:py-24 lg:px-8">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:gap-12 lg:grid-cols-12">
-          <h2 id="se-process-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em] lg:col-span-5">
-            How a project runs
-          </h2>
-          <ol className="lg:col-span-7">
-            {PROCESS.map((p) => (
-              <li key={p.title} className="se-row relative py-5 md:py-6">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <h2 id="se-process-title" className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold uppercase leading-[1] tracking-[-0.04em]">
+              How a project runs
+            </h2>
+            <div className="mt-10 rounded-[1.25rem] bg-rc-night p-6 sm:p-7">
+              <h3 className="text-sm text-rc-paper/55">Every project includes</h3>
+              <ul className="mt-4 divide-y divide-rc-paper/10">
+                {EVERY_PROJECT.map((e) => (
+                  <li key={e.title} className="se-row relative flex gap-3 py-3.5">
+                    <span aria-hidden="true" className="se-row-in mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rc-foil" />
+                    <div className="se-row-in">
+                      <p className="font-heading text-base font-semibold leading-tight tracking-[-0.01em]">{e.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-rc-paper/60">{e.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <ol className="lg:col-span-7 lg:pt-2">
+            {PROCESS.map((p, i) => (
+              <li key={p.title} className="se-row relative py-6 md:py-8">
                 <span aria-hidden="true" className="se-row-line absolute inset-x-0 top-0 h-px bg-rc-paper/20" />
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                  <p className="se-row-in font-heading text-xl font-semibold uppercase tracking-[-0.02em] sm:col-span-4">{p.title}</p>
+                  <p className="se-row-in font-heading text-xl font-semibold uppercase tracking-[-0.02em] sm:col-span-4">
+                    <span className="mr-3 font-mono text-xs font-normal text-rc-foil">{String(i + 1).padStart(2, "0")}</span>
+                    {p.title}
+                  </p>
                   <p className="se-row-in text-base leading-relaxed text-rc-paper/65 sm:col-span-8">{p.body}</p>
                 </div>
               </li>
@@ -537,7 +599,7 @@ export function ServicesEditorial() {
         </div>
       </section>
 
-      {/* 7. Closing */}
+      {/* 6. Closing */}
       <section className="relative overflow-clip px-4 pb-48 pt-14 sm:px-6 md:pb-52 md:pt-24 lg:px-8">
         <Shot {...SHOT.ri360} className="se-float absolute left-[4%] top-[6%] hidden aspect-[16/10] w-[17vw] md:block" />
         <Shot {...SHOT.brand} className="se-float absolute right-[5%] top-[30%] hidden aspect-[4/3] w-[15vw] md:block" />

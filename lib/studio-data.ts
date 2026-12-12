@@ -794,6 +794,8 @@ export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {
 export const ABOUT = {
   statement:
     "I studied Computer Science because I loved data, AI and machine learning. Somewhere along the way I fell harder for design. So after my degree, I chose to do what I really like.",
+  whyStudio:
+    "Most projects lose something between the designer and the developer. Here there is no gap: I design it, I build it, and I stay with it after launch. You talk to one person who knows every decision, from the first sketch to the last line of code.",
   why: "RCintel is my starting point. I still take freelance work on the side, but this is the thing I can point to and say: that's mine, and I did the hard work to get it here.",
   facts: [
     { label: "Based", value: "India, working with clients worldwide" },

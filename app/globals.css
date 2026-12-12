@@ -397,6 +397,33 @@
   transition: transform 300ms var(--ease-out), background-color 300ms ease;
 }
 
+/* Services: the sticky picture and its list follow the service being read. */
+.se-pic {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 600ms ease, transform 900ms var(--ease-out);
+}
+.se-pic[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+.se-nav {
+  color: color-mix(in srgb, var(--color-rc-paper) 45%, transparent);
+  transition: color 300ms ease;
+}
+.se-nav[data-active="true"] {
+  color: var(--color-rc-paper);
+}
+.se-nav[data-active="true"] .se-nav-dot {
+  background-color: var(--color-rc-almond);
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-pic {
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .rc-dim:has(a:hover) a:not(:hover) {
     opacity: 0.4;

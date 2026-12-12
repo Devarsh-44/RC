@@ -49,7 +49,7 @@ export function ThreeLapCircuit() {
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: "+=320%",
+            end: "+=260%",
             pin: true,
             scrub: 0.7,
             onUpdate: (self) => {
@@ -76,7 +76,7 @@ export function ThreeLapCircuit() {
         });
 
         // Chequered flag at the finish.
-        tl.fromTo(".tl-flag", { opacity: 0, rotation: -25, scale: 0.6 }, { opacity: 1, rotation: 0, scale: 1, duration: 0.15, ease: "back.out(2)" }, 3.55).to({}, { duration: 0.25 });
+        tl.fromTo(".tl-flag", { opacity: 0, rotation: -25, scale: 0.6 }, { opacity: 1, rotation: 0, scale: 1, duration: 0.15, ease: "back.out(2)" }, 3.55).to({}, { duration: 0.08 });
 
         return () => el.classList.remove("is-live");
       });
@@ -92,7 +92,7 @@ export function ThreeLapCircuit() {
     // section itself made it snap wider (a big layout shift) on phones.
     <div ref={root} className="tl">
     <section aria-labelledby="tl-title" className="relative mx-2 overflow-clip rounded-[2rem] bg-rc-night text-rc-paper sm:mx-4">
-      <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-8 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Circuit */}
         <div className="relative lg:col-span-7">
           <h2 id="tl-title" className="sr-only">
