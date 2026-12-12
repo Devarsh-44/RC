@@ -9,6 +9,7 @@ import { ABOUT, CASE_STUDIES, DESK_NOTES, STUDIO_INFO } from "@/lib/studio-data"
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { ClosingCard } from "@/components/studio/home-sections";
 import { ThreeLapCircuit } from "@/components/studio/three-lap-circuit";
+import { SwirlCloud } from "@/components/studio/swirl-cloud";
 import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
 
@@ -36,16 +37,57 @@ export function AboutJourney() {
           const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
           if (!motion) return;
 
-          /* 1. Hero: characters rise, plate unmasks */
-          const title = SplitText.create(".aj-title", { type: "chars,words", mask: "words" });
-          gsap.from(title.chars, { yPercent: 115, duration: 1.1, stagger: 0.025, ease: "expo.out", delay: 0.1 });
-          gsap.from(".aj-hero-fade", { opacity: 0, y: 20, duration: 1, stagger: 0.08, delay: 0.5 });
-          gsap.fromTo(
-            ".aj-plate",
-            { clipPath: "inset(100% 0% 0% 0% round 1.75rem)" },
-            { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", duration: 1.6, ease: "power4.inOut", delay: 0.2, clearProps: "clipPath" }
+          /* 1. Hero poster: the big words rise, the print drops in, the
+             clouds puff out and then drift as you scroll and move. */
+          const title = SplitText.create(".aj-title", { type: "lines", mask: "lines" });
+          gsap.from(title.lines, { yPercent: 110, duration: 1.1, stagger: 0.08, ease: "expo.out", delay: 0.2 });
+          const giant = SplitText.create(".aj-giant", { type: "chars", mask: "chars" });
+          gsap.from(giant.chars, { yPercent: 105, duration: 1.3, stagger: 0.05, ease: "expo.out", delay: 0.05 });
+          const name = SplitText.create(".aj-name", { type: "chars", mask: "chars" });
+          gsap.from(name.chars, { yPercent: 105, duration: 1, stagger: 0.025, ease: "expo.out", delay: 0.55 });
+          gsap.from(".aj-hero-fade", { opacity: 0, y: 16, duration: 0.9, stagger: 0.08, delay: 0.75 });
+          gsap.from(".aj-print", { y: 160, rotate: -16, opacity: 0, duration: 1.6, ease: "expo.out", delay: 0.35 });
+          gsap.from(".aj-hero .aj-cloud-in", { scale: 0, opacity: 0, duration: 1.1, ease: "back.out(1.7)", stagger: 0.09, delay: 0.8 });
+
+          const heroScroll = { trigger: ".aj-hero", start: "top top", end: "bottom top", scrub: true };
+          gsap.to(".aj-giant", { xPercent: -8, ease: "none", scrollTrigger: heroScroll });
+          gsap.to(".aj-print", { yPercent: -10, rotate: 0, ease: "none", scrollTrigger: heroScroll });
+          gsap.utils.toArray<HTMLElement>(".aj-hero .aj-cloud").forEach((el) => {
+            const depth = Number(el.dataset.depth || 1);
+            gsap.to(el, { y: -150 * depth, ease: "none", scrollTrigger: heroScroll });
+          });
+
+          /* Clouds on the desk section drift past the prints */
+          gsap.utils.toArray<HTMLElement>(".aj-desk .aj-cloud").forEach((el) => {
+            const depth = Number(el.dataset.depth || 1);
+            gsap.fromTo(el, { y: 80 * depth, x: -40 * depth }, { y: -80 * depth, x: 40 * depth, ease: "none", scrollTrigger: { trigger: ".aj-desk", start: "top bottom", end: "bottom top", scrub: true } });
+          });
+          gsap.utils.toArray<HTMLElement>(".aj-desk .aj-cloud-in").forEach((el) =>
+            gsap.from(el, { scale: 0, opacity: 0, duration: 1.1, ease: "back.out(1.7)", scrollTrigger: { trigger: el, start: "top 90%" } })
           );
-          gsap.from(".aj-plate-img", { scale: 1.15, duration: 2.2, ease: "expo.out", delay: 0.2 });
+          /* The two prints start stacked and fan apart */
+          const desk = { trigger: ".aj-desk", start: "top 85%", end: "center 45%", scrub: 0.6 };
+          gsap.fromTo(".aj-print-a", { xPercent: 22, yPercent: 10, rotate: 3 }, { xPercent: 0, yPercent: 0, rotate: -5, ease: "none", scrollTrigger: desk });
+          gsap.fromTo(".aj-print-b", { xPercent: -22, yPercent: -10, rotate: -3 }, { xPercent: 0, yPercent: 0, rotate: 4, ease: "none", scrollTrigger: desk });
+
+          /* Fine pointers: clouds lean toward the cursor, nearer ones more */
+          let onMove: ((e: PointerEvent) => void) | null = null;
+          if (window.matchMedia("(pointer: fine)").matches) {
+            const movers = gsap.utils.toArray<HTMLElement>(".aj-hero .aj-cloud-in").map((el) => ({
+              x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }),
+              y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }),
+              d: Number(el.parentElement?.dataset.depth || 1),
+            }));
+            onMove = (e: PointerEvent) => {
+              const nx = e.clientX / window.innerWidth - 0.5;
+              const ny = e.clientY / window.innerHeight - 0.5;
+              movers.forEach((m) => {
+                m.x(nx * 44 * m.d);
+                m.y(ny * 26 * m.d);
+              });
+            };
+            window.addEventListener("pointermove", onMove);
+          }
 
           /* 3. Horizontal timeline (wide screens) */
           if (wide) {
@@ -82,32 +124,6 @@ export function AboutJourney() {
             );
           }
 
-          /* 3b. The process photo opens with a slanted wipe: its top edge
-             rises from the right first, then flattens, while the photo
-             settles from a slight zoom. */
-          const wipes = gsap.utils.toArray<HTMLElement>(".aj-wipe");
-          wipes.forEach((el) => {
-            const edge = { a: 100, b: 100, c: 100, d: 100 };
-            const draw = () => {
-              el.style.clipPath = `polygon(0% ${edge.a}%, 30% ${edge.b}%, 70% ${edge.c}%, 100% ${edge.d}%, 100% 100%, 0% 100%)`;
-            };
-            draw();
-            gsap
-              .timeline({
-                defaults: { ease: "none", duration: 0.7 },
-                onUpdate: draw,
-                scrollTrigger: { trigger: el, start: "top 90%", end: "top 30%", scrub: 0.6 },
-              })
-              .to(edge, { d: 0 }, 0)
-              .to(edge, { c: 0 }, 0.1)
-              .to(edge, { b: 0 }, 0.2)
-              .to(edge, { a: 0 }, 0.3);
-            const img = el.querySelector(".aj-wipe-img");
-            if (img) {
-              gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
-            }
-          });
-
           /* 4. Why: words brighten as you read */
           const why = SplitText.create(".aj-why", { type: "words" });
           gsap.fromTo(
@@ -127,8 +143,10 @@ export function AboutJourney() {
 
           return () => {
             title.revert();
+            giant.revert();
+            name.revert();
+            if (onMove) window.removeEventListener("pointermove", onMove);
             why.revert();
-            wipes.forEach((el) => (el.style.clipPath = ""));
           };
         }
       );
@@ -139,44 +157,67 @@ export function AboutJourney() {
 
   return (
     <div ref={root}>
-      {/* 1. Hero */}
-      <section className="mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-7">
-          <h1 className="aj-title font-heading text-[clamp(3.25rem,9vw,8rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-rc-night">
-            From data to design.
-          </h1>
-          <p className="aj-hero-fade mt-8 max-w-md text-lg leading-relaxed text-rc-deep">
-            The story behind RCintel, told by its founder, {STUDIO_INFO.founder}.
+      {/* 1. Hero: a flat poster. Small credits at the top, one giant word in
+          racing red, the process photo pinned over it, cartoon clouds with
+          turning curls around it, the name set big at the bottom. */}
+      <section className="aj-hero relative flex min-h-[100svh] flex-col overflow-clip bg-rc-paper px-4 pb-12 pt-28 sm:px-6 lg:px-8">
+        <div className="relative z-30 mx-auto flex w-full max-w-6xl items-start justify-between gap-6">
+          <p className="aj-hero-fade font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-rc-deep sm:text-xs">
+            {STUDIO_INFO.founderRole}
+            <br />
+            RCintel Design Studio
           </p>
-          <p className="aj-hero-fade mt-10 inline-flex items-center gap-2 rounded-full bg-rc-almond/70 px-3.5 py-1 text-sm text-rc-night">Scroll to read</p>
+          <h1 className="aj-title text-right font-heading text-[clamp(2rem,4.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">
+            <span className="block text-[#D3282C]">From data</span>
+            <span className="block text-rc-night">to design.</span>
+          </h1>
         </div>
-        <figure className="lg:col-span-5">
-          {/* Founder card, tilted */}
-          <div className="aj-plate relative mx-auto aspect-[4/5] max-w-sm -rotate-3 overflow-clip rounded-[1.75rem] bg-rc-blue p-8 text-rc-night shadow-[0_40px_80px_-35px_rgba(31,42,54,0.6)] lg:max-w-none">
-            <div className="flex h-full flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="rounded-full bg-rc-night/10 px-3 py-1 text-sm">{STUDIO_INFO.founderRole}</span>
-                <span className="text-sm tabular-nums opacity-70">RCintel</span>
+
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center py-10 sm:py-6">
+          <p
+            aria-hidden="true"
+            className="aj-giant font-poster pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(7.5rem,27vw,25rem)] uppercase leading-[0.8] text-[#D3282C]"
+          >
+            RCintel
+          </p>
+
+          <Cloud variant={0} depth={0.6} className="left-[-2%] top-[4%] z-10 w-[clamp(130px,30vw,400px)]" delay={0} />
+          <Cloud variant={1} depth={0.9} className="right-[2%] top-[0%] z-10 w-[clamp(90px,16vw,220px)]" delay={-2} />
+
+          <figure className="aj-print relative z-20 w-[min(64vw,330px)] -rotate-[4deg]">
+            <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-3deg] bg-rc-almond/80 shadow-sm" />
+            <div className="bg-rc-card p-2.5 pb-9 shadow-[0_40px_80px_-30px_rgba(31,42,54,0.65)] sm:p-3 sm:pb-11">
+              <div className="relative aspect-[3/4] overflow-clip bg-rc-ink">
+                <Image
+                  src="/about/process-full.jpg"
+                  alt={`${STUDIO_INFO.founder} in a hoodie, with a comic-style eye frame, lightning and hand-drawn smoke drawn over the photo`}
+                  fill
+                  priority
+                  sizes="(min-width: 640px) 330px, 64vw"
+                  className="object-cover"
+                />
               </div>
-              <div className="mx-auto aspect-square w-[66%] rounded-full bg-rc-paper p-[3.5%] shadow-[0_20px_50px_-20px_rgba(31,42,54,0.6)]">
-                <div className="relative h-full w-full overflow-clip rounded-full bg-rc-ink">
-                  <Image
-                    src="/about/devarsh-face.jpg"
-                    alt={`${STUDIO_INFO.founder}, with a comic-style frame drawn over one eye`}
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 300px, 240px"
-                    className="aj-plate-img object-cover"
-                  />
-                </div>
-              </div>
-              <div>
-                <p className="font-heading text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-none tracking-[-0.05em]">Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}.</p>
-                <p className="mt-2 text-sm opacity-80">{ABOUT.facts[0].value}</p>
-              </div>
+              <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
+                Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}
+              </figcaption>
             </div>
+          </figure>
+
+          <Cloud variant={2} depth={1.4} className="bottom-[2%] right-[-6%] z-30 w-[clamp(160px,36vw,460px)]" delay={-4} />
+          <Cloud variant={1} depth={1.2} className="bottom-[-2%] left-[10%] z-30 w-[clamp(90px,14vw,190px)]" delay={-1} />
+        </div>
+
+        <div className="relative z-30 mx-auto grid w-full max-w-6xl grid-cols-1 items-end gap-6 lg:grid-cols-12">
+          <p className="aj-name font-poster text-[clamp(3.4rem,10.5vw,9.5rem)] uppercase leading-[0.85] text-rc-night lg:col-span-8">
+            Devarsh·Kotak
+          </p>
+          <div className="aj-hero-fade lg:col-span-4 lg:pb-3">
+            <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-rc-deep">
+              The story behind RCintel, told by its founder. {ABOUT.facts[0].value}.
+            </p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-rc-night px-3.5 py-1 text-sm text-rc-paper">Scroll to read</p>
           </div>
-        </figure>
+        </div>
       </section>
 
       {/* 2. The story in three laps */}
@@ -249,9 +290,10 @@ export function AboutJourney() {
       </section>
       </div>
 
-      {/* 3b. The process */}
-      <section aria-labelledby="aj-process-title" className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-24 sm:px-6 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:px-8">
-        <div className="lg:col-span-6">
+      {/* 3b. The process: two of his own prints on the desk, fanning apart as
+          you scroll, with clouds drifting past. */}
+      <section aria-labelledby="aj-process-title" className="aj-desk relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-x-clip px-4 pt-24 sm:px-6 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:overflow-visible lg:px-8">
+        <div className="relative z-10 lg:col-span-5">
           <h2 id="aj-process-title" className="w-fit rounded-full bg-rc-almond px-3.5 py-1 text-sm text-rc-night">
             The process
           </h2>
@@ -262,17 +304,28 @@ export function AboutJourney() {
             The same hands draw it and build it, so the idea you sign off on is the one that goes live.
           </p>
         </div>
-        <figure className="lg:col-span-6">
-          <div className="aj-wipe relative mx-auto aspect-[16/9] overflow-clip rounded-[1.75rem] bg-rc-ink shadow-[0_40px_80px_-35px_rgba(31,42,54,0.6)]">
-            <Image
-              src="/about/the-process-sketch.jpg"
-              alt="Hand-drawn smoke and the words The process, sketched over a photo of a hoodie"
-              fill
-              sizes="(min-width: 1024px) 560px, 92vw"
-              className="aj-wipe-img object-cover"
-            />
-          </div>
-        </figure>
+        <div className="relative min-h-[420px] sm:min-h-[560px] lg:col-span-7">
+          <Cloud variant={1} depth={0.8} className="right-[2%] top-[-6%] z-0 w-[clamp(90px,18vw,210px)]" delay={-3} />
+          <figure className="aj-print-a absolute left-[2%] top-0 z-10 w-[52%] -rotate-[5deg]">
+            <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 rotate-[4deg] bg-rc-blue/70" />
+            <div className="bg-rc-card p-2 pb-8 shadow-[0_30px_60px_-28px_rgba(31,42,54,0.6)] sm:p-2.5 sm:pb-10">
+              <div className="relative aspect-[3/4] overflow-clip bg-rc-ink">
+                <Image src="/about/poster-devarsh.jpg" alt={`A poster with ${STUDIO_INFO.founder}'s name set large behind a portrait`} fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover" />
+              </div>
+              <figcaption className="absolute bottom-2 left-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3">Poster</figcaption>
+            </div>
+          </figure>
+          <figure className="aj-print-b absolute bottom-[6%] right-0 z-20 w-[66%] rotate-[4deg]">
+            <span aria-hidden="true" className="absolute -top-3 left-8 z-10 h-6 w-20 rotate-[-6deg] bg-rc-almond/80" />
+            <div className="bg-rc-card p-2 pb-8 shadow-[0_30px_60px_-28px_rgba(31,42,54,0.6)] sm:p-2.5 sm:pb-10">
+              <div className="relative aspect-[16/9] overflow-clip bg-rc-ink">
+                <Image src="/about/portfolio-cover.jpg" alt={`Portfolio cover with a portrait of ${STUDIO_INFO.founder} behind the word Portfolio`} fill sizes="(min-width: 1024px) 420px, 64vw" className="object-cover" />
+              </div>
+              <figcaption className="absolute bottom-2 left-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3">Portfolio cover</figcaption>
+            </div>
+          </figure>
+          <Cloud variant={2} depth={1.3} className="bottom-[-8%] left-[-6%] z-30 w-[clamp(150px,34vw,400px)]" delay={-5} />
+        </div>
       </section>
 
       {/* 4. Why RCintel */}
@@ -308,6 +361,20 @@ export function AboutJourney() {
       </section>
 
       <ClosingCard />
+    </div>
+  );
+}
+
+/** One cloud: the outer box takes scroll movement, the inner one the entrance
+    and pointer lean, the drawing itself bobs on a CSS loop. */
+function Cloud({ variant, depth, className, delay }: { variant: 0 | 1 | 2; depth: number; className: string; delay: number }) {
+  return (
+    <div aria-hidden="true" data-depth={depth} className={`aj-cloud pointer-events-none absolute ${className}`}>
+      <div className="aj-cloud-in">
+        <div className="sc-bob" style={{ animationDelay: `${delay}s` }}>
+          <SwirlCloud variant={variant} className="h-auto w-full drop-shadow-[0_10px_14px_rgba(31,42,54,0.12)]" />
+        </div>
+      </div>
     </div>
   );
 }

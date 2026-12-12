@@ -397,30 +397,51 @@
   transition: transform 300ms var(--ease-out), background-color 300ms ease;
 }
 
-/* Services: the sticky picture and its list follow the service being read. */
-.se-pic {
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 600ms ease, transform 900ms var(--ease-out);
-}
-.se-pic[data-active="true"] {
-  opacity: 1;
-  transform: none;
-}
+/* Services: the tab bar follows the service being read. */
 .se-nav {
-  color: color-mix(in srgb, var(--color-rc-paper) 45%, transparent);
-  transition: color 300ms ease;
+  color: color-mix(in srgb, var(--color-rc-paper) 55%, transparent);
+  transition: color 300ms ease, background-color 300ms ease;
 }
-.se-nav[data-active="true"] {
+.se-nav:hover {
   color: var(--color-rc-paper);
 }
-.se-nav[data-active="true"] .se-nav-dot {
+.se-nav[data-active="true"] {
+  color: var(--color-rc-ink);
   background-color: var(--color-rc-almond);
 }
+
+/* About: poster type and the swirl clouds. */
+.font-poster {
+  font-family: var(--font-poster), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+}
+.sc-curl {
+  transform-box: view-box;
+  animation: sc-turn 9s linear infinite;
+}
+.sc-bob {
+  animation: sc-bob 7s ease-in-out infinite;
+}
+@keyframes sc-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sc-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+  50% {
+    translate: 0 -12px;
+    rotate: 2deg;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .se-pic {
-    transform: none;
-    transition: none;
+  .sc-curl,
+  .sc-bob {
+    animation: none;
   }
 }
 
