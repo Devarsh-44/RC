@@ -45,13 +45,36 @@ type Shape = { kind: "box" | "head" | "line"; x: number; y: number; w: number; h
 const TEXT = "h1,h2,h3,h4,p,blockquote,dt,dd";
 const BOXY = "img,picture,video,canvas,figure";
 
-/** Line boxes of an element's text, kept inside the element and merged per line. */
-function textLines(el: Element, box: DOMRect): DOMRect[] {
+/** Nearest ancestor (up to `stop`) that clips its content, like a SplitText line mask. */
+function clipBox(node: Element, stop: Element): DOMRect | null {
+  for (let el: Element | null = node; el; el = el.parentElement) {
+    const cs = getComputedStyle(el);
+    if (cs.overflowX !== "visible" || cs.overflowY !== "visible" || cs.clipPath !== "none") return el.getBoundingClientRect();
+    if (el === stop) break;
+  }
+  return null;
+}
+
+/**
+ * Line boxes of an element's text, merged per line. Text inside a line mask
+ * (a clipping wrapper about one line tall) is traced as the mask itself, so a
+ * heading that is about to rise into place is drawn where it will land.
+ */
+function textLines(el: Element): DOMRect[] {
+  const rects: DOMRect[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
-  range.selectNodeContents(el);
-  const rects = [...range.getClientRects()]
-    .filter((r) => r.width > 3 && r.height > 3 && r.top >= box.top - 2 && r.bottom <= box.bottom + 2)
-    .sort((a, b) => a.top - b.top || a.left - b.left);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent?.trim() || !n.parentElement || n.parentElement.closest(".sr-only")) continue;
+    range.selectNodeContents(n);
+    const own = [...range.getClientRects()].filter((r) => r.width > 3 && r.height > 3);
+    if (!own.length) continue;
+    const clip = clipBox(n.parentElement, el);
+    if (clip && clip.height > 3 && clip.height < own[0].height * 2.2) rects.push(clip);
+    else if (clip) rects.push(...own.filter((r) => r.bottom > clip.top && r.top < clip.bottom && r.right > clip.left && r.left < clip.right));
+    else rects.push(...own);
+  }
+  rects.sort((a, b) => a.top - b.top || a.left - b.left);
   const lines: DOMRect[] = [];
   for (const r of rects) {
     const last = lines[lines.length - 1];
@@ -66,6 +89,26 @@ function textLines(el: Element, box: DOMRect): DOMRect[] {
   return lines;
 }
 
+/** True when the element or an ancestor is rotated or skewed (its box would be drawn wrong). */
+let tiltCache = new WeakMap<Element, boolean>();
+function tilted(el: Element | null): boolean {
+  if (!el || el.tagName === "MAIN" || el === document.body) return false;
+  const known = tiltCache.get(el);
+  if (known !== undefined) return known;
+  const t = getComputedStyle(el).transform;
+  let v = false;
+  if (t && t !== "none") {
+    const m = t.match(/matrix\(([^)]+)\)/);
+    if (m) {
+      const [, b, c] = m[1].split(",").map(Number);
+      v = Math.abs(b) > 0.01 || Math.abs(c) > 0.01;
+    } else v = t.startsWith("matrix3d");
+  }
+  v = v || tilted(el.parentElement);
+  tiltCache.set(el, v);
+  return v;
+}
+
 function paints(cs: CSSStyleDeclaration) {
   const bg = cs.backgroundColor;
   const hasBg = bg && bg !== "transparent" && !/rgba?\([^)]*,\s*0\)$/.test(bg) && !bg.endsWith(" / 0)");
@@ -74,6 +117,7 @@ function paints(cs: CSSStyleDeclaration) {
 
 /** Trace what the visitor will see when the sheet lifts. */
 function tracePage(skip: Element): Shape[] {
+  tiltCache = new WeakMap();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const shapes: Shape[] = [];
@@ -86,7 +130,7 @@ function tracePage(skip: Element): Shape[] {
     const r = el.getBoundingClientRect();
     if (!onScreen(r)) continue;
     const cs = getComputedStyle(el);
-    if (cs.visibility === "hidden" || cs.display === "contents") continue;
+    if (cs.visibility === "hidden" || cs.display === "contents" || tilted(el)) continue;
 
     // Cards, pills and pictures: an outline with the element's own corners.
     const isMedia = el.matches(BOXY) || (el.tagName === "svg" && r.width > 40 && r.height > 40 && !el.closest("a,button"));
@@ -103,7 +147,7 @@ function tracePage(skip: Element): Shape[] {
     const leaf = el.matches("a,button,summary,li,span,label") && el.childElementCount === 0 && !!el.textContent?.trim();
     if (!inText && (el.matches(TEXT) || leaf)) {
       const head = /^H[1-3]$/.test(el.tagName) || parseFloat(cs.fontSize) >= 28;
-      for (const line of textLines(el, r)) {
+      for (const line of textLines(el)) {
         if (!onScreen(line)) continue;
         if (head) {
           const h = line.height * 0.62;
