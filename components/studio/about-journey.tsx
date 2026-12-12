@@ -23,6 +23,14 @@ const PANEL_ART: Record<string, string | null> = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** One brand colour per stop on the road, like a run of pasted posters. */
+const STOP_TONES = [
+  { bg: "var(--rc-blue)", ink: "var(--rc-night)" },
+  { bg: "var(--rc-almond)", ink: "var(--rc-night)" },
+  { bg: "var(--rc-night)", ink: "var(--rc-paper)" },
+  { bg: "var(--rc-foil)", ink: "var(--rc-night)" },
+];
+
 export function AboutJourney() {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -34,7 +42,7 @@ export function AboutJourney() {
       mm.add(
         { motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 768px)" },
         (ctx) => {
-          const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
+          const { motion } = ctx.conditions as { motion: boolean };
           if (!motion) return;
 
           /* 1. Hero poster: the big words rise, the print drops in, the
@@ -95,40 +103,22 @@ export function AboutJourney() {
             window.addEventListener("pointermove", onMove);
           }
 
-          /* 3. Horizontal timeline (wide screens) */
-          if (wide) {
-            const track = root.current!.querySelector<HTMLElement>(".aj-track")!;
-            const distance = () => track.scrollWidth - window.innerWidth;
-            const move = gsap.to(track, {
-              x: () => -distance(),
-              ease: "none",
-              scrollTrigger: {
-                // Pin a margin-free wrapper, not the section itself: pinning the
-                // section registered as a full-screen layout shift (CLS ~1).
-                trigger: ".aj-pin",
-                start: "top top",
-                end: () => `+=${distance()}`,
-                pin: ".aj-pin",
-                scrub: 0.8,
-                invalidateOnRefresh: true,
-              },
-            });
-            gsap.utils.toArray<HTMLElement>(".aj-year").forEach((year) => {
-              gsap.fromTo(
-                year,
-                { xPercent: 18 },
-                {
-                  xPercent: -18,
-                  ease: "none",
-                  scrollTrigger: { trigger: year, containerAnimation: move, start: "left right", end: "right left", scrub: true },
-                }
-              );
-            });
-          } else {
-            gsap.utils.toArray<HTMLElement>(".aj-panel").forEach((p) =>
-              gsap.from(p, { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: p, start: "top 85%" } })
+          /* 3. The road so far: each stop is a poster pasted on the wall.
+             The band is wiped on from alternate sides, its sticker slaps on
+             after it, and the giant label slides as you scroll past. */
+          gsap.utils.toArray<HTMLElement>(".aj-stop").forEach((band, i) => {
+            const fromRight = i % 2 === 1;
+            const reveal = gsap.timeline({ scrollTrigger: { trigger: band, start: "top 82%" } });
+            reveal
+              .fromTo(band, { clipPath: fromRight ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0%)", duration: 1.1, ease: "expo.inOut" })
+              .from(band.querySelectorAll(".aj-stop-fade"), { opacity: 0, y: 18, duration: 0.6, stagger: 0.08, ease: "power3.out" }, 0.55)
+              .from(band.querySelector(".aj-sticker"), { scale: 0.55, rotate: fromRight ? 24 : -24, opacity: 0, duration: 0.7, ease: "back.out(1.7)" }, 0.7);
+            gsap.fromTo(
+              band.querySelector(".aj-stop-word"),
+              { xPercent: fromRight ? -6 : 6 },
+              { xPercent: fromRight ? 6 : -6, ease: "none", scrollTrigger: { trigger: band, start: "top bottom", end: "bottom top", scrub: true } }
             );
-          }
+          });
 
           /* 4. Why: words brighten as you read */
           const why = SplitText.create(".aj-why", { type: "words" });
@@ -238,72 +228,95 @@ export function AboutJourney() {
       {/* 2. The story in three laps */}
       <ThreeLapCircuit />
 
-      {/* 3. Timeline: horizontal on wide screens */}
-      <div className="aj-pin">
-      <section aria-labelledby="aj-timeline-title" className="aj-timeline relative overflow-clip bg-rc-paper py-24 md:flex md:h-[100svh] md:flex-col md:justify-center md:py-0">
-        <h2 id="aj-timeline-title" className="mx-auto w-full max-w-6xl px-4 font-heading text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-rc-night sm:px-6 lg:px-8">
-          The road so far.
-        </h2>
-        <ol className="aj-track mt-12 flex flex-col gap-6 px-4 sm:px-6 md:w-max md:flex-row md:gap-8 md:pl-[max(2rem,calc((100vw-72rem)/2+2rem))] md:pr-[12vw]">
+      {/* 3. The road so far: four stops pasted up like flat posters, one
+          brand colour each. A giant label bleeds off the band, the milestone
+          sits beside it, and the real project from that moment is slapped on
+          as a taped sticker. A dashed road runs down through the stops. */}
+      <section aria-labelledby="aj-timeline-title" className="aj-timeline relative overflow-x-clip bg-rc-paper py-20 sm:py-28">
+        <div className="mx-auto flex max-w-6xl items-end justify-between gap-6 px-4 sm:px-6 lg:px-8">
+          <h2 id="aj-timeline-title" className="font-poster text-[clamp(3.5rem,9vw,8rem)] uppercase leading-[0.85] text-rc-night">
+            The road
+            <br />
+            so far<span className="text-rc-blue">.</span>
+          </h2>
+          <p className="aj-rise hidden max-w-[16rem] pb-3 font-mono text-xs uppercase leading-relaxed tracking-[0.12em] text-rc-night/60 sm:block">
+            Four stops, from a CS degree to a studio of my own.
+          </p>
+        </div>
+
+        <ol className="relative mt-12 flex flex-col gap-5 sm:mt-16 sm:gap-6">
+          {/* The road: a dashed line that shows in the gaps between the stops */}
+          <span aria-hidden="true" className="absolute inset-y-0 left-[2.75rem] border-l-[3px] border-dashed border-rc-night/30 sm:left-[4.25rem] lg:left-[max(4.75rem,calc((100vw-72rem)/2+3.75rem))]" />
           {ABOUT.timeline.map((step, i) => {
             const slug = PANEL_ART[step.when];
             const study = slug ? CASE_STUDIES.find((c) => c.slug === slug) : undefined;
-            const tone = study ? study.accent : { bg: "var(--rc-night)", ink: "var(--rc-paper)" };
+            const tone = STOP_TONES[i % STOP_TONES.length];
+            const flip = i % 2 === 1;
             return (
               <li
                 key={step.when}
-                className="aj-panel grid shrink-0 grid-cols-1 gap-6 overflow-clip rounded-[1.75rem] p-6 shadow-[0_30px_60px_-35px_rgba(31,42,54,0.55)] sm:p-8 md:h-[min(62vh,560px)] md:w-[min(78vw,880px)] md:grid-cols-2 md:items-center"
-                style={{ backgroundColor: tone.bg, color: tone.ink, rotate: `${i % 2 ? 1.2 : -1.2}deg` }}
+                className="aj-stop relative mx-2 overflow-clip rounded-[1.75rem] sm:mx-4"
+                style={{ backgroundColor: tone.bg, color: tone.ink, rotate: `${flip ? 0.8 : -0.8}deg` }}
               >
-                <div className="flex h-full flex-col justify-between gap-8">
-                  <span className="text-sm tabular-nums opacity-70">{pad(i + 1)}</span>
-                  <div>
-                    <p className="aj-year font-heading text-[clamp(3.5rem,8vw,7rem)] font-semibold leading-none tracking-[-0.05em]">
+                <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-12 lg:px-8">
+                  {/* Stop marker on the road + label */}
+                  <div className="relative z-20 md:col-span-7">
+                    <div className="aj-stop-fade flex items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full font-mono text-xs font-bold tabular-nums ring-[3px] sm:h-14 sm:w-14 sm:text-sm" style={{ backgroundColor: tone.ink, color: tone.bg, boxShadow: `0 0 0 6px ${tone.bg}` }}>
+                        {pad(i + 1)}
+                      </span>
+                      <span className="font-mono text-xs uppercase tracking-[0.16em] opacity-70">Stop {i + 1} of {ABOUT.timeline.length}</span>
+                    </div>
+                    <p className="aj-stop-word mt-3 whitespace-nowrap pl-12 font-poster text-[clamp(4.5rem,15vw,12.5rem)] uppercase leading-[0.82] sm:pl-[4.5rem]">
                       {step.when}
                     </p>
-                    <p className="mt-5 max-w-sm text-lg leading-relaxed opacity-85">{step.what}</p>
+                    <p className="aj-stop-fade mt-4 max-w-md pl-12 text-lg leading-relaxed opacity-85 sm:pl-[4.5rem]">{step.what}</p>
+                  </div>
+
+                  {/* The sticker: the real project from that moment */}
+                  <div className="relative z-20 flex pl-12 sm:pl-[4.5rem] md:col-span-5 md:justify-end md:pl-0">
+                    {study ? (
+                      <Link
+                        href={`/work/${study.slug}`}
+                        data-flood
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          flood(study.accent.bg, e.clientX, e.clientY, () => router.push(`/work/${study.slug}`));
+                        }}
+                        className="aj-sticker group relative block w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3 text-rc-night shadow-[0_24px_40px_-22px_rgba(31,42,54,0.6)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                        style={{ rotate: `${flip ? -4 : 3}deg` }}
+                        aria-label={`${study.shortTitle} case study`}
+                      >
+                        <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-3 bg-rc-almond/80 shadow-sm" />
+                        <div className="@container relative aspect-[3/2] w-full overflow-clip rounded-[0.6rem]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
+                          <div className="rc-tile-art absolute inset-0">
+                            <StudyArt study={study} />
+                          </div>
+                        </div>
+                        <p className="mt-2.5 flex items-center justify-between gap-2 px-1 font-mono text-[0.7rem] uppercase tracking-[0.12em]">
+                          {study.shortTitle}
+                          <ArrowUpRight className="rc-arrow h-3.5 w-3.5 shrink-0" weight="bold" />
+                        </p>
+                      </Link>
+                    ) : (
+                      <div aria-hidden="true" className="aj-sticker relative w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3 shadow-[0_24px_40px_-22px_rgba(31,42,54,0.6)]" style={{ rotate: `${flip ? -4 : 3}deg` }}>
+                        <span className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-2 bg-rc-almond/80 shadow-sm" />
+                        <div className="rc-grid-dark relative grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[0.6rem] bg-rc-ink font-mono text-[clamp(1rem,2.2vw,1.5rem)] text-rc-blue-300">
+                          <span>
+                            model.fit(<span className="text-rc-foil">data</span>)
+                          </span>
+                        </div>
+                        <p className="mt-2.5 px-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-rc-night">Where it started</p>
+                      </div>
+                    )}
                   </div>
                 </div>
-                {study ? (
-                  <Link
-                    href={`/work/${study.slug}`}
-                    data-flood
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                      e.preventDefault();
-                      flood(study.accent.bg, e.clientX, e.clientY, () => router.push(`/work/${study.slug}`));
-                    }}
-                    className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-                    aria-label={`${study.shortTitle} case study`}
-                  >
-                    <div
-                      className="@container relative aspect-[3/2] w-full overflow-clip rounded-[1rem] shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)]"
-                      style={{ backgroundColor: STUDY_GROUND[study.slug] }}
-                    >
-                      <div className="rc-tile-art absolute inset-0">
-                        <StudyArt study={study} />
-                      </div>
-                    </div>
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm opacity-80 group-hover:opacity-100">
-                      {study.shortTitle}
-                      <ArrowUpRight className="rc-arrow h-3.5 w-3.5" weight="bold" />
-                    </p>
-                  </Link>
-                ) : (
-                  <div aria-hidden="true" className="rc-grid-dark relative aspect-[3/2] w-full overflow-clip rounded-[1rem] bg-rc-ink">
-                    <div className="absolute inset-0 flex items-center justify-center font-mono text-[clamp(1rem,2.4vw,1.75rem)] text-rc-blue-300">
-                      <span>
-                        model.fit(<span className="text-rc-foil">data</span>)
-                      </span>
-                    </div>
-                  </div>
-                )}
               </li>
             );
           })}
         </ol>
       </section>
-      </div>
 
       {/* 3b. The process: two of his own prints on the desk, fanning apart as
           you scroll, with clouds drifting past. */}

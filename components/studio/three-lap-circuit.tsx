@@ -30,7 +30,7 @@ const LAPS = [
   { word: "Decision", text: "After my degree, I chose to do what I really like.", pit: "RCintel opens, January 2027", color: "var(--rc-paper)", width: 3.5 },
 ] as const;
 
-// A closed circuit in a 800 x 520 viewBox, starting on the start/finish straight.
+// A closed circuit drawn in an 800 x 520 space (shown cropped to the track), starting on the start/finish straight.
 const TRACK =
   "M 330 440 L 560 440 C 660 440 705 390 695 325 C 685 262 625 250 585 272 C 545 294 500 276 500 232 C 500 182 560 160 612 140 C 686 112 690 54 628 50 L 300 50 C 218 50 186 92 214 142 C 242 192 300 204 280 252 C 262 300 182 292 140 324 C 88 364 92 440 154 440 Z";
 
@@ -54,7 +54,7 @@ export function ThreeLapCircuit() {
           scrollTrigger: {
             trigger: el,
             start: "top top",
-            end: "+=260%",
+            end: "+=170%",
             pin: true,
             scrub: 0.7,
             onUpdate: (self) => {
@@ -100,7 +100,7 @@ export function ThreeLapCircuit() {
     // section itself made it snap wider (a big layout shift) on phones.
     <div ref={root} className="tl">
     <section aria-labelledby="tl-title" className="relative mx-2 overflow-clip rounded-[2rem] bg-rc-night text-rc-paper sm:mx-4">
-      <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="tl-stage mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center gap-5 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8">
         {/* Circuit */}
         <div className="relative lg:col-span-7">
           <span
@@ -114,7 +114,7 @@ export function ThreeLapCircuit() {
           </h2>
 
           {/* Start lights */}
-          <div aria-hidden="true" className="tl-only mb-5 flex items-center gap-3">
+          <div aria-hidden="true" className="tl-only mb-2 flex items-center gap-3">
             <svg viewBox="0 0 150 30" className="h-7 w-auto">
               {[0, 1, 2, 3, 4].map((k) => (
                 <circle key={k} className="tl-light" cx={15 + k * 30} cy="15" r="11" fill="var(--rc-deep)" stroke="var(--rc-ink)" strokeWidth="3" />
@@ -123,7 +123,7 @@ export function ThreeLapCircuit() {
             <span className="tl-go font-heading text-lg font-semibold tracking-[-0.02em] text-rc-almond opacity-0">Lights out.</span>
           </div>
 
-          <svg viewBox="0 0 800 520" className="h-auto w-full" role="img" aria-label="A top-down race circuit with three racing lines, one per chapter">
+          <svg viewBox="66 24 666 444" className="h-auto w-full" role="img" aria-label="A top-down race circuit with three racing lines, one per chapter">
             {/* Kerbs: white base, red dashes, then asphalt on top */}
             <path d={TRACK} fill="none" stroke="var(--rc-paper)" strokeWidth="46" strokeLinejoin="round" />
             <path d={TRACK} fill="none" stroke="var(--rc-foil)" strokeWidth="46" strokeLinejoin="round" strokeDasharray="10 10" />
@@ -168,7 +168,7 @@ export function ThreeLapCircuit() {
               <span className="text-rc-almond">The road to RCintel</span>
               <span className="tl-only font-mono tabular-nums text-rc-foil">{lap < 0 ? "On the grid" : lap === 3 ? "Finished" : `Lap ${lap + 1}/3`}</span>
             </div>
-            <ol className="mt-2">
+            <ol className="mt-2 hidden lg:block">
               {LAPS.map((l, i) => {
                 const state = lap > i || lap === 3 ? "done" : lap === i ? "now" : "next";
                 return (
@@ -201,11 +201,11 @@ export function ThreeLapCircuit() {
           </div>
 
           {/* Current chapter (motion) */}
-          <div aria-live="polite" className="tl-only mt-8 min-h-[14rem]">
+          <div aria-live="polite" className="tl-only mt-5 min-h-[10rem] lg:mt-7">
             {current ? (
               <div key={current.word} className="animate-[rc-fade-in_0.45s_ease-out]">
                 <p className="text-sm text-rc-blue-300">{lap === 3 ? "Chequered flag" : `Lap ${lap + 1}`}</p>
-                <p className="mt-2 font-poster text-[clamp(3.5rem,8vw,6.5rem)] uppercase leading-[0.9]">
+                <p className="mt-2 font-poster text-[clamp(3rem,8vw,6.5rem)] uppercase leading-[0.9]">
                   {lap === 3 ? (
                     <Image
                       src="/brand/rcintel-signature-foil-for-dark.svg"
@@ -223,11 +223,11 @@ export function ThreeLapCircuit() {
                     </>
                   )}
                 </p>
-                <p className="mt-4 max-w-md text-lg leading-relaxed text-rc-blue-300">
+                <p className="mt-3 max-w-md text-base leading-relaxed text-rc-blue-300 sm:text-lg">
                   {lap === 3 ? "Three laps, one studio: RCintel opens in January 2027." : current.text}
                 </p>
                 {lap < 3 ? (
-                  <p className="mt-5 inline-flex items-center gap-2 rounded-md bg-rc-ink px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-rc-almond ring-1 ring-rc-almond/15">
+                  <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-rc-ink px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-rc-almond ring-1 ring-rc-almond/15">
                     <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: current.color }} />
                     {current.pit}
                   </p>
@@ -236,8 +236,8 @@ export function ThreeLapCircuit() {
             ) : (
               <div>
                 <p className="text-sm text-rc-blue-300">On the grid</p>
-                <p className="mt-2 font-poster text-[clamp(3.5rem,8vw,6.5rem)] uppercase leading-[0.9]">Three laps.</p>
-                <p className="mt-4 max-w-md text-lg leading-relaxed text-rc-blue-300">Keep scrolling: the story so far, one lap at a time.</p>
+                <p className="mt-2 font-poster text-[clamp(3rem,8vw,6.5rem)] uppercase leading-[0.9]">Three laps.</p>
+                <p className="mt-3 max-w-md text-base leading-relaxed text-rc-blue-300 sm:text-lg">Keep scrolling: the story so far, one lap at a time.</p>
               </div>
             )}
           </div>
