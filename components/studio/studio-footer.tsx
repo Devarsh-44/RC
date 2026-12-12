@@ -36,6 +36,7 @@ const LOOK = [
 ];
 
 const ELSEWHERE = [
+  { href: STUDIO_INFO.instagram, text: "Instagram" },
   { href: STUDIO_INFO.github, text: "GitHub" },
   { href: STUDIO_INFO.linkedin, text: "LinkedIn" },
   { href: STUDIO_INFO.portfolio, text: "DevarshKotak.com" },

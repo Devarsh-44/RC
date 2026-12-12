@@ -130,8 +130,8 @@ export function FloatingNav() {
           ))}
         </nav>
 
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-rc-blue-300">
+        <div className="flex flex-col gap-3">
+          <p className="mb-1 text-sm text-rc-blue-300">
             {STUDIO_INFO.launchDate}, from {STUDIO_INFO.location}
           </p>
           <a
@@ -139,6 +139,15 @@ export function FloatingNav() {
             className="inline-flex items-center justify-between rounded-2xl border border-rc-almond/15 bg-rc-deep/50 px-5 py-4 text-sm font-medium text-rc-almond"
           >
             <span>{STUDIO_INFO.email}</span>
+            <ArrowUpRight className="h-4 w-4" weight="bold" />
+          </a>
+          <a
+            href={STUDIO_INFO.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-between rounded-2xl border border-rc-almond/15 bg-rc-deep/50 px-5 py-4 text-sm font-medium text-rc-almond"
+          >
+            <span>Instagram {STUDIO_INFO.instagramHandle}</span>
             <ArrowUpRight className="h-4 w-4" weight="bold" />
           </a>
         </div>

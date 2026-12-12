@@ -683,6 +683,9 @@ export function ClosingCard() {
             <a href={`mailto:${STUDIO_INFO.email}`} className="inline-flex h-11 items-center rounded-full border border-rc-night/20 px-5 text-sm font-medium transition-colors hover:bg-rc-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
               {STUDIO_INFO.email}
             </a>
+            <a href={STUDIO_INFO.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-full border border-rc-night/20 px-5 text-sm font-medium transition-colors hover:bg-rc-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
+              Instagram {STUDIO_INFO.instagramHandle}
+            </a>
           </div>
         </div>
       </div>

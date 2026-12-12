@@ -119,6 +119,8 @@ export const STUDIO_INFO = {
   founderEmail: "kotakdevarsh0@gmail.com",
   github: "https://github.com/Devarsh-44",
   linkedin: "https://www.linkedin.com/in/devarsh-kotak",
+  instagram: "https://www.instagram.com/rc.intel/",
+  instagramHandle: "@rc.intel",
   portfolio: "https://www.devarshkotak.com",
 };
 
