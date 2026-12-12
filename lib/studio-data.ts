@@ -675,7 +675,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       outcome: "Eight sections where there were five, zero fake readouts, and a site that says designer and builder from the first screen.",
     },
     cover: { src: "/work/portfolio-v2/cover.webp", alt: "Portfolio v2 hero: DEVARSH in huge cream letters with a terracotta print shadow, small drawings of Devarsh on the letters and cartoon clouds", width: 1920, height: 1200 },
-    intro: { src: "/work/portfolio-v2/intro.webp", alt: "The portfolio case study on a phone: the heading From a server dashboard to a drawing desk, with a terracotta underline and the opening paragraph", width: 970, height: 970 },
+    intro: { src: "/work/portfolio-v2/intro.webp", alt: "The new portfolio on a phone: DEVARSH in big cream letters with small drawings of Devarsh on them and two cartoon clouds above", width: 970, height: 970 },
     plate: { src: "/work/portfolio-v2/studio-door.webp", alt: "The RCintel studio door on the portfolio home page: the RCintel logo, Launching January 2027 and a Step into the studio button", width: 2528, height: 1580, caption: "A separate door to RCintel, so the studio never competes with my own work." },
     compares: {
       title: "Side by side, section by section",
