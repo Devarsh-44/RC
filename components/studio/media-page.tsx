@@ -167,9 +167,9 @@ export function MediaPage() {
             tl.from(el.querySelector(".md-panel"), { y: RISE.y * 2, opacity: 0, duration: 1.1, ease: "expo.out" }, 0)
               .from(el.querySelector(".md-frame"), { scale: 0.86, duration: 1.3, ease: "expo.out" }, 0.1)
               .from(el.querySelectorAll(".md-cloud"), { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.1 }, 0.25);
-            // The poster drifts gently inside its frame as you scroll past.
-            const img = el.querySelector(".md-poster-img");
-            if (img) gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+            // The whole poster floats gently in its panel as you scroll past (never cropped).
+            const drift = el.querySelector(".md-drift");
+            if (drift) gsap.fromTo(drift, { y: 28 }, { y: -28, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
             return rise(el.querySelector(".md-poster-title")!, el, "top 70%");
           });
           // On a laptop each carousel wipes open left to right, slide by slide, as it comes up.
@@ -348,12 +348,10 @@ export function MediaPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${p.title} full size`}
-                        className="md-frame group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                        className="md-frame md-drift group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                         style={{ aspectRatio: `${p.width} / ${p.height}`, height: "min(52svh, 540px, calc(100cqw * 1.25))" }}
                       >
-                        <span className="md-poster-img absolute inset-x-0 -inset-y-[5%] block will-change-transform">
-                          <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 420px, (min-width: 768px) 45vw, 86vw" className="object-cover" />
-                        </span>
+                        <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 420px, (min-width: 768px) 45vw, 86vw" className="object-cover" />
                         <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-rc-night/70 text-rc-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                           <ArrowsOut className="h-4 w-4" weight="bold" />
                         </span>
