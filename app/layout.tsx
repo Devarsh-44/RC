@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sora, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Horizon } from "@/components/studio/horizon";
+import { SmoothScroll } from "@/components/studio/smooth-scroll";
 import { SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -56,6 +57,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-rc-night text-rc-paper selection:bg-rc-blue/30 selection:text-rc-paper">
         {children}
         <Horizon />
+        <SmoothScroll />
         <Analytics />
       </body>
     </html>

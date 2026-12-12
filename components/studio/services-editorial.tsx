@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { CASE_STUDIES, SERVICES } from "@/lib/studio-data";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /** Real captures, in greyscale until they come into focus. */
@@ -110,7 +110,7 @@ function ServicesMobile() {
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
         const split = SplitText.create(".sm-heading", { type: "chars", mask: "chars" });
         gsap.from(split.chars, { yPercent: 110, duration: 0.9, ease: "expo.out", stagger: 0.025, scrollTrigger: { trigger: ".sm-heading", start: "top 85%" } });
-        gsap.from(".sm-lede", { opacity: 0, y: 14, duration: 0.8, ease: "expo.out", scrollTrigger: { trigger: ".sm-heading", start: "top 85%" }, delay: 0.25 });
+        gsap.from(".sm-lede", { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: ".sm-heading", start: "top 85%" }, delay: 0.25 });
         gsap.fromTo(".sm-ribbon", { xPercent: 8 }, { xPercent: -14, ease: "none", scrollTrigger: { trigger: ".sm-ribbon", start: "top bottom", end: "bottom top", scrub: true } });
         gsap.utils.toArray<HTMLElement>(".sm-card").forEach((card, i) => {
           const st = { trigger: card, start: "top bottom", end: "top 72%", scrub: 0.6 };
@@ -326,14 +326,14 @@ export function ServicesEditorial() {
         gsap.utils.toArray<HTMLElement>(".se-service").forEach((sec) => {
           const st = { trigger: sec, start: "top 70%" };
           gsap.fromTo(sec.querySelector(".se-frame"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "expo.out", scrollTrigger: st });
-          gsap.from(sec.querySelectorAll(".se-in"), { y: 36, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: st });
+          gsap.from(sec.querySelectorAll(".se-in"), { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: st });
           gsap.from(sec.querySelector(".se-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.3, ease: "expo.inOut", scrollTrigger: st });
         });
 
         /* Rows that draw in */
         gsap.utils.toArray<HTMLElement>(".se-row").forEach((row) => {
           gsap.from(row.querySelector(".se-row-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut", scrollTrigger: { trigger: row, start: "top 88%" } });
-          gsap.from(row.querySelectorAll(".se-row-in"), { y: 26, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: row, start: "top 88%" } });
+          gsap.from(row.querySelectorAll(".se-row-in"), { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: { trigger: row, start: "top 88%" } });
         });
 
         return () => statements.forEach((s) => s.revert());

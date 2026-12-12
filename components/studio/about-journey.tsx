@@ -9,7 +9,7 @@ import { ABOUT, CASE_STUDIES, DESK_NOTES, STUDIO_INFO } from "@/lib/studio-data"
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { ClosingCard } from "@/components/studio/home-sections";
 import { ThreeLapCircuit } from "@/components/studio/three-lap-circuit";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
 
 /** Timeline panels: each one shows a real project from that moment. */
@@ -78,7 +78,7 @@ export function AboutJourney() {
             });
           } else {
             gsap.utils.toArray<HTMLElement>(".aj-panel").forEach((p) =>
-              gsap.from(p, { opacity: 0, y: 40, duration: 1, scrollTrigger: { trigger: p, start: "top 85%" } })
+              gsap.from(p, { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: p, start: "top 85%" } })
             );
           }
 
@@ -96,7 +96,7 @@ export function AboutJourney() {
           );
 
           gsap.utils.toArray<HTMLElement>(".aj-rise").forEach((el) =>
-            gsap.from(el, { opacity: 0, y: 32, duration: 1, scrollTrigger: { trigger: el, start: "top 88%" } })
+            gsap.from(el, { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: el, start: "top 88%" } })
           );
 
           return () => {
@@ -194,7 +194,7 @@ export function AboutJourney() {
                     </div>
                     <p className="mt-3 inline-flex items-center gap-1.5 text-sm opacity-80 group-hover:opacity-100">
                       {study.shortTitle}
-                      <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />
+                      <ArrowUpRight className="rc-arrow h-3.5 w-3.5" weight="bold" />
                     </p>
                   </Link>
                 ) : (

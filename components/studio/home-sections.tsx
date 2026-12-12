@@ -7,9 +7,9 @@ import Link from "next/link";
 import { ArrowUpRight, Plus, X } from "@phosphor-icons/react";
 import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, RISE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { useBandGrow, useLineReveal } from "@/components/studio/line-reveal";
+import { useBandGrow, useLineReveal, useWordFade } from "@/components/studio/line-reveal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const STEPS = ["Brief", "Shape", "Build", "Launch"];
@@ -21,6 +21,7 @@ const STEPS = ["Brief", "Shape", "Build", "Launch"];
 export function ServicesStack() {
   const root = useRef<HTMLElement>(null);
   useLineReveal(root, ".hs-reveal");
+  useWordFade(root, ".hs-words");
   useBandGrow(root);
 
   // Depth: each card sinks back and dims as the next one slides over it,
@@ -60,13 +61,13 @@ export function ServicesStack() {
             <h2 id="hs-services-title" className="hs-reveal font-heading text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.9] tracking-[-0.06em]">
               Services
             </h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
+            <p className="hs-words mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
               Brand, product, web, systems and data, designed and built by the same hands. You brief one person, and it goes from the first sketch to the live product.
             </p>
             <ol className="mt-8 flex flex-wrap items-center gap-2" aria-label="How a project runs">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-2 text-sm">
-                  <span className="rounded-full bg-rc-paper/8 px-3 py-1 text-rc-almond">{s}</span>
+                  <span className="rc-chip rounded-full bg-rc-paper/8 px-3 py-1 text-rc-almond">{s}</span>
                   {i < STEPS.length - 1 && <span aria-hidden="true" className="h-px w-4 bg-rc-almond/30" />}
                 </li>
               ))}
@@ -102,7 +103,7 @@ export function ServicesStack() {
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-rc-deep">{s.line}</p>
                 <ul className="mt-6 flex flex-wrap gap-1.5">
                   {s.deliverables.map((d) => (
-                    <li key={d} className="rounded-full bg-rc-almond/55 px-3 py-1 text-sm">
+                    <li key={d} className="rc-chip rounded-full bg-rc-almond/55 px-3 py-1 text-sm">
                       {d}
                     </li>
                   ))}
@@ -113,7 +114,7 @@ export function ServicesStack() {
                     const st = CASE_STUDIES.find((c) => c.slug === slug);
                     if (!st) return null;
                     return (
-                      <Link key={slug} href={`/work/${slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-rc-night underline decoration-rc-night/25 underline-offset-4 hover:decoration-rc-night md:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
+                      <Link key={slug} href={`/work/${slug}`} className="rc-seen inline-flex min-h-11 items-center gap-1.5 text-rc-night underline decoration-rc-night/25 underline-offset-4 hover:decoration-rc-night md:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
                         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full ring-1 ring-rc-night/15" style={{ backgroundColor: st.accent.bg }} />
                         {st.shortTitle}
                       </Link>
@@ -146,6 +147,7 @@ const DISCIPLINES = ["Brand identity", "Product UI/UX", "Websites", "Motion", "D
 export function OnePerson() {
   const root = useRef<HTMLElement>(null);
   const [origin, setOrigin] = useState<HTMLElement | null>(null);
+  useWordFade(root, ".hs-words");
 
 
   useGSAP(
@@ -154,9 +156,9 @@ export function OnePerson() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // A plain rise (no line splitting): splitting would rebuild the
         // headline's markup and strip the chip button's click handler.
-        gsap.from(".hs-one", { y: 70, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".hs-one", start: "top 85%" } });
+        gsap.from(".hs-one", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: ".hs-one", start: "top 85%" } });
         gsap.from(".hs-chip", { scale: 0, rotation: -20, duration: 0.9, ease: "back.out(2)", stagger: 0.12, delay: 0.3, scrollTrigger: { trigger: ".hs-one", start: "top 80%" } });
-        gsap.from(".hs-bento > *", { y: 50, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: ".hs-bento", start: "top 80%" } });
+        gsap.from(".hs-bento > *", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: ".hs-bento", start: "top 80%" } });
       });
       return () => mm.revert();
     },
@@ -204,7 +206,7 @@ export function OnePerson() {
       <div className="hs-bento mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-3 px-4 sm:px-6 md:grid-cols-12 lg:px-8">
         <article className="rounded-[1.5rem] bg-rc-night p-8 text-rc-paper sm:p-10 md:col-span-7">
           <p className="text-sm text-rc-foil">The short version</p>
-          <p className="mt-5 font-heading text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.03em]">{ABOUT.statement}</p>
+          <p className="hs-words mt-5 font-heading text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.03em]">{ABOUT.statement}</p>
           <p className="mt-6 text-base leading-relaxed text-rc-blue-300">{ABOUT.why}</p>
         </article>
 

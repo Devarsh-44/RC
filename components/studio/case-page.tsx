@@ -12,7 +12,7 @@ import { CaseLab } from "@/components/studio/case-labs";
 import { WorkCards } from "@/components/studio/work-cards";
 import { CaseFilm } from "@/components/studio/case-film";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +127,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         task(motion, () => {
           const head = SplitText.create(".cp-headline", { type: "lines", mask: "lines" });
           gsap.from(head.lines, { yPercent: 105, duration: 1, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: ".cp-intro", start: "top 75%" } });
-          gsap.from(".cp-intro-fade", { opacity: 0, y: 20, duration: 0.9, ease: "expo.out", stagger: 0.06, scrollTrigger: { trigger: ".cp-intro", start: "top 70%" } });
+          gsap.from(".cp-intro-fade", { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: { trigger: ".cp-intro", start: "top 70%" } });
           return () => head.revert();
         }),
         // 4-5. Full-bleed image settles; statement fills in word by word.
@@ -144,7 +144,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
           // runs the loop for as long as the section is on screen.
           if (document.querySelector(".cp-auto")) {
             gsap.from(".cp-auto-line", { scaleX: 0, transformOrigin: "left center", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: ".cp-auto", start: "top 70%" } });
-            gsap.from(".cp-auto-step", { y: 40, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cp-auto", start: "top 65%" } });
+            gsap.from(".cp-auto-step", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.1, scrollTrigger: { trigger: ".cp-auto", start: "top 65%" } });
             const marks = gsap.utils.toArray<HTMLElement>(".cp-auto-glow");
             const lap = 4.8;
             const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.8, paused: true });
@@ -158,7 +158,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         // Story cards rise as they arrive; the sticky image follows the chapter in view.
         task(motion, () => {
           gsap.utils.toArray<HTMLElement>(".cp-chapter").forEach((el) =>
-            gsap.from(el, { y: 60, rotation: 1.5, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } })
+            gsap.from(el, { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: el, start: "top 85%" } })
           );
         }),
         task("all", () => {
@@ -331,7 +331,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
           </div>
           <ul className="cp-intro-fade mt-10 flex flex-wrap gap-1.5">
             {study.stack.map((t) => (
-              <li key={t} className="rounded-full bg-rc-almond/60 px-3 py-1 text-sm">
+              <li key={t} className="rc-chip rounded-full bg-rc-almond/60 px-3 py-1 text-sm">
                 {t}
               </li>
             ))}
@@ -475,7 +475,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
                   className="inline-flex shrink-0 items-center gap-2 text-sm text-rc-paper underline decoration-rc-almond/40 underline-offset-4 hover:decoration-rc-almond focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-blue"
                 >
                   See today&apos;s totals on the live site
-                  <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />
+                  <ArrowUpRight className="rc-arrow h-3.5 w-3.5" weight="bold" />
                 </a>
               )}
             </div>

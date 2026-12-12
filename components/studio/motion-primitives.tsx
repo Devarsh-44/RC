@@ -6,7 +6,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+// Matches RISE in lib/gsap.ts: same distance, length and expo-out curve.
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface RevealBlockProps {
   children: ReactNode;
@@ -23,10 +24,10 @@ export function RevealBlock({ children, className, delay = 0 }: RevealBlockProps
 
   return (
     <motion.div
-      initial={{ opacity: 0, transform: "translateY(16px)" }}
+      initial={{ opacity: 0, transform: "translateY(36px)" }}
       whileInView={{ opacity: 1, transform: "translateY(0px)" }}
       viewport={{ once: true, margin: "-64px" }}
-      transition={{ duration: 0.65, delay, ease: EASE_OUT }}
+      transition={{ duration: 0.95, delay, ease: EASE_OUT }}
       className={className}
     >
       {children}

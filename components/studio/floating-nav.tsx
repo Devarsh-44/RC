@@ -54,12 +54,12 @@ export function FloatingNav() {
             />
           </Link>
 
-          <ul className="hidden md:flex items-center gap-1">
+          <ul className="rc-dim hidden md:flex items-center gap-1">
             {NAV_LINKS.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rc-blue-300 transition-colors duration-200 hover:bg-rc-almond/8 hover:text-rc-paper"
+                  className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rc-blue-300 transition-[color,background-color,opacity] duration-300 hover:bg-rc-almond/8 hover:text-rc-paper"
                 >
                   {item.label}
                 </Link>
@@ -112,7 +112,7 @@ export function FloatingNav() {
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         )}
       >
-        <nav aria-label="Mobile" className="flex flex-col gap-3">
+        <nav aria-label="Mobile" className="rc-dim flex flex-col gap-3">
           {NAV_LINKS.map((item, idx) => (
             <Link
               key={item.href}

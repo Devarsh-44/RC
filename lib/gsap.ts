@@ -28,6 +28,12 @@ export const EASE = {
   drawer: "power3.out",
 };
 
+/**
+ * The one reveal: blocks rise this far and fade in over this long as they
+ * scroll into view, on every page. RevealBlock (motion-primitives.tsx) mirrors it.
+ */
+export const RISE = { y: 36, duration: 0.95, ease: "expo.out" } as const;
+
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

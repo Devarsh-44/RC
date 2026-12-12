@@ -42,7 +42,7 @@ export function StudioFooter() {
             <h4 className="text-sm text-rc-almond">
               Studio
             </h4>
-            <ul className="text-sm text-rc-blue-300 md:space-y-2.5">
+            <ul className="rc-dim text-sm text-rc-blue-300 md:space-y-2.5">
               <li>
                 <Link href="/work" className="inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper">
                   Case studies
@@ -71,7 +71,7 @@ export function StudioFooter() {
             <h4 className="text-sm text-rc-almond">
               Direct Contact
             </h4>
-            <ul className="text-sm text-rc-blue-300 md:space-y-2.5">
+            <ul className="rc-dim text-sm text-rc-blue-300 md:space-y-2.5">
               <li>
                 <a
                   href={`mailto:${STUDIO_INFO.email}`}

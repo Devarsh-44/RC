@@ -379,3 +379,43 @@
 .sk-box { border: 1px solid color-mix(in srgb, var(--rc-almond) 55%, transparent); }
 .sk-head { border: 1px solid color-mix(in srgb, var(--rc-almond) 45%, transparent); border-radius: 3px; }
 .sk-line { background: color-mix(in srgb, var(--rc-almond) 40%, transparent); transform-origin: left center; }
+
+/* ------------------------------------------------------------------ */
+/* Hover touches: lists dim around the link you point at, arrows nudge */
+/* toward where they lead, chips lift. Pointer devices only.           */
+/* ------------------------------------------------------------------ */
+.rc-dim a {
+  transition-property: color, background-color, opacity, transform;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-out);
+}
+.rc-arrow,
+.rc-seen > span {
+  transition: transform 400ms var(--ease-out);
+}
+.rc-chip {
+  transition: transform 300ms var(--ease-out), background-color 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rc-dim:has(a:hover) a:not(:hover) {
+    opacity: 0.4;
+  }
+  :is(a, button):hover .rc-arrow {
+    transform: translate(3px, -3px);
+  }
+  .rc-seen:hover > span {
+    transform: scale(1.35);
+  }
+  .rc-chip:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button):hover .rc-arrow,
+  .rc-seen:hover > span,
+  .rc-chip:hover {
+    transform: none;
+  }
+}

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { CASE_STUDIES, type CaseStudy, type CaseStudyMedia } from "@/lib/studio-data";
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, RISE } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
 import { cn } from "@/lib/utils";
 
@@ -100,8 +100,8 @@ export function WorkCards({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // Plays when the row comes into view (straight away at the top of /work).
         const st = { trigger: root.current, start: "top 80%" };
-        gsap.from(".wc-head > *", { y: 24, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.1, scrollTrigger: st });
-        gsap.from(".wc-card", { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.2, scrollTrigger: st });
+        gsap.from(".wc-head > *", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, delay: 0.1, scrollTrigger: st });
+        gsap.from(".wc-card", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, delay: 0.2, scrollTrigger: st });
       });
       return () => mm.revert();
     },
