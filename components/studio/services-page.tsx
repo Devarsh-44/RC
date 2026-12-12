@@ -80,8 +80,8 @@ export function ServicesPage() {
               gsap.from(band.querySelectorAll(".sp-meta > *"), { opacity: 0, y: 12, duration: 0.8, stagger: 0.06, scrollTrigger: { trigger: band, start: "top 75%" } });
               const split = SplitText.create(band.querySelector(".sp-name"), { type: "lines", mask: "lines" });
               gsap.from(split.lines, { yPercent: 110, duration: 1, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: band, start: "top 65%" } });
-              gsap.fromTo(band.querySelector(".sp-frame"), { scale: 0.86 }, { scale: 1, ease: "none", scrollTrigger: { trigger: band, start: "top bottom", end: "top 20%", scrub: true } });
-              gsap.fromTo(band.querySelector(".sp-img"), { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: band, start: "top bottom", end: "bottom top", scrub: true } });
+              // One-time reveal that ends with no transform, so the picture rests pin-sharp and scrolling stays light.
+              gsap.from(band.querySelector(".sp-frame"), { clipPath: "inset(8% 6% 8% 6% round 1.25rem)", y: 40, duration: 1.1, ease: "expo.out", clearProps: "clipPath,transform", scrollTrigger: { trigger: band.querySelector(".sp-frame"), start: "top 85%" } });
               gsap.from(band.querySelectorAll(".sp-cloud"), { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: band, start: "top 55%" } });
               gsap.from(band.querySelectorAll(".sp-in"), { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.06, scrollTrigger: { trigger: band, start: "top 55%" } });
               band.querySelectorAll<HTMLElement>(".sp-get").forEach((row) =>
@@ -216,10 +216,8 @@ export function ServicesPage() {
                 <div className="lg:col-span-7">
                   <div className="relative">
                     <CloudField className="sp-cloud" spots={PIC_SPOTS[i % PIC_SPOTS.length]} />
-                    <div className="sp-frame relative z-10 aspect-[16/10] overflow-clip rounded-[1.25rem] bg-rc-night shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform">
-                      <div className="sp-img absolute inset-x-0 -inset-y-[5%] will-change-transform">
-                        <Image src={shot.src} alt={shot.alt} fill quality={85} sizes="(min-width: 1024px) 760px, 92vw" className="object-cover object-top" />
-                      </div>
+                    <div className="sp-frame relative z-10 aspect-[16/10] overflow-clip rounded-[1.25rem] bg-rc-night shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)]">
+                      <Image src={shot.src} alt={shot.alt} fill quality={90} sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover object-top" />
                     </div>
                   </div>
 
