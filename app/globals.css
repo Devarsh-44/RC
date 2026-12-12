@@ -373,3 +373,9 @@
     transition: none;
   }
 }
+
+/* Sketch to live transition: outlines traced from the next page (components/studio/horizon.tsx) */
+.sk-layer > span { position: absolute; display: block; pointer-events: none; }
+.sk-box { border: 1px solid color-mix(in srgb, var(--rc-almond) 55%, transparent); }
+.sk-head { border: 1px solid color-mix(in srgb, var(--rc-almond) 45%, transparent); border-radius: 3px; }
+.sk-line { background: color-mix(in srgb, var(--rc-almond) 40%, transparent); transform-origin: left center; }
