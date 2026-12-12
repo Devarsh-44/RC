@@ -358,18 +358,21 @@ export function ServicesEditorial() {
       mm.add("(min-width: 1024px)", () => {
         const pics = gsap.utils.toArray<HTMLElement>(".se-pic");
         const navs = gsap.utils.toArray<HTMLElement>(".se-nav");
-        gsap.utils.toArray<HTMLElement>(".se-service").forEach((sec, i) => {
-          ScrollTrigger.create({
-            trigger: sec,
-            start: "top 55%",
-            end: "bottom 55%",
-            onToggle: (self) => {
-              if (!self.isActive) return;
-              pics.forEach((p, j) => (p.dataset.active = String(j === i)));
-              navs.forEach((n, j) => (n.dataset.active = String(j === i)));
-            },
+        const secs = gsap.utils.toArray<HTMLElement>(".se-service");
+        let current = -1;
+        const pick = () => {
+          const line = window.innerHeight * 0.55;
+          let idx = 0;
+          secs.forEach((sec, i) => {
+            if (sec.getBoundingClientRect().top < line) idx = i;
           });
-        });
+          if (idx === current) return;
+          current = idx;
+          pics.forEach((p, j) => (p.dataset.active = String(j === idx)));
+          navs.forEach((n, j) => (n.dataset.active = String(j === idx)));
+        };
+        ScrollTrigger.create({ trigger: ".se-detail", start: "top bottom", end: "bottom top", onUpdate: pick, onRefresh: pick });
+        pick();
       });
       return () => mm.revert();
     },
