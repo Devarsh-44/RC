@@ -288,7 +288,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         kicker: "Launch film",
         title: "RI360, in thirty seconds.",
         caption: "Designed and animated to launch the product, in its own type and colours.",
-        description: "172,337 laps, one pit wall. The 2021 French Grand Prix replays lap by lap, the undercut and the chase, then the Strategy Lab, the chequered flag, the site updating the morning after a race, and RI360 on desktop and phone.",
+        description: "175,606 laps, one pit wall. The 2021 French Grand Prix replays lap by lap, the undercut and the chase, then the Strategy Lab, the chequered flag, the site updating the morning after a race, and RI360 on desktop and phone.",
         width: 1920,
         height: 1080,
       },
@@ -464,7 +464,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     accent: { bg: "var(--rc-case-brand)", ink: "var(--rc-night)" },
     links: [
       { label: "Original Case Study", href: "https://www.devarshkotak.com/case-studies/rcintel" },
-      { label: "Studio Page", href: "https://www.devarshkotak.com/rcintel" },
     ],
     visualHighlights: [
       "Size rules: the Monogram below 100 px, the flat Badge below 64 px",

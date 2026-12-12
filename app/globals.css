@@ -354,3 +354,22 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 -14px 40px -10px rgba(0, 0, 0, 0.5);
 }
+
+/* Home FAQ: answers slide open and closed (components/studio/home-sections.tsx).
+   Browsers without ::details-content or interpolate-size open them instantly, as before. */
+.rc-faq {
+  interpolate-size: allow-keywords;
+}
+.rc-faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 450ms var(--ease-out), content-visibility 450ms allow-discrete;
+}
+.rc-faq[open]::details-content {
+  height: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-faq::details-content {
+    transition: none;
+  }
+}

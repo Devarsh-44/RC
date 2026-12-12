@@ -350,7 +350,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
               <h2 id="cp-stats-title" className="font-heading text-[clamp(2.25rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.05em]">
                 By the numbers
               </h2>
-              <p className="max-w-xs text-sm leading-relaxed text-rc-blue-700">Measured, not estimated. Each figure comes from the project itself.</p>
+              <p className="max-w-xs text-sm leading-relaxed text-rc-blue-700">Each figure comes from the project itself.</p>
             </div>
             <div className="relative mx-auto mt-10 grid w-full max-w-6xl grid-cols-2 gap-3 px-4 sm:px-6 md:flex md:justify-center md:gap-0 lg:px-8">
               {study.metrics.map((m, i) => {

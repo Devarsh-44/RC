@@ -9,6 +9,7 @@ import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+import { useLineReveal } from "@/components/studio/line-reveal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const STEPS = ["Brief", "Shape", "Build", "Launch"];
@@ -18,12 +19,35 @@ const STEPS = ["Brief", "Shape", "Build", "Launch"];
 /* ------------------------------------------------------------------ */
 
 export function ServicesStack() {
+  const root = useRef<HTMLElement>(null);
+  useLineReveal(root, ".hs-reveal");
+
+  // Depth: each card eases back a touch as the next one slides over it.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const items = gsap.utils.toArray<HTMLElement>(".hs-stack-item", root.current);
+        items.slice(0, -1).forEach((item, i) => {
+          gsap.to(item.querySelector("article"), {
+            scale: 0.97,
+            transformOrigin: "50% 0%",
+            ease: "none",
+            scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 40%", scrub: true },
+          });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
   return (
-    <section id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
+    <section ref={root} id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <h2 id="hs-services-title" className="font-heading text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.9] tracking-[-0.06em]">
+            <h2 id="hs-services-title" className="hs-reveal font-heading text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.9] tracking-[-0.06em]">
               Services
             </h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
@@ -50,7 +74,7 @@ export function ServicesStack() {
 
         <ol className="lg:col-span-7">
           {SERVICES.map((s, i) => (
-            <li key={s.id} className="sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
+            <li key={s.id} className="hs-stack-item sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
               <article className="rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">
                 <div className="flex items-start justify-between gap-6">
                   <div>
@@ -396,6 +420,7 @@ const HILL = { day: ["var(--rc-almond)", "var(--rc-blue)"], night: ["var(--rc-de
 
 export function CapsuleSwitch() {
   const root = useRef<HTMLElement>(null);
+  useLineReveal(root, ".hs-reveal");
   const [night, setNight] = useState(false);
   const first = useRef(true);
 
@@ -434,7 +459,7 @@ export function CapsuleSwitch() {
 
   return (
     <section ref={root} aria-labelledby="hs-cap-title" className="mx-2 rounded-[2rem] bg-rc-linen px-4 py-24 text-center sm:mx-4 sm:py-28">
-      <h2 id="hs-cap-title" className="mx-auto max-w-3xl font-heading text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-rc-night">
+      <h2 id="hs-cap-title" className="hs-reveal mx-auto max-w-3xl font-heading text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-rc-night">
         One system, <span className="text-rc-blue-700">two moods.</span>
       </h2>
       <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-rc-deep">RI360 ships a paper theme for reading and a pit wall for watching, both from one set of tokens. Flip it.</p>
@@ -513,19 +538,23 @@ const FAQ = [
   { q: "How does a project run?", a: "Brief, shape, build, launch. A short call and a written brief first, then structure and direction reviewed together, then design and code shared as live previews, then launch and handover." },
   { q: "Where are you, and can we work across time zones?", a: "RCintel is based in India (IST) and works with clients worldwide. Reviews happen on live previews, so you can check progress whenever suits you." },
   { q: "When can we start?", a: `RCintel opens in January 2027, and briefs are welcome now. Send one through the project form and you'll get a reply by email.` },
-  { q: "What does a project cost?", a: "Every project is quoted from the written brief after a short call, so the price matches the scope rather than a package." },
+  { q: "What does a project cost?", a: "Most projects start from $1,000. A UI/UX audit is a fixed $350 and takes about a week, which is the easiest way to start. Bigger work is quoted from a written brief after a short call, and you see the full price before anything begins." },
+  { q: "How do I pay?", a: "50% to start and 50% before handover. I invoice in US dollars, or in pounds or euros if you prefer, and you pay by bank transfer from your own country." },
 ];
 
 export function HomeFaq() {
+  const root = useRef<HTMLElement>(null);
+  useLineReveal(root, ".hs-reveal");
+
   return (
-    <section aria-labelledby="hs-faq-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-28 lg:px-8">
+    <section ref={root} aria-labelledby="hs-faq-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-28 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
-        <h2 id="hs-faq-title" className="font-heading text-[clamp(2.5rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.05em] lg:col-span-4">
+        <h2 id="hs-faq-title" className="hs-reveal font-heading text-[clamp(2.5rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.05em] lg:col-span-4">
           Questions clients ask
         </h2>
         <div className="space-y-2 lg:col-span-8">
           {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-[1.1rem] bg-rc-deep/70 transition-colors open:bg-rc-deep">
+            <details key={f.q} className="rc-faq group rounded-[1.1rem] bg-rc-deep/70 transition-colors open:bg-rc-deep">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-lg font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rc-blue [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <Plus className="h-4 w-4 shrink-0 text-rc-almond transition-transform duration-300 group-open:rotate-45" weight="bold" />
@@ -544,10 +573,25 @@ export function HomeFaq() {
 /* ------------------------------------------------------------------ */
 
 export function ClosingCard() {
+  const root = useRef<HTMLElement>(null);
+  useLineReveal(root, ".hs-reveal", { delay: 0.15 });
+
+  // The card rises in the same way the work cards do.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".hs-close-card", { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 80%" } });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
   return (
-    <section id="contact" aria-labelledby="hs-close-title" className="px-2 py-24 sm:px-4">
-      <div className="mx-auto max-w-6xl rounded-[2rem] bg-rc-almond px-6 py-16 text-rc-night sm:px-12 sm:py-20">
-        <h2 id="hs-close-title" className="font-heading text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.065em]">
+    <section ref={root} id="contact" aria-labelledby="hs-close-title" className="px-2 py-24 sm:px-4">
+      <div className="hs-close-card mx-auto max-w-6xl rounded-[2rem] bg-rc-almond px-6 py-16 text-rc-night sm:px-12 sm:py-20">
+        <h2 id="hs-close-title" className="hs-reveal font-heading text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.065em]">
           Let&apos;s build
           <br />
           the next one.
