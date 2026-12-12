@@ -40,7 +40,7 @@ function labelFor(path: string) {
   return "RCintel";
 }
 
-type Shape = { kind: "box" | "head" | "line"; x: number; y: number; w: number; h: number; r?: string };
+type Shape = { kind: "box" | "head" | "line"; x: number; y: number; w: number; h: number; r?: string; rot?: number };
 
 const TEXT = "h1,h2,h3,h4,p,blockquote,dt,dd";
 const BOXY = "img,picture,video,canvas,figure";
@@ -89,23 +89,34 @@ function textLines(el: Element): DOMRect[] {
   return lines;
 }
 
-/** True when the element or an ancestor is rotated or skewed (its box would be drawn wrong). */
+/** The element's own tilt in degrees, from the `rotate` property and its transform. */
+function ownAngle(cs: CSSStyleDeclaration): number {
+  let a = 0;
+  const rot = cs.rotate;
+  if (rot && rot !== "none") {
+    const m = rot.match(/(-?[\d.]+)deg\s*$/);
+    if (m) a += parseFloat(m[1]);
+  }
+  const t = cs.transform;
+  if (t && t !== "none") {
+    const m = t.match(/^matrix\(([^)]+)\)$/);
+    if (m) {
+      const [ma, mb] = m[1].split(",").map(Number);
+      a += (Math.atan2(mb, ma) * 180) / Math.PI;
+    } else if (t.startsWith("matrix3d")) return 360; // 3D: too far from flat to trace
+  }
+  return Math.abs(a) < 0.3 ? 0 : a;
+}
+
+/** True when an ancestor is tilted: the element is drawn as part of that tilted shape, not on its own. */
 let tiltCache = new WeakMap<Element, boolean>();
 function tilted(el: Element | null): boolean {
-  if (!el || el.tagName === "MAIN" || el === document.body) return false;
-  const known = tiltCache.get(el);
+  const p = el?.parentElement;
+  if (!p || p.tagName === "MAIN" || p === document.body) return false;
+  const known = tiltCache.get(p);
   if (known !== undefined) return known;
-  const t = getComputedStyle(el).transform;
-  let v = false;
-  if (t && t !== "none") {
-    const m = t.match(/matrix\(([^)]+)\)/);
-    if (m) {
-      const [, b, c] = m[1].split(",").map(Number);
-      v = Math.abs(b) > 0.01 || Math.abs(c) > 0.01;
-    } else v = t.startsWith("matrix3d");
-  }
-  v = v || tilted(el.parentElement);
-  tiltCache.set(el, v);
+  const v = ownAngle(getComputedStyle(p)) !== 0 || tilted(p);
+  tiltCache.set(p, v);
   return v;
 }
 
@@ -163,6 +174,22 @@ function tracePage(skip: Element): Shape[] {
     if (!isText && !rule && !onScreen(r)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "contents" || tilted(el)) continue;
+
+    // A tilted card or ribbon: one outline at its own angle, with nothing traced inside it.
+    const isMedia0 = el.matches(BOXY);
+    const angle = ownAngle(cs);
+    if (angle !== 0) {
+      const he = el as HTMLElement;
+      const flatEnough = Math.abs(angle) <= 20 && he.offsetWidth * he.offsetHeight < vw * vh * 0.7;
+      if (flatEnough && (isMedia0 || paints(cs)) && he.offsetWidth > 20 && he.offsetHeight > 6 && onScreen(r)) {
+        const w = he.offsetWidth;
+        const h = he.offsetHeight;
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        shapes.push({ kind: "box", x: cx - w / 2, y: cy - h / 2, w, h, r: cs.borderRadius, rot: angle });
+      }
+      continue;
+    }
 
     // Cards, pills and pictures: an outline with the element's own corners.
     const isMedia = el.matches(BOXY) || (el.tagName === "svg" && r.width > 40 && r.height > 40 && !el.closest("a,button"));
@@ -246,6 +273,7 @@ export function Horizon() {
         d.className = `sk-${sh.kind}`;
         Object.assign(d.style, { left: `${sh.x}px`, top: `${sh.y}px`, width: `${sh.w}px`, height: `${sh.h}px` });
         if (sh.r) d.style.borderRadius = sh.r;
+        if (sh.rot) d.style.rotate = `${sh.rot}deg`;
         host.appendChild(d);
         return d;
       });
