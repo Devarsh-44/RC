@@ -34,7 +34,7 @@ export const PRICE: Record<string, { from: string; note?: string }> = {
   data: { from: "$2,000" },
 };
 const pad = (n: number) => String(n).padStart(2, "0");
-const START_LABEL: Record<string, string> = {
+export const START_LABEL: Record<string, string> = {
   brand: "Start a brand project",
   product: "Start a product project",
   web: "Start a website project",
@@ -42,9 +42,9 @@ const START_LABEL: Record<string, string> = {
   data: "Start a data project",
 };
 
-const START_TYPE: Record<string, string> = { brand: "brand", product: "product", web: "website", systems: "system", data: "data" };
+export const START_TYPE: Record<string, string> = { brand: "brand", product: "product", web: "website", systems: "system", data: "data" };
 
-const EVERY_PROJECT = [
+export const EVERY_PROJECT = [
   { title: "One person, start to finish", detail: "The person who designs it builds it, so nothing is lost in a handoff." },
   { title: "A written brief first", detail: "The problem, who it is for and what done looks like, agreed before work starts." },
   { title: "Live previews as it grows", detail: "You review real, working pages and screens, not just pictures of them." },
@@ -52,7 +52,7 @@ const EVERY_PROJECT = [
   { title: "Every file at handover", detail: "Figma files, code, exported assets and notes on how it all fits together." },
 ];
 
-const PROCESS = [
+export const PROCESS = [
   { title: "Brief", body: "A short call and a written brief: the problem, who it is for, and what done looks like." },
   { title: "Shape", body: "Structure, flows and a direction in Figma, reviewed together before anything is polished." },
   { title: "Build", body: "Design and production code from the same hands, shared as live previews as it grows." },

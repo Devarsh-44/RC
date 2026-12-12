@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FloatingNav } from "@/components/studio/floating-nav";
 import { StudioFooter } from "@/components/studio/studio-footer";
-import { ServicesEditorial } from "@/components/studio/services-editorial";
+import { ServicesPage as ServicesPoster } from "@/components/studio/services-page";
 import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-rc-ink text-rc-paper">
+    <div className="flex min-h-screen flex-col bg-rc-paper text-rc-night">
       <FloatingNav />
       <PageTransition>
         <main className="flex-1">
-          <ServicesEditorial />
+          <ServicesPoster />
         </main>
         <StudioFooter />
       </PageTransition>
