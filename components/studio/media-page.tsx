@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowsOut } from "@phosphor-icons/react";
 import { CASE_STUDIES } from "@/lib/studio-data";
-import { FILMS, POSTERS } from "@/lib/media-data";
+import { CAROUSELS, FILMS, POSTERS } from "@/lib/media-data";
+import { MediaCarouselStrip } from "@/components/studio/media-carousel";
 import { CaseFilm } from "@/components/studio/case-film";
 import { CloudField, HERO_CLOUDS, type CloudSpot } from "@/components/studio/cloud-field";
 import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
@@ -20,6 +21,18 @@ const PANELS = [
   { bg: "var(--rc-almond)", ink: "var(--rc-night)" },
   { bg: "var(--rc-deep)", ink: "var(--rc-paper)" },
   { bg: "var(--rc-case-ri360)", ink: "var(--rc-paper)" },
+];
+
+/** Panel colours for the carousels, in turn. */
+const CAROUSEL_PANELS = [
+  { bg: "var(--rc-almond)", ink: "var(--rc-night)" },
+  { bg: "var(--rc-blue)", ink: "var(--rc-night)" },
+];
+
+/** Small clouds peeking out from behind each carousel. */
+const CAROUSEL_CLOUDS: CloudSpot[] = [
+  { variant: 1, className: "left-[-4%] top-[2%] w-[24%] md:w-[11%]", delay: -1.2, depth: 0.6 },
+  { variant: 0, className: "bottom-[2%] right-[-4%] w-[26%] md:w-[12%]", delay: -3.1, depth: 1 },
 ];
 
 /** Clouds in the open colour around each poster, placed inside its panel. */
@@ -41,10 +54,11 @@ const POSTER_CLOUDS: CloudSpot[][] = [
  *     top right corner to a framed size (never past sharp), with clouds.
  *  2. Dark band: what is on the page, with a jump list.
  *  3. Films, each in a cinema frame that plays on screen.
- *  4. Posters, each on a colour panel with clouds around it, shown no
+ *  4. Carousels, whole on a laptop and one swipe per slide on a phone.
+ *  5. Posters, each on a colour panel with clouds around it, shown no
  *     bigger than its own size so it stays sharp.
- *  5. Case studies, one click away.
- * New films and posters are added in lib/media-data.ts.
+ *  6. Case studies, one click away.
+ * New films, carousels and posters are added in lib/media-data.ts.
  */
 export function MediaPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -100,7 +114,7 @@ export function MediaPage() {
           gsap.from(scope.querySelectorAll(".md-fade"), { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: scope.querySelector(".md-intro"), start: "top 60%" } });
           return () => head.revert();
         }),
-        // 4. Posters: the panel rises, the clouds drift in, the poster settles.
+        // 4 and 5. Carousels and posters: the panel rises, the clouds drift in, the poster settles.
         task(() => {
           const splits = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".md-poster")).map((el) => {
             const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 82%" } });
@@ -111,7 +125,7 @@ export function MediaPage() {
           });
           return () => splits.forEach((s) => s.revert());
         }),
-        // 5. Next band.
+        // 6. Next band.
         task(() => {
           const s = rise(".md-next-name", ".md-next", "top 70%");
           gsap.fromTo(scope.querySelector(".md-next-img"), { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: scope.querySelector(".md-next"), start: "top bottom", end: "bottom top", scrub: true } });
@@ -153,9 +167,9 @@ export function MediaPage() {
         <div className="cp-ink absolute inset-x-0 top-0 z-20 flex h-[100svh] flex-col px-5 pb-[6svh] pt-28 motion-reduce:relative motion-reduce:h-auto motion-reduce:pb-12 sm:px-6">
           <div className="mt-auto">
             <p className={`cp-kick ${KICKER} flex flex-wrap gap-x-6 gap-y-1`}>
-              <span>Posters and films</span>
+              <span>Films, carousels and posters</span>
               <span className="tabular-nums">
-                {pad(FILMS.length + POSTERS.length)} pieces
+                {pad(FILMS.length + CAROUSELS.length + POSTERS.length)} pieces
               </span>
             </p>
             <h1 className="cp-name mt-4 font-poster text-[30vw] md:text-[clamp(5rem,24vw,26rem)] uppercase leading-[0.82] tracking-[-0.01em]">Media</h1>
@@ -171,12 +185,13 @@ export function MediaPage() {
         </h2>
         <div className="mt-16 grid grid-cols-1 gap-x-6 gap-y-10 md:mt-24 md:grid-cols-8">
           <p className="md-fade max-w-[40ch] font-heading text-[clamp(1.25rem,1.7vw,1.7rem)] font-semibold leading-[1.3] tracking-[-0.02em] text-rc-almond md:col-span-4">
-            Launch films, campaign cuts and posters made at RCintel, each one shown the way it was meant to be seen.
+            Launch films, Instagram carousels and posters made at RCintel, each one shown the way it was meant to be seen.
           </p>
           <nav aria-label="On this page" className="md-fade md:col-span-3 md:col-start-6">
             <ol className="border-t border-rc-paper/15">
               {[
                 { href: "#films", label: "Films", count: FILMS.length },
+                { href: "#carousels", label: "Carousels", count: CAROUSELS.length },
                 { href: "#posters", label: "Posters", count: POSTERS.length },
               ]
                 .filter((l) => l.count > 0)
@@ -210,13 +225,50 @@ export function MediaPage() {
         </section>
       )}
 
-      {/* 4. Posters */}
+      {/* 4. Carousels */}
+      {CAROUSELS.length > 0 && (
+        <section id="carousels" aria-labelledby="md-carousels-title" className="scroll-mt-24 px-2 pt-28 sm:px-4 sm:pt-32">
+          <h2 id="md-carousels-title" className={`${KICKER} mb-6 px-3 text-rc-blue-700 sm:px-2`}>
+            Carousels
+          </h2>
+          <ol className="space-y-16">
+            {CAROUSELS.map((c, i) => {
+              const panel = CAROUSEL_PANELS[i % CAROUSEL_PANELS.length];
+              return (
+                <li key={c.src} className="md-poster">
+                  <figure>
+                    <div className="md-panel relative flex items-center justify-center overflow-clip rounded-[1.5rem] px-5 py-[8svh] sm:px-10 md:py-[10svh]" style={{ backgroundColor: panel.bg, color: panel.ink }}>
+                      <CloudField className="md-cloud" spots={CAROUSEL_CLOUDS} />
+                      <div className="md-frame relative flex w-full justify-center">
+                        <MediaCarouselStrip carousel={c} ink={panel.ink} />
+                      </div>
+                    </div>
+                    <figcaption className="mt-5 grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 px-3 sm:px-2">
+                      <span className={`${KICKER} tabular-nums text-rc-blue-700`}>{pad(i + 1)}</span>
+                      <span>
+                        <span className="md-poster-title block font-poster text-[clamp(1.9rem,2.6vw,3rem)] uppercase leading-[0.9]">{c.title}</span>
+                        <span className="mt-2 block text-base leading-snug text-rc-deep">{c.caption}</span>
+                      </span>
+                      <span className="text-right text-sm tabular-nums text-rc-blue-700">
+                        {pad(c.slides)} slides
+                        <span className="block">{c.year}</span>
+                      </span>
+                    </figcaption>
+                  </figure>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      {/* 5. Posters */}
       {POSTERS.length > 0 && (
         <section id="posters" aria-labelledby="md-posters-title" className="scroll-mt-24 px-2 pb-28 pt-28 sm:px-4 sm:pt-32">
           <h2 id="md-posters-title" className={`${KICKER} mb-6 px-3 text-rc-blue-700 sm:px-2`}>
             Posters
           </h2>
-          <ol className="grid grid-cols-1 gap-x-4 gap-y-16 md:grid-cols-2">
+          <ol className="grid grid-cols-1 gap-x-4 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
             {POSTERS.map((p, i) => {
               const panel = PANELS[i % PANELS.length];
               return (
@@ -232,7 +284,7 @@ export function MediaPage() {
                         className="md-frame group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                         style={{ aspectRatio: `${p.width} / ${p.height}`, width: `min(100%, ${Math.min(p.width, 560)}px, ${Math.round((p.width / p.height) * 56)}svh)` }}
                       >
-                        <Image src={p.src} alt={p.alt} fill quality={90} sizes="(min-width: 768px) 560px, 86vw" className="object-cover" />
+                        <Image src={p.src} alt={p.alt} fill quality={90} sizes="(min-width: 1024px) 420px, (min-width: 768px) 560px, 86vw" className="object-cover" />
                         <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-rc-night/70 text-rc-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                           <ArrowsOut className="h-4 w-4" weight="bold" />
                         </span>
@@ -254,7 +306,7 @@ export function MediaPage() {
         </section>
       )}
 
-      {/* 5. Case studies, one click away */}
+      {/* 6. Case studies, one click away */}
       <Link
         href="/work"
         className="md-next group relative flex flex-col overflow-clip px-5 pb-10 pt-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6 md:min-h-[80svh]"
