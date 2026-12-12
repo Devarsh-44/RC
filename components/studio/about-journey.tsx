@@ -82,6 +82,32 @@ export function AboutJourney() {
             );
           }
 
+          /* 3b. The process photo opens with a slanted wipe: its top edge
+             rises from the right first, then flattens, while the photo
+             settles from a slight zoom. */
+          const wipes = gsap.utils.toArray<HTMLElement>(".aj-wipe");
+          wipes.forEach((el) => {
+            const edge = { a: 100, b: 100, c: 100, d: 100 };
+            const draw = () => {
+              el.style.clipPath = `polygon(0% ${edge.a}%, 30% ${edge.b}%, 70% ${edge.c}%, 100% ${edge.d}%, 100% 100%, 0% 100%)`;
+            };
+            draw();
+            gsap
+              .timeline({
+                defaults: { ease: "none", duration: 0.7 },
+                onUpdate: draw,
+                scrollTrigger: { trigger: el, start: "top 90%", end: "top 30%", scrub: 0.6 },
+              })
+              .to(edge, { d: 0 }, 0)
+              .to(edge, { c: 0 }, 0.1)
+              .to(edge, { b: 0 }, 0.2)
+              .to(edge, { a: 0 }, 0.3);
+            const img = el.querySelector(".aj-wipe-img");
+            if (img) {
+              gsap.fromTo(img, { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+            }
+          });
+
           /* 4. Why: words brighten as you read */
           const why = SplitText.create(".aj-why", { type: "words" });
           gsap.fromTo(
@@ -102,6 +128,7 @@ export function AboutJourney() {
           return () => {
             title.revert();
             why.revert();
+            wipes.forEach((el) => (el.style.clipPath = ""));
           };
         }
       );
@@ -212,6 +239,32 @@ export function AboutJourney() {
         </ol>
       </section>
       </div>
+
+      {/* 3b. The process */}
+      <section aria-labelledby="aj-process-title" className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-24 sm:px-6 sm:pt-32 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <div className="lg:col-span-6">
+          <h2 id="aj-process-title" className="w-fit rounded-full bg-rc-almond px-3.5 py-1 text-sm text-rc-night">
+            The process
+          </h2>
+          <p className="aj-rise mt-8 font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-rc-night">
+            Every project starts as a sketch.
+          </p>
+          <p className="aj-rise mt-6 max-w-md text-lg leading-relaxed text-rc-deep">
+            The same hands draw it and build it, so the idea you sign off on is the one that goes live.
+          </p>
+        </div>
+        <figure className="lg:col-span-6">
+          <div className="aj-wipe relative mx-auto aspect-[4/5] max-w-md overflow-clip rounded-[1.75rem] bg-rc-ink shadow-[0_40px_80px_-35px_rgba(31,42,54,0.6)] lg:max-w-none">
+            <Image
+              src="/about/the-process.jpg"
+              alt={`${STUDIO_INFO.founder} at work, with a comic-style frame drawn over one eye`}
+              fill
+              sizes="(min-width: 1024px) 540px, (min-width: 640px) 448px, 92vw"
+              className="aj-wipe-img object-cover object-[70%_40%]"
+            />
+          </div>
+        </figure>
+      </section>
 
       {/* 4. Why RCintel */}
       <section aria-labelledby="aj-why-title" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-40 lg:px-8">

@@ -52,12 +52,21 @@ export function StudioFooter() {
   const root = useRef<HTMLElement>(null);
   const time = useIstClock();
 
-  // As the footer comes up, the shift lights fill left to right like a car
-  // revving to the limit, then the signature settles in at the centre.
+  // The page lifts away to uncover the footer: its top edge comes up slanted
+  // and flattens, while the content inside rises a little slower than the
+  // scroll. Then the shift lights fill left to right like a car revving to
+  // the limit, and the signature settles in at the centre.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const lift = { trigger: root.current, start: "top bottom", end: "top 30%", scrub: 0.6 };
+        gsap.fromTo(
+          root.current,
+          { clipPath: "polygon(0% 120px, 34% 56px, 68% 96px, 100% 24px, 100% 100%, 0% 100%)" },
+          { clipPath: "polygon(0% 0px, 34% 0px, 68% 0px, 100% 0px, 100% 100%, 0% 100%)", ease: "none", scrollTrigger: { ...lift } }
+        );
+        gsap.fromTo(".rc-foot-inner", { y: 90 }, { y: 0, ease: "none", scrollTrigger: { ...lift } });
         const tl = gsap.timeline({
           scrollTrigger: { trigger: ".rc-foot-rev", start: "top 92%", end: "top 45%", scrub: 0.6 },
         });
@@ -80,7 +89,7 @@ export function StudioFooter() {
         style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-rc-blue) 22%, transparent), transparent)" }}
       />
 
-      <div className="relative mx-auto flex max-w-4xl flex-col items-center">
+      <div className="rc-foot-inner relative mx-auto flex max-w-4xl flex-col items-center">
         {/* The finish: lights fill, then the mark. */}
         <div className="rc-foot-rev flex flex-col items-center">
           <div aria-hidden="true" className="flex items-center gap-1.5 sm:gap-2">
