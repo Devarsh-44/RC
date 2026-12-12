@@ -43,3 +43,30 @@ export function useLineReveal(
     { scope }
   );
 }
+
+/**
+ * Dark rounded bands grow into place as they scroll in: they start a little
+ * smaller and lower, and reach full size as their top passes a third of the
+ * screen. Scrubbed, so it follows the scroll both ways.
+ */
+export function useBandGrow(scope: RefObject<HTMLElement | null>) {
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          scope.current,
+          { scale: 0.92, y: 60 },
+          {
+            scale: 1,
+            y: 0,
+            ease: "none",
+            scrollTrigger: { trigger: scope.current, start: "top bottom", end: "top 35%", scrub: 0.6 },
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope }
+  );
+}

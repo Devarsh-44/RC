@@ -9,7 +9,7 @@ import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { useLineReveal } from "@/components/studio/line-reveal";
+import { useBandGrow, useLineReveal } from "@/components/studio/line-reveal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const STEPS = ["Brief", "Shape", "Build", "Launch"];
@@ -21,8 +21,10 @@ const STEPS = ["Brief", "Shape", "Build", "Launch"];
 export function ServicesStack() {
   const root = useRef<HTMLElement>(null);
   useLineReveal(root, ".hs-reveal");
+  useBandGrow(root);
 
-  // Depth: each card eases back a touch as the next one slides over it.
+  // Depth: each card sinks back and dims as the next one slides over it,
+  // and each card tips up into place as it arrives.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -30,11 +32,19 @@ export function ServicesStack() {
         const items = gsap.utils.toArray<HTMLElement>(".hs-stack-item", root.current);
         items.slice(0, -1).forEach((item, i) => {
           gsap.to(item.querySelector("article"), {
-            scale: 0.97,
+            scale: 0.92,
+            opacity: 0.45,
             transformOrigin: "50% 0%",
             ease: "none",
-            scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 40%", scrub: true },
+            scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 30%", scrub: true },
           });
+        });
+        items.forEach((item) => {
+          gsap.fromTo(
+            item,
+            { y: 120, rotation: 3 },
+            { y: 0, rotation: 0, ease: "none", transformOrigin: "0% 100%", scrollTrigger: { trigger: item, start: "top bottom", end: "top 55%", scrub: 0.6 } }
+          );
         });
       });
       return () => mm.revert();
@@ -421,6 +431,7 @@ const HILL = { day: ["var(--rc-almond)", "var(--rc-blue)"], night: ["var(--rc-de
 export function CapsuleSwitch() {
   const root = useRef<HTMLElement>(null);
   useLineReveal(root, ".hs-reveal");
+  useBandGrow(root);
   const [night, setNight] = useState(false);
   const first = useRef(true);
 
@@ -545,6 +556,19 @@ const FAQ = [
 export function HomeFaq() {
   const root = useRef<HTMLElement>(null);
   useLineReveal(root, ".hs-reveal");
+  useBandGrow(root);
+
+  // Questions slide in one after another.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".rc-faq", { x: 60, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: ".rc-faq", start: "top 85%" } });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
 
   return (
     <section ref={root} aria-labelledby="hs-faq-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-28 lg:px-8">
@@ -576,12 +600,16 @@ export function ClosingCard() {
   const root = useRef<HTMLElement>(null);
   useLineReveal(root, ".hs-reveal", { delay: 0.15 });
 
-  // The card rises in the same way the work cards do.
+  // The card opens up from a narrow strip to its full size as you reach it.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".hs-close-card", { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 80%" } });
+        gsap.fromTo(
+          ".hs-close-card",
+          { scaleX: 0.7, scaleY: 0.8, y: 80 },
+          { scaleX: 1, scaleY: 1, y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 30%", scrub: 0.6 } }
+        );
       });
       return () => mm.revert();
     },

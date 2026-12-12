@@ -6,15 +6,16 @@ import { prefersReducedMotion } from "@/lib/gsap";
 import { setCurtainActive } from "@/lib/horizon";
 
 /**
- * "Lights out" page transition, after a Formula 1 race start.
+ * "Sketch to live" page transition: the studio's promise, from first sketch
+ * to live product, played in a second.
  *
- *  1. Five gantry columns drop in from the top, left to right, closing over
- *     the page like shutters. Each carries a light pod.
- *  2. As each column lands its red light comes on: one, two, three, four,
- *     five, with the destination's name underneath.
- *  3. The route changes behind the gantry.
- *  4. Lights out: all five go dark at once, and the columns race away
- *     downward, left to right, uncovering the new page.
+ *  1. A slate sheet with the layout grid slides up over the page.
+ *  2. The next page is sketched on it in thin almond lines: the nav pill,
+ *     its name in outline type, two lines of copy and a row of cards.
+ *     The corner tag reads "sketch".
+ *  3. The route changes behind the sheet.
+ *  4. Live: the name fills in, the cards take the brand colours and the tag
+ *     flips to "live", then the sheet lifts away to show the real page.
  *
  * The browser's Back and Forward buttons skip it (they are not clicks).
  * Only transforms and opacity animate, through the Web Animations API, so it
@@ -38,11 +39,12 @@ function labelFor(path: string) {
   return "RCintel";
 }
 
-const COLUMNS = 5;
+const CARD_FILLS = ["bg-rc-blue", "bg-rc-almond", "bg-rc-foil"];
 
 export function Horizon() {
   const root = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
+  const fill = useRef<HTMLParagraphElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const pathRef = useRef(pathname);
@@ -86,36 +88,45 @@ export function Horizon() {
       setCurtainActive(true);
 
       const r = root.current!;
-      const cols = [...r.querySelectorAll<HTMLElement>(".lo-col")];
-      const lights = [...r.querySelectorAll<HTMLElement>(".lo-light")];
+      const sheet = r.querySelector<HTMLElement>(".sk-sheet")!;
+      const strokesX = [...r.querySelectorAll<HTMLElement>(".sk-x")];
+      const strokesY = [...r.querySelectorAll<HTMLElement>(".sk-y")];
+      const fills = [...r.querySelectorAll<HTMLElement>(".sk-fill")];
+      const tagSketch = r.querySelector<HTMLElement>(".sk-tag-sketch")!;
+      const tagLive = r.querySelector<HTMLElement>(".sk-tag-live")!;
       const l = label.current!;
-      l.textContent = labelFor(url.pathname);
+      const f = fill.current!;
+      l.textContent = f.textContent = labelFor(url.pathname);
       r.style.visibility = "visible";
+      const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-      // 1-2. Gantry drops in left to right; each light comes on as its column lands.
-      const step = 60;
+      // 1-2. The sheet slides up; the sketch draws itself line by line.
       const cover = [
-        ...cols.map((c, i) => play(c, [{ transform: "translateY(-101%)" }, { transform: "translateY(0)" }], 450, i * step)),
-        ...lights.map((x, i) => play(x, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], 140, 140 + i * step, "cubic-bezier(0.34, 1.8, 0.64, 1)")),
-        play(l, [{ opacity: 0, transform: "translateY(60%)" }, { opacity: 1, transform: "translateY(0)" }], 400, 200),
+        play(sheet, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], 520, 0, "cubic-bezier(0.76, 0, 0.24, 1)"),
+        ...strokesX.map((x, i) => play(x, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 420, 260 + i * 55, ease)),
+        ...strokesY.map((x, i) => play(x, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], 420, 380 + i * 70, ease)),
+        play(l, [{ opacity: 0, transform: "translateY(40%)" }, { opacity: 1, transform: "translateY(0)" }], 480, 300, ease),
+        play(tagSketch, [{ opacity: 0 }, { opacity: 1 }], 200, 300, "linear"),
       ];
 
-      // 3. Start the route change while the gantry is still dropping: the new
-      //    page builds behind it instead of after it.
+      // 3. Start the route change while the sketch is drawing: the new page
+      //    builds behind the sheet instead of after it.
       window.setTimeout(() => router.push(url.pathname + url.search + url.hash), 120);
       await Promise.all([all(cover), waitForPath(url.pathname)]);
-      // two frames so the new page has painted under the gantry
+      // two frames so the new page has painted under the sheet
       await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 
-      // 4. Lights out, all at once, then the columns race away downward.
-      const exit = [
-        ...lights.map((x) => play(x, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.85)" }], 60, 50, "linear")),
-        play(l, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-40%)" }], 200, 80, "cubic-bezier(0.5, 0, 0.75, 0)"),
-        ...cols.map((c, i) => play(c, [{ transform: "translateY(0)" }, { transform: "translateY(101%)" }], 550, 150 + i * 40, "cubic-bezier(0.87, 0, 0.13, 1)")),
+      // 4. Live: colour and type fill the sketch, then the sheet lifts away.
+      const live = [
+        play(f, [{ opacity: 0 }, { opacity: 1 }], 260, 0, "linear"),
+        ...fills.map((x, i) => play(x, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1)" }], 320, i * 60, ease)),
+        play(tagSketch, [{ opacity: 1 }, { opacity: 0 }], 120, 0, "linear"),
+        play(tagLive, [{ opacity: 0 }, { opacity: 1 }], 160, 100, "linear"),
       ];
-      await all(exit);
+      await all(live);
+      await all([play(sheet, [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], 620, 120, "cubic-bezier(0.76, 0, 0.24, 1)")]);
       r.style.visibility = "hidden";
-      [...cols, ...lights, l].forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
+      [sheet, ...strokesX, ...strokesY, ...fills, tagSketch, tagLive, l, f].forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
       setCurtainActive(false);
       busy.current = false;
 
@@ -158,26 +169,42 @@ export function Horizon() {
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90] overflow-clip">
-      <div className="absolute inset-0 flex">
-        {Array.from({ length: COLUMNS }, (_, i) => (
-          <div
-            key={i}
-            className={`lo-col relative -mr-px h-full flex-1 will-change-transform ${i % 2 ? "bg-rc-deep" : "bg-rc-night"}`}
-          >
-            {/* the gantry beam each pod hangs from */}
-            <span className="absolute inset-x-0 top-[30%] h-1.5 bg-black/25" />
-            {/* light pod: an unlit lamp above a red one */}
-            <span className="absolute left-1/2 top-[30%] flex -translate-x-1/2 flex-col items-center gap-[clamp(6px,1.2vw,12px)] rounded-full bg-black/45 p-[clamp(6px,1vw,10px)] ring-1 ring-white/5">
-              <span className="block size-[clamp(20px,4.2vw,46px)] rounded-full bg-white/[0.06]" />
-              <span className="relative block size-[clamp(20px,4.2vw,46px)] rounded-full bg-white/[0.06]">
-                <span className="lo-light absolute inset-0 rounded-full bg-[var(--rc-case-ri360)] shadow-[0_0_24px_6px_rgba(211,40,44,0.55)]" />
-              </span>
-            </span>
+      <div className="sk-sheet rc-grid-dark absolute inset-0 bg-rc-night will-change-transform">
+        <div className="relative mx-auto h-full max-w-6xl px-4 sm:px-6 lg:px-8">
+          {/* nav pill */}
+          <span className="sk-x absolute inset-x-4 top-4 h-14 origin-left rounded-full border border-rc-almond/35 sm:inset-x-6 lg:inset-x-8" />
+
+          {/* sketch / live tag */}
+          <span className="absolute left-4 top-24 font-mono text-xs uppercase tracking-[0.18em] sm:left-6 lg:left-8">
+            <span className="sk-tag-sketch absolute text-rc-almond/60">sketch</span>
+            <span className="sk-tag-live absolute text-rc-foil opacity-0">live</span>
+          </span>
+
+          {/* the page name: outline first, then filled */}
+          <div className="absolute inset-x-4 top-[30%] sm:inset-x-6 lg:inset-x-8">
+            <div className="relative">
+              <p
+                ref={label}
+                className="font-heading text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_var(--rc-almond)]"
+              />
+              <p
+                ref={fill}
+                className="absolute inset-0 font-heading text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-rc-paper opacity-0"
+              />
+            </div>
+            <span className="sk-x mt-6 block h-px w-[58%] origin-left bg-rc-almond/40" />
+            <span className="sk-x mt-3 block h-px w-[38%] origin-left bg-rc-almond/40" />
           </div>
-        ))}
-      </div>
-      <div className="absolute inset-x-0 top-[58%] flex justify-center overflow-clip px-6">
-        <p ref={label} className="font-heading text-[clamp(2rem,6vw,4.5rem)] font-semibold tracking-[-0.04em] text-rc-paper" />
+
+          {/* a row of cards */}
+          <div className="absolute inset-x-4 bottom-[8%] top-[64%] grid grid-cols-3 gap-3 sm:inset-x-6 lg:inset-x-8">
+            {CARD_FILLS.map((c) => (
+              <span key={c} className="sk-y relative block origin-bottom rounded-[1.25rem] border border-rc-almond/35">
+                <span className={`sk-fill absolute inset-0 rounded-[1.25rem] opacity-0 ${c}`} />
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
