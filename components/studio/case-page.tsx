@@ -9,7 +9,7 @@ import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { CompareSlider } from "@/components/studio/compare-slider";
 import { ScreensViewer } from "@/components/studio/screens-viewer";
 import { CaseLab } from "@/components/studio/case-labs";
-import { CaseFilm } from "@/components/studio/case-film";
+import { SwirlCloud } from "@/components/studio/swirl-cloud";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
@@ -29,13 +29,14 @@ const KICKER = "font-mono text-xs uppercase tracking-[0.18em]";
  * bands on an 8-column grid:
  *  1. Colour hero, two screens tall: the project's name set huge at the
  *     bottom left, and its picture waiting small in the top right. As you
- *     scroll the picture grows out of the corner until it fills the screen.
+ *     scroll the picture grows out of the corner to a framed size that stays sharp,
+ *     the name scrolls away and swirl clouds fill the colour around it.
  *  2. Dark band: the project in one big line, then a picture on the left
  *     and the brief, the idea and the outcome on the right.
  *  3. The numbers, one per row: figure on the left, what it means on the right.
- *  4. How it came together, chapter by chapter on paper, and a full-bleed
+ *  4. How it came together, chapter by chapter on paper, and a framed
  *     picture that drifts as it passes.
- *  5. The work itself: films, the self-running pipeline, before/after,
+ *  5. The work itself: the self-running pipeline, before/after,
  *     screens and the hands-on lab.
  *  6. Next project: the next study's colour, name and picture, one click away.
  */
@@ -66,8 +67,9 @@ export function CasePage({ study }: { study: CaseStudy }) {
       const scope = root.current!;
       const motion = "(prefers-reduced-motion: no-preference)";
 
-      // 1. Hero: the name rises in as the colour flood fades, the picture
-      // pops into its corner, then scrolling grows it to fill the screen.
+      // 1. Hero: the name rises in and the picture pops into its corner.
+      // Scrolling grows the picture to a framed size it can show sharply
+      // (never full screen), the name scrolls away and clouds drift in.
       const mm = gsap.matchMedia(scope);
       mm.add(
         { motion, phone: "(max-width: 767px)" },
@@ -76,16 +78,26 @@ export function CasePage({ study }: { study: CaseStudy }) {
           const name = SplitText.create(scope.querySelectorAll(".cp-name"), { type: "lines,chars", mask: "lines" });
           gsap.from(name.chars, { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.022, delay: 0.3 });
           gsap.from(".cp-kick > *", { opacity: 0, y: 12, duration: 0.8, stagger: 0.06, delay: 0.7 });
-          gsap.from(".cp-media-pop", { scale: 0, duration: 1.2, ease: "expo.out", delay: 0.45 });
+          gsap.fromTo(".cp-media-pop", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out", delay: 0.45 });
+          gsap.from(".cp-media-inner", { scale: 1.35, duration: 1.4, ease: "expo.out", delay: 0.45 });
 
-          const start = ctx.conditions.phone ? { scale: 0.46, origin: "86% 20%", radius: "2.5rem" } : { scale: 0.24, origin: "92% 22%", radius: "4.5rem" };
-          const grow = gsap.timeline({ scrollTrigger: { trigger: ".cp-hero", start: "top top", end: "bottom bottom", scrub: true } });
+          const media = scope.querySelector<HTMLElement>(".cp-media");
+          if (!media) return () => name.revert();
+          const small = ctx.conditions.phone ? 0.5 : 0.3;
+          const edge = ctx.conditions.phone ? 20 : 24;
+          // Start in the top right corner of the screen, measured from where the frame ends.
+          const startX = () => {
+            const r = media.offsetWidth;
+            return window.innerWidth - edge - (window.innerWidth + r) / 2;
+          };
+          const startY = () => {
+            const h = media.offsetHeight;
+            return window.innerHeight * (ctx.conditions!.phone ? 0.13 : 0.14) - (window.innerHeight - h) / 2;
+          };
+          const grow = gsap.timeline({ scrollTrigger: { trigger: ".cp-hero", start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true } });
           grow
-            .fromTo(".cp-media", { scale: start.scale, transformOrigin: start.origin, borderRadius: start.radius }, { scale: 1, borderRadius: "0rem", ease: "none" }, 0)
-            .fromTo(".cp-media-inner", { scale: 1.18 }, { scale: 1, ease: "none" }, 0)
-            .fromTo(".cp-media-shade", { opacity: 0 }, { opacity: 1, ease: "none" }, 0.25)
-            .to(".cp-ink", { color: "var(--rc-paper)", ease: "none", duration: 0.35 }, 0.5)
-            .to(".cp-name", { yPercent: -8, ease: "none" }, 0);
+            .fromTo(media, { scale: small, x: startX, y: startY, transformOrigin: "100% 0%", borderRadius: "2.5rem" }, { scale: 1, x: 0, y: 0, borderRadius: "1.25rem", ease: "none" }, 0)
+            .fromTo(".cp-hero-cloud", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, ease: "none", stagger: 0.08, duration: 0.5 }, 0.35);
 
           return () => name.revert();
         }
@@ -138,7 +150,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
             }
           });
         }),
-        // 4. Chapters and the full-bleed picture.
+        // 4. Chapters and the framed picture.
         task(motion, () => {
           const splits = gsap.utils.toArray<HTMLElement>(".cp-chapter").map((el) => {
             const s = rise(el.querySelector(".cp-chapter-title")!, el, "top 82%");
@@ -146,7 +158,8 @@ export function CasePage({ study }: { study: CaseStudy }) {
             gsap.from(el.querySelector(".cp-chapter-line"), { scaleX: 0, transformOrigin: "left center", duration: 1.1, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 88%" } });
             return s;
           });
-          gsap.fromTo(".cp-bleed-img", { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".cp-bleed", start: "top bottom", end: "bottom top", scrub: true } });
+          gsap.from(".cp-bleed-cloud", { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".cp-bleed", start: "top 70%" } });
+          gsap.fromTo(".cp-bleed-img", { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: ".cp-bleed", start: "top bottom", end: "bottom top", scrub: true } });
           return () => splits.forEach((s) => s.revert());
         }),
         // Self-updating pipeline: track draws in, steps rise, then a light
@@ -183,41 +196,47 @@ export function CasePage({ study }: { study: CaseStudy }) {
 
   return (
     <div ref={root} className="bg-rc-paper text-rc-night">
-      {/* 1. Colour hero: the picture grows out of its corner as you scroll */}
-      <header className="cp-hero relative h-[200svh] motion-reduce:h-[100svh]" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
-        <div className="sticky top-0 h-[100svh] overflow-clip">
-          <div aria-hidden={!heroImg} className="cp-media-pop absolute inset-0 origin-[86%_20%] md:origin-[92%_22%]">
-            <div className="cp-media absolute inset-0 overflow-clip will-change-transform" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
-              <div className="cp-media-inner absolute inset-0">
-                {heroImg ? (
-                  <Image src={heroImg.src} alt={heroImg.alt} fill priority quality={90} sizes="100vw" className="object-cover object-top" />
-                ) : (
-                  <div className="@container absolute inset-0">
-                    <StudyArt study={study} priority sizes="100vw" />
-                  </div>
-                )}
+      {/* 1. Colour hero: the picture grows out of its corner to a framed size, with clouds around it */}
+      <header className="cp-hero relative h-[200svh] motion-reduce:h-auto" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
+        <div className="sticky top-0 h-[100svh] overflow-clip motion-reduce:relative motion-reduce:h-auto motion-reduce:py-[16svh]">
+          <CloudField className="cp-hero-cloud" spots={HERO_CLOUDS} />
+          <div className="absolute inset-0 flex items-center justify-center px-5 motion-reduce:relative motion-reduce:inset-auto sm:px-6">
+            <div aria-hidden={!heroImg} className="cp-media-pop relative">
+              <div
+                className="cp-media relative aspect-[16/10] w-[min(88vw,960px,112svh)] overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform"
+                style={{ backgroundColor: STUDY_GROUND[study.slug] }}
+              >
+                <div className="cp-media-inner absolute inset-0">
+                  {heroImg ? (
+                    <Image src={heroImg.src} alt={heroImg.alt} fill priority quality={90} sizes="(min-width: 768px) 960px, 88vw" className="object-cover object-top" />
+                  ) : (
+                    <div className="@container absolute inset-0">
+                      <StudyArt study={study} priority sizes="(min-width: 768px) 960px, 88vw" />
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="cp-media-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(26_36_47/0.95),rgb(26_36_47/0.6)_50%,rgb(26_36_47/0.3))]" />
             </div>
           </div>
+        </div>
 
-          <div className="cp-ink relative z-20 flex h-full flex-col px-5 pb-[6svh] pt-28 sm:px-6">
-            <div className="cp-kick flex items-start justify-between gap-6">
-              <Link
-                href="/work"
-                className="group inline-flex items-center gap-2 rounded-full bg-current/10 px-3.5 py-1.5 text-sm backdrop-blur-sm transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-              >
-                <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" weight="bold" />
-                All work
-              </Link>
-            </div>
-            <div className="mt-auto">
-              <p className={`cp-kick ${KICKER} flex flex-wrap gap-x-6 gap-y-1`}>
-                <span>{study.category}</span>
-                <span className="tabular-nums">{study.year}</span>
-              </p>
-              <h1 className="cp-name mt-4 max-w-[14ch] font-poster text-[clamp(3.6rem,12.2vw,15.5rem)] uppercase leading-[0.84] tracking-[-0.01em] [overflow-wrap:anywhere]">{heroName(study)}</h1>
-            </div>
+        {/* The first screen: the name sits over the colour and scrolls away as the picture grows */}
+        <div className="cp-ink absolute inset-x-0 top-0 z-20 flex h-[100svh] flex-col px-5 pb-[6svh] pt-28 motion-reduce:relative motion-reduce:h-auto motion-reduce:pb-12 sm:px-6">
+          <div className="cp-kick flex items-start justify-between gap-6">
+            <Link
+              href="/work"
+              className="group inline-flex items-center gap-2 rounded-full bg-current/10 px-3.5 py-1.5 text-sm backdrop-blur-sm transition-colors hover:bg-current/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            >
+              <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" weight="bold" />
+              All work
+            </Link>
+          </div>
+          <div className="mt-auto">
+            <p className={`cp-kick ${KICKER} flex flex-wrap gap-x-6 gap-y-1`}>
+              <span>{study.category}</span>
+              <span className="tabular-nums">{study.year}</span>
+            </p>
+            <h1 className="cp-name mt-4 max-w-[14ch] font-poster text-[clamp(3.6rem,12.2vw,15.5rem)] uppercase leading-[0.84] tracking-[-0.01em] [overflow-wrap:anywhere]">{heroName(study)}</h1>
           </div>
         </div>
       </header>
@@ -332,12 +351,6 @@ export function CasePage({ study }: { study: CaseStudy }) {
         </section>
       )}
 
-      {/* Launch film */}
-      {study.films?.[0] && (
-        <div className="bg-rc-paper pt-6">
-          <CaseFilm film={study.films[0]} variant="launch" />
-        </div>
-      )}
 
       {/* 4. How it came together */}
       <section aria-labelledby="cp-story-title" className="px-5 pb-28 pt-28 sm:px-6 sm:pt-32">
@@ -358,24 +371,22 @@ export function CasePage({ study }: { study: CaseStudy }) {
         </ol>
       </section>
 
-      {/* Full-bleed picture that drifts as it passes */}
+      {/* A framed picture on the project colour, shown no bigger than it stays sharp, with clouds around it */}
       {bleed && (
-        <figure className="cp-bleed" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
-          <div className="relative h-[72svh] overflow-clip md:h-[92svh]">
-            <div className="cp-bleed-img absolute inset-x-0 -inset-y-[8%] will-change-transform">
-              <Image src={bleed.src} alt={bleed.alt} fill quality={90} sizes="100vw" className="object-cover object-top" />
+        <figure className="cp-bleed relative overflow-clip px-5 py-[14svh] sm:px-6" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
+          <CloudField className="cp-bleed-cloud" spots={BLEED_CLOUDS} />
+          <div
+            className="cp-bleed-frame relative mx-auto overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)]"
+            style={{ width: `min(100%, ${Math.min(bleed.width, 960)}px)`, aspectRatio: `${bleed.width} / ${bleed.height}`, backgroundColor: STUDY_GROUND[study.slug] }}
+          >
+            <div className="cp-bleed-img absolute inset-x-0 -inset-y-[5%] will-change-transform">
+              <Image src={bleed.src} alt={bleed.alt} fill quality={90} sizes="(min-width: 768px) 960px, 92vw" className="object-cover object-top" />
             </div>
           </div>
-          {bleed.caption && <figcaption className={`${KICKER} px-5 py-5 sm:px-6`}>{bleed.caption}</figcaption>}
+          {bleed.caption && <figcaption className={`${KICKER} relative mx-auto mt-6 max-w-[960px]`}>{bleed.caption}</figcaption>}
         </figure>
       )}
 
-      {/* Campaign film */}
-      {study.films?.[1] && (
-        <div className="pt-6">
-          <CaseFilm film={study.films[1]} variant="campaign" />
-        </div>
-      )}
 
 {/* 5b. A process that runs on its own */}
       {study.autopilot && (
@@ -515,6 +526,38 @@ export function CasePage({ study }: { study: CaseStudy }) {
           </figure>
         </div>
       </Link>
+    </div>
+  );
+}
+
+type CloudSpot = { variant: 0 | 1 | 2; className: string; delay: number; depth: number };
+
+/** Clouds that sit in the open colour around the hero picture. */
+const HERO_CLOUDS: CloudSpot[] = [
+  { variant: 0, className: "left-[-6%] top-[14%] w-[34vw] md:left-[-2%] md:top-[10%] md:w-[19vw]", delay: 0, depth: 0.6 },
+  { variant: 2, className: "bottom-[8%] right-[-10%] w-[46vw] md:bottom-[6%] md:right-[-3%] md:w-[24vw]", delay: -2.2, depth: 1 },
+  { variant: 1, className: "hidden md:block bottom-[12%] left-[4%] w-[12vw]", delay: -4.1, depth: 0.4 },
+  { variant: 1, className: "hidden md:block right-[6%] top-[8%] w-[10vw]", delay: -1.3, depth: 0.5 },
+];
+
+/** Clouds around the framed picture lower down. */
+const BLEED_CLOUDS: CloudSpot[] = [
+  { variant: 2, className: "left-[-14%] top-[6%] w-[52vw] md:left-[-4%] md:top-[8%] md:w-[24vw]", delay: -1, depth: 0.7 },
+  { variant: 0, className: "bottom-[4%] right-[-12%] w-[40vw] md:bottom-[6%] md:right-[-2%] md:w-[20vw]", delay: -3, depth: 1 },
+  { variant: 1, className: "hidden md:block bottom-[10%] left-[6%] w-[11vw]", delay: -5, depth: 0.4 },
+];
+
+/** Flat swirl clouds drawn in the brand ink, bobbing slowly (still for reduced motion). */
+function CloudField({ spots, className }: { spots: CloudSpot[]; className: string }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {spots.map((c, i) => (
+        <div key={i} className={`${className} absolute ${c.className}`}>
+          <div className="sc-bob" style={{ animationDelay: `${c.delay}s` }}>
+            <SwirlCloud variant={c.variant} className="h-auto w-full drop-shadow-[0_10px_14px_rgba(31,42,54,0.14)]" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
