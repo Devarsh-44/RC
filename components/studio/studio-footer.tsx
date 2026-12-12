@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { STUDIO_INFO } from "@/lib/studio-data";
-import { ShiftLights } from "@/components/studio/motion-primitives";
+import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 /** Live studio clock with seconds, in IST. */
@@ -25,8 +25,7 @@ function useIstClock() {
   return time;
 }
 
-const label = "font-mono text-[11px] uppercase tracking-[0.14em] text-rc-foil";
-const link = "inline-flex min-h-11 items-center md:min-h-0 transition-colors hover:text-rc-paper";
+const link = "inline-flex min-h-11 items-center transition-colors hover:text-rc-paper md:min-h-0";
 
 const LOOK = [
   { href: "/work", text: "Case studies" },
@@ -41,20 +40,29 @@ const ELSEWHERE = [
   { href: STUDIO_INFO.portfolio, text: "DevarshKotak.com" },
 ];
 
+/** A full shift-light strip in the studio colours, red at the limit. */
+const LEDS = [
+  ...Array(5).fill("var(--rc-foil)"),
+  ...Array(5).fill("var(--color-rc-blue)"),
+  ...Array(3).fill("var(--color-rc-almond)"),
+  ...Array(2).fill("var(--color-rc-margin)"),
+];
+
 export function StudioFooter() {
   const root = useRef<HTMLElement>(null);
   const time = useIstClock();
 
-  // The big wordmark fades up into place as the footer comes into view.
+  // As the footer comes up, the shift lights fill left to right like a car
+  // revving to the limit, then the signature settles in at the centre.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".rc-foot-mark",
-          { opacity: 0, y: 60 },
-          { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: ".rc-foot-mark", start: "top 98%", end: "top 55%", scrub: 0.6 } }
-        );
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: ".rc-foot-rev", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+        tl.fromTo(".rc-led", { opacity: 0.12, scaleY: 0.6 }, { opacity: 1, scaleY: 1, stagger: 0.08, ease: "none", duration: 0.2 })
+          .fromTo(".rc-foot-mark", { opacity: 0, y: 40, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, ease: "power2.out", duration: 0.6 }, "-=0.5");
       });
       return () => mm.revert();
     },
@@ -64,84 +72,94 @@ export function StudioFooter() {
   const toTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 
   return (
-    <footer ref={root} className="relative overflow-hidden border-t border-rc-almond/12 bg-rc-night px-4 pt-20 pb-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
-          <div className="col-span-2 flex flex-col items-start gap-4 md:col-span-1">
-            <p className={label}>RCintel</p>
-            <p className="max-w-xs text-sm leading-relaxed text-rc-blue-300">{STUDIO_INFO.tagline}</p>
-            <ShiftLights />
-          </div>
+    <footer ref={root} className="relative overflow-hidden border-t border-rc-almond/12 bg-rc-night px-4 pt-20 pb-6 text-center sm:px-6 sm:pt-24 lg:px-8">
+      {/* A soft pool of light behind the signature. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-24 h-[420px] w-[720px] max-w-[140vw] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
+        style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-rc-blue) 22%, transparent), transparent)" }}
+      />
 
-          <div className="space-y-3">
-            <p className={label}>Say hello</p>
-            <ul className="rc-dim text-sm text-rc-blue-300 md:space-y-2.5">
-              <li>
-                <a href={`mailto:${STUDIO_INFO.email}`} className="inline-flex min-h-11 items-center break-all text-rc-paper underline decoration-rc-blue/50 underline-offset-4 transition-colors hover:decoration-rc-almond md:min-h-0">
-                  {STUDIO_INFO.email}
-                </a>
-              </li>
-              <li>
-                <Link href="/start" className={link}>
-                  Start a project
-                </Link>
-              </li>
-            </ul>
+      <div className="relative mx-auto flex max-w-4xl flex-col items-center">
+        {/* The finish: lights fill, then the mark. */}
+        <div className="rc-foot-rev flex flex-col items-center">
+          <div aria-hidden="true" className="flex items-center gap-1.5 sm:gap-2">
+            {LEDS.map((color, i) => (
+              <span
+                key={i}
+                className="rc-led h-3 w-3.5 origin-bottom rounded-[3px] sm:h-3.5 sm:w-5"
+                style={{ backgroundColor: color, boxShadow: `0 0 14px -2px ${color}` }}
+              />
+            ))}
           </div>
-
-          <div className="space-y-3">
-            <p className={label}>Look around</p>
-            <ul className="rc-dim text-sm text-rc-blue-300 md:space-y-2.5">
-              {LOOK.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={link}>
-                    {l.text}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="space-y-3">
-            <p className={label}>Elsewhere</p>
-            <ul className="rc-dim text-sm text-rc-blue-300 md:space-y-2.5">
-              {ELSEWHERE.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer" className={link}>
-                    {l.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* The studio's name, set big across the full width. */}
-        <div className="rc-foot-mark mt-16 sm:mt-20">
           <Image
-            src="/brand/rcintel-horizontal-for-dark.svg"
+            src="/brand/rcintel-signature-foil-for-dark.svg"
             alt="RCintel Design Studio"
-            width={2150}
-            height={1000}
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="h-auto w-full max-w-3xl select-none"
+            width={1360}
+            height={1200}
+            sizes="(min-width: 640px) 340px, 60vw"
+            className="rc-foot-mark mt-8 h-auto w-[60vw] max-w-[340px] select-none"
             draggable={false}
           />
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-rc-almond/10 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-rc-blue-300 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="mt-6 max-w-md text-sm leading-relaxed text-rc-blue-300 sm:text-base">{STUDIO_INFO.tagline}</p>
+
+        {/* The one thing we want people to do. */}
+        <p className="mt-14 font-mono text-[11px] uppercase tracking-[0.14em] text-rc-foil">Have a project in mind?</p>
+        <a
+          href={`mailto:${STUDIO_INFO.email}`}
+          className="group mt-3 inline-block break-all font-heading text-[clamp(1.5rem,5vw,3.25rem)] font-semibold leading-tight tracking-[-0.02em] text-rc-paper"
+        >
+          <span className="bg-[linear-gradient(var(--color-rc-almond),var(--color-rc-almond))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 ease-out group-hover:bg-[length:100%_2px] motion-reduce:transition-none">
+            {STUDIO_INFO.email}
+          </span>
+        </a>
+        <div className="mt-7">
+          <PillButton href="/start" variant="almond">
+            Start a project
+          </PillButton>
+        </div>
+
+        {/* Where to go next, in two short centred rows. */}
+        <nav aria-label="Footer" className="mt-16 flex flex-col items-center gap-3 text-sm text-rc-blue-300">
+          <ul className="rc-dim flex flex-wrap items-center justify-center gap-x-6 md:gap-x-8">
+            {LOOK.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={link}>
+                  {l.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="rc-dim flex flex-wrap items-center justify-center gap-x-6 md:gap-x-8">
+            {ELSEWHERE.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className={`${link} gap-1`}>
+                  {l.text}
+                  <span aria-hidden="true" className="rc-arrow text-rc-foil">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-14 flex w-full flex-col items-center gap-3 border-t border-rc-almond/10 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-rc-blue-300 md:flex-row md:flex-wrap md:justify-center md:gap-x-3">
           <p className="flex items-center gap-2.5">
             <Image src="/brand/rcintel-badge.svg" alt="" width={22} height={22} className="h-5.5 w-5.5" />
             © 2026 {STUDIO_INFO.name}, founded by {STUDIO_INFO.founder}
           </p>
+          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
           <p suppressHydrationWarning className="tabular-nums">
             India, <span className="text-rc-almond">{time ?? "--:--:--"}</span> IST
           </p>
+          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
           <p className="text-rc-foil">{STUDIO_INFO.launchDate}</p>
+          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
           <button
             type="button"
             onClick={toTop}
-            className="group inline-flex min-h-11 items-center gap-1.5 self-start uppercase transition-colors hover:text-rc-paper sm:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
+            className="group inline-flex min-h-11 items-center gap-1.5 uppercase transition-colors hover:text-rc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue md:min-h-0"
           >
             Back to top
             <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none">
