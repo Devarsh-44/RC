@@ -197,7 +197,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
                   </div>
                 )}
               </div>
-              <div className="cp-media-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(26_36_47/0.92),rgb(26_36_47/0.45)_45%,rgb(26_36_47/0.15))]" />
+              <div className="cp-media-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(26_36_47/0.95),rgb(26_36_47/0.6)_50%,rgb(26_36_47/0.3))]" />
             </div>
           </div>
 
@@ -216,7 +216,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
                 <span>{study.category}</span>
                 <span className="tabular-nums">{study.year}</span>
               </p>
-              <h1 className="cp-name mt-4 max-w-[14ch] font-poster text-[clamp(3.6rem,12.2vw,15.5rem)] uppercase leading-[0.8] tracking-[-0.01em] [overflow-wrap:anywhere]">{heroName(study)}</h1>
+              <h1 className="cp-name mt-4 max-w-[14ch] font-poster text-[clamp(3.6rem,12.2vw,15.5rem)] uppercase leading-[0.84] tracking-[-0.01em] [overflow-wrap:anywhere]">{heroName(study)}</h1>
             </div>
           </div>
         </div>
@@ -440,7 +440,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
       {/* 7. Dark band: the work, interactively */}
       <div className="overflow-clip bg-rc-ink pb-28 text-rc-paper">
         {study.compares && (
-          <section aria-labelledby="cp-compare-title" className="mx-auto max-w-6xl px-4 pt-28 sm:px-6 lg:px-8">
+          <section aria-labelledby="cp-compare-title" className="px-5 pt-28 sm:px-6">
             <h2 id="cp-compare-title" className="font-poster text-[clamp(2.25rem,4.4vw,5.5rem)] uppercase leading-[0.9]">
               {study.compares.title}
             </h2>
@@ -451,8 +451,8 @@ export function CasePage({ study }: { study: CaseStudy }) {
         {study.screens && study.screens.length > 0 && <ScreensViewer screens={study.screens} site={siteOf(study)} />}
         {study.lab && <CaseLab lab={study.lab} />}
 
-        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 pt-28 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
+        <section className="grid grid-cols-1 gap-12 px-5 pt-28 sm:px-6 md:grid-cols-8">
+          <div className="md:col-span-4">
             <h2 className="font-poster text-[clamp(1.75rem,2.4vw,3rem)] uppercase leading-[0.9]">Details worth noticing</h2>
             <ul className="mt-6 space-y-4">
               {study.visualHighlights.map((h) => (
@@ -463,13 +463,13 @@ export function CasePage({ study }: { study: CaseStudy }) {
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-6">
+          <div className="md:col-span-4">
             <h2 className="font-poster text-[clamp(1.75rem,2.4vw,3rem)] uppercase leading-[0.9]">Honest caveats</h2>
             <p className="mt-6 text-base leading-[1.75] text-rc-blue-300">{study.impactCaveat}</p>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-8">
+        <section className="px-5 pt-20 sm:px-6">
           <div className="flex flex-col items-start justify-between gap-5 rounded-[1.5rem] bg-rc-deep p-8 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-heading text-2xl font-semibold">Want the full story?</h2>
@@ -500,8 +500,8 @@ export function CasePage({ study }: { study: CaseStudy }) {
               <ArrowUpRight className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.14,1,0.34,1)] group-hover:-translate-y-1 group-hover:translate-x-1" weight="bold" />
             </span>
           </div>
-          <figure className="relative aspect-[4/3] overflow-clip rounded-[1rem] md:col-span-4 md:aspect-[11/12]" style={{ backgroundColor: STUDY_GROUND[next.slug] }}>
-            <div className="cp-next-img absolute inset-x-0 -inset-y-[8%] will-change-transform">
+          <figure className="relative aspect-[16/10] overflow-clip rounded-[1rem] md:col-span-4" style={{ backgroundColor: STUDY_GROUND[next.slug] }}>
+            <div className="cp-next-img absolute inset-x-0 -inset-y-[6%] will-change-transform">
               <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.14,1,0.34,1)] group-hover:scale-[1.04]">
                 {next.cover ? (
                   <Image src={next.cover.src} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
