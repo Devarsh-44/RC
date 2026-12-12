@@ -184,7 +184,7 @@ export function AboutJourney() {
           <Cloud variant={0} depth={0.6} className="left-[-2%] top-[4%] z-10 w-[clamp(130px,30vw,400px)]" delay={0} />
           <Cloud variant={1} depth={0.9} className="right-[2%] top-[0%] z-10 w-[clamp(90px,16vw,220px)]" delay={-2} />
 
-          <figure className="aj-print relative z-20 w-[min(64vw,330px)] -rotate-[4deg]">
+          <figure className="aj-print relative z-20 w-[min(50vw,330px)] -rotate-[4deg]">
             <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-3deg] bg-rc-almond/80 shadow-sm" />
             <div className="bg-rc-card p-2.5 pb-9 shadow-[0_40px_80px_-30px_rgba(31,42,54,0.65)] sm:p-3 sm:pb-11">
               <div className="relative aspect-[3/4] overflow-clip bg-rc-ink">
@@ -208,7 +208,7 @@ export function AboutJourney() {
         </div>
 
         <div className="relative z-30 mx-auto grid w-full max-w-6xl grid-cols-1 items-end gap-6 lg:grid-cols-12">
-          <p className="aj-name font-poster text-[clamp(3.4rem,10.5vw,9.5rem)] uppercase leading-[0.85] text-rc-night lg:col-span-8">
+          <p className="aj-name font-poster whitespace-nowrap text-[clamp(2.9rem,12.5vw,4.5rem)] uppercase leading-[0.85] lg:text-[clamp(4.5rem,7.6vw,7.75rem)] text-rc-night lg:col-span-8">
             Devarsh·Kotak
           </p>
           <div className="aj-hero-fade lg:col-span-4 lg:pb-3">

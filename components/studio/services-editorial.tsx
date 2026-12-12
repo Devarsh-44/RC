@@ -34,6 +34,14 @@ const PRICE: Record<string, { from: string; note?: string }> = {
   data: { from: "$2,000" },
 };
 const pad = (n: number) => String(n).padStart(2, "0");
+const START_LABEL: Record<string, string> = {
+  brand: "Start a brand project",
+  product: "Start a product project",
+  web: "Start a website project",
+  systems: "Start a design system project",
+  data: "Start a data project",
+};
+
 const START_TYPE: Record<string, string> = { brand: "brand", product: "product", web: "website", systems: "system", data: "data" };
 
 const EVERY_PROJECT = [
@@ -268,7 +276,7 @@ function ServicesMobile() {
                       </p>
                     )}
                     <div className="sm-in">
-                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>Start a {s.title.toLowerCase()} project</StartButton>
+                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>{START_LABEL[s.id] ?? "Start a project"}</StartButton>
                     </div>
                   </div>
                 </div>
@@ -558,7 +566,7 @@ export function ServicesEditorial() {
                     </div>
 
                     <div className="se-in">
-                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>Start a {s.title.toLowerCase()} project</StartButton>
+                      <StartButton href={`/start?type=${START_TYPE[s.id]}`}>{START_LABEL[s.id] ?? "Start a project"}</StartButton>
                     </div>
                   </div>
                 </div>
