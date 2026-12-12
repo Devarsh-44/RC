@@ -29,7 +29,8 @@ const BAND_SPOTS: CloudSpot[][] = [
 /**
  * Home "Selected work", in the same poster style as /work.
  *  1. A big SELECTED WORK title with a numbered index of the projects.
- *  2. One colour band per project that slides up over the one before it:
+ *  2. One colour band per project. On laptops each band holds still for a
+ *     moment, then the next slides up over it:
  *     number, kind and year, the picture settling to full size with clouds
  *     around it, and the name set huge at the bottom. The band opens the study.
  *  3. A way through to every case study.
@@ -116,10 +117,10 @@ export function HomeWork() {
           const cover = s.cover;
           const w = cover ? Math.min(cover.width, 820) : 820;
           return (
-            <li key={s.slug} className="hw-band sticky top-0" style={{ zIndex: i + 1 }}>
+            <li key={s.slug} className="hw-band sticky top-0 md:mb-[45svh] md:last:mb-0" style={{ zIndex: i + 1 }}>
               <Link
                 href={`/work/${s.slug}`}
-                className="group relative flex flex-col overflow-clip rounded-t-[2rem] px-5 pb-10 pt-10 shadow-[0_-24px_50px_-30px_rgb(26_36_47/0.5)] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6 md:min-h-[100svh] md:pt-12"
+                className="group relative flex flex-col overflow-clip rounded-t-[2rem] px-5 pb-10 pt-24 shadow-[0_-24px_50px_-30px_rgb(26_36_47/0.5)] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6 md:min-h-[100svh] md:pt-28"
                 style={{ backgroundColor: s.accent.bg, color: s.accent.ink }}
               >
                 <CloudField className="hw-cloud" spots={BAND_SPOTS[i % BAND_SPOTS.length]} />
@@ -133,7 +134,7 @@ export function HomeWork() {
                 <div className="relative mt-10 flex justify-center md:mt-8">
                   <div
                     className="hw-frame relative aspect-[16/10] overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform"
-                    style={{ width: `min(100%, ${w}px, 88svh)`, backgroundColor: STUDY_GROUND[s.slug] }}
+                    style={{ width: `min(100%, ${w}px, 84svh)`, backgroundColor: STUDY_GROUND[s.slug] }}
                   >
                     <div className="hw-img absolute inset-x-0 -inset-y-[5%] will-change-transform">
                       <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.14,1,0.34,1)] group-hover:scale-[1.04]">
