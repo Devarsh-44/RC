@@ -9,6 +9,8 @@ import { CASE_STUDIES, type CaseStudy, type CaseStudyMedia } from "@/lib/studio-
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { gsap, useGSAP, RISE } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
+import { BigTitle } from "@/components/studio/big-title";
+import { SwirlCloud } from "@/components/studio/swirl-cloud";
 import { cn } from "@/lib/utils";
 
 /**
@@ -100,8 +102,14 @@ export function WorkCards({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // Plays when the row comes into view (straight away at the top of /work).
         const st = { trigger: root.current, start: "top 80%" };
-        gsap.from(".wc-head > *", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, delay: 0.1, scrollTrigger: st });
-        gsap.from(".wc-card", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, delay: 0.2, scrollTrigger: st });
+        if (root.current?.querySelector(".wc-head")) gsap.from(".wc-head", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, delay: 0.1, scrollTrigger: st });
+        gsap.from(".wc-card", { y: RISE.y * 2.5, rotate: (i) => (i % 2 ? 2.5 : -2.5), opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.09, delay: 0.2, scrollTrigger: st });
+      });
+      // Laptop: the cards float gently out of step as the row scrolls past.
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+        gsap.utils.toArray<HTMLElement>(".wc-float", root.current).forEach((el, i) => {
+          gsap.fromTo(el, { y: i % 2 ? -14 : 18 }, { y: i % 2 ? 14 : -18, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+        });
       });
       return () => mm.revert();
     },
@@ -119,10 +127,14 @@ export function WorkCards({
 
   return (
     <section ref={root} aria-labelledby={`wc-${level}-title`} className={cn("relative overflow-x-clip pb-20 pt-32 sm:pt-36", className)}>
-      <div className="wc-head mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Heading id={`wc-${level}-title`} className="font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-rc-night">
-          {title} <span className="text-rc-blue-700">{line}</span>
-        </Heading>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        {level === "h2" ? (
+          <BigTitle id={`wc-${level}-title`} label={title.replace(/\.$/, "")} meta={`${String(studies.length).padStart(2, "0")} projects`} />
+        ) : (
+          <Heading id={`wc-${level}-title`} className="wc-head font-heading text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-rc-night">
+            {title} <span className="text-rc-blue-700">{line}</span>
+          </Heading>
+        )}
       </div>
 
       {/* The row lines up with the page's left edge and runs off the right */}
@@ -137,6 +149,7 @@ export function WorkCards({
           const pic = pictureFor(s, i);
           return (
             <li key={s.slug} className="wc-card shrink-0 snap-start">
+              <div className="wc-float">
               <Link
                 href={`/work/${s.slug}`}
                 data-flood
@@ -147,6 +160,12 @@ export function WorkCards({
               >
                 {/* Deeper band behind the lower part of the picture */}
                 <span aria-hidden="true" className="wc-band absolute inset-x-0 bottom-0 h-[34%]" style={{ backgroundColor: look.band }} />
+                {/* A swirl cloud drifting in beside the picture */}
+                <span aria-hidden="true" className={cn("pointer-events-none absolute z-[2] w-[34%]", i % 2 ? "bottom-[22%] right-[-9%]" : "bottom-[24%] left-[-9%]")}>
+                  <span className="sc-bob block" style={{ animationDelay: `${-i * 1.7}s` }}>
+                    <SwirlCloud variant={(i % 3) as 0 | 1 | 2} className="h-auto w-full drop-shadow-[0_8px_12px_rgba(31,42,54,0.16)]" />
+                  </span>
+                </span>
                 {/* Light falling on the top of the card */}
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit] bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0)_28%)]" />
 
@@ -187,6 +206,7 @@ export function WorkCards({
                   <CaretRight className="h-4 w-4" weight="bold" />
                 </span>
               </Link>
+              </div>
             </li>
           );
         })}

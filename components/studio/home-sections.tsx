@@ -9,6 +9,7 @@ import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, RISE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+import { BigTitle } from "@/components/studio/big-title";
 import { useBandGrow, useLineReveal, useWordFade } from "@/components/studio/line-reveal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -24,14 +25,31 @@ export function ServicesStack() {
   useWordFade(root, ".hs-words");
   useBandGrow(root);
 
+  // Each service card comes up from below its slot and opens from the bottom
+  // edge as it arrives, fully solid the whole way (no see-through stacking).
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".hs-svc", root.current).forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 70, clipPath: "inset(18% 0% 0% 0% round 1.5rem)" },
+            { y: 0, clipPath: "inset(0% 0% 0% 0% round 1.5rem)", clearProps: "clipPath", duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: card, start: "top 92%" } }
+          );
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
+
   return (
     <section ref={root} id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <h2 id="hs-services-title" className="hs-reveal font-heading text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.9] tracking-[-0.06em]">
-              Services
-            </h2>
+            <BigTitle id="hs-services-title" label="Services" size="text-[clamp(3.5rem,7.5vw,7rem)]" />
             <p className="hs-words mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
               Brand, product, web, systems and data, designed and built by the same hands. You brief one person, and it goes from the first sketch to the live product.
             </p>
@@ -57,7 +75,7 @@ export function ServicesStack() {
         <ol className="lg:col-span-7">
           {SERVICES.map((s, i) => (
             <li key={s.id} className="sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
-              <article className="rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">
+              <article className="hs-svc rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">
                 <div className="flex items-start justify-between gap-6">
                   <div>
                     <p className="text-sm tabular-nums text-rc-blue-700">{pad(i + 1)}</p>
@@ -546,10 +564,8 @@ export function HomeFaq() {
   return (
     <section ref={root} aria-labelledby="hs-faq-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-28 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
-        <h2 id="hs-faq-title" className="hs-reveal font-heading text-[clamp(2.5rem,5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.05em] lg:col-span-4">
-          Questions clients ask
-        </h2>
-        <div className="space-y-2 lg:col-span-8">
+        <BigTitle id="hs-faq-title" label="Questions clients ask" meta={`${pad(FAQ.length)} questions`} metaTone="text-rc-blue-300" size="text-[clamp(2.75rem,7vw,7rem)]" className="lg:col-span-12" />
+        <div className="space-y-2 lg:col-span-8 lg:col-start-5">
           {FAQ.map((f) => (
             <details key={f.q} className="rc-faq group rounded-[1.1rem] bg-rc-deep/70 transition-colors open:bg-rc-deep">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-lg font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rc-blue [&::-webkit-details-marker]:hidden">

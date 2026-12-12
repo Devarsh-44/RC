@@ -91,6 +91,31 @@ const SHUFFLE = [
 export function HeroReel({ ready }: { ready: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
 
+  // Laptop scroll: as the page moves on, the hand of cards opens up. The side
+  // cards spread outward, lift and tilt away from the capsule, and the
+  // capsule leans forward a touch. It runs on the card faces, so it never
+  // fights the intro, which moves the card slots.
+  useGSAP(
+    () => {
+      const root = stage.current;
+      if (!root) return;
+      const hero = root.closest("section") ?? root;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+        gsap.utils.toArray<HTMLElement>(".rc-reel-card", root).forEach((card, i) => {
+          const d = i - CENTER;
+          const vars =
+            d === 0
+              ? { y: -14, scale: 1.05 }
+              : { x: d * 34 + Math.sign(d) * 10, y: -Math.abs(d) * 12 + 4, rotate: d * 3.5 };
+          gsap.to(card, { ...vars, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: stage }
+  );
+
   useGSAP(
     () => {
       if (!ready || prefersReducedMotion() || !stage.current) return;
@@ -210,7 +235,7 @@ export function HeroReel({ ready }: { ready: boolean }) {
       ref={stage}
       role="region"
       aria-label="RCintel Brand Kit"
-      className="rc-reel w-full overflow-clip py-4 [--reel-h:clamp(190px,30vh,340px)]"
+      className="rc-reel w-full overflow-clip py-4 md:-my-8 md:py-12 [--reel-h:clamp(190px,30vh,340px)]"
     >
       <ul className="flex items-center justify-center gap-[clamp(0.75rem,1.6vw,1.5rem)]">
         {CARDS.map((card, i) => {
@@ -227,7 +252,7 @@ export function HeroReel({ ready }: { ready: boolean }) {
             >
               <div
                 className={cn(
-                  "relative flex h-full items-center justify-center overflow-clip rounded-[1.25rem] ring-1 ring-rc-almond/10",
+                  "rc-reel-card relative flex h-full items-center justify-center overflow-clip rounded-[1.25rem] ring-1 ring-rc-almond/10",
                   isCenter && "shadow-rc-preview"
                 )}
                 style={{ backgroundColor: card.ground }}
