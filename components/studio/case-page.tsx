@@ -485,7 +485,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
             {/* 6. Next project */}
       <Link
         href={`/work/${next.slug}`}
-        className="cp-next group relative flex min-h-[93svh] flex-col overflow-clip px-5 pb-10 pt-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6"
+        className="cp-next group relative flex md:min-h-[93svh] flex-col overflow-clip px-5 pb-10 pt-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current sm:px-6"
         style={{ backgroundColor: next.accent.bg, color: next.accent.ink }}
       >
         <div className={`${KICKER} flex items-start justify-between gap-6`}>
