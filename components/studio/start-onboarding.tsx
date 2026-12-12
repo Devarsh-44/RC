@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, EnvelopeSimple, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUpRight, Check, Copy, EnvelopeSimple } from "@phosphor-icons/react";
 import { PROJECT_TYPES, STUDIO_INFO } from "@/lib/studio-data";
 import { gsap, Flip, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { CloudField, type CloudSpot } from "@/components/studio/cloud-field";
@@ -293,7 +293,7 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
           <span aria-hidden="true" className="block h-px bg-current opacity-20" />
         </div>
 
-        <div className={cn("so-stage relative mt-12 scroll-mt-28", selected && "min-h-[60rem] sm:min-h-[48rem]")}>
+        <div className={cn("so-stage relative mt-12 scroll-mt-28", selected && "min-h-[70rem] sm:min-h-[54rem]")}>
           <ul className="so-pick grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {PROJECT_TYPES.map((t, i) => {
               const expanded = selected === t.id;
@@ -348,19 +348,40 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
               aria-labelledby="so-type-title"
               className="so-card absolute inset-0 z-20 overflow-y-auto rounded-[1.5rem] bg-rc-ink text-rc-paper shadow-[0_40px_80px_-35px_rgb(26_36_47/0.65)]"
             >
+              {/* Way back to the choices, and a quick switch to any other type */}
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-rc-paper/10 bg-rc-ink/95 px-6 py-4 backdrop-blur sm:px-10">
+                <button
+                  type="button"
+                  onClick={() => toggle(null)}
+                  className="group rc-pressable mr-2 inline-flex cursor-pointer items-center gap-2 rounded-full bg-rc-almond py-1.5 pl-1.5 pr-4 text-sm font-medium text-rc-night hover:bg-rc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rc-night/10">
+                    <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" weight="bold" />
+                  </span>
+                  All project types
+                </button>
+                <span className="sr-only">Or switch to:</span>
+                {PROJECT_TYPES.map((t) => {
+                  const on = t.id === type.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => !on && toggle(t.id)}
+                      aria-current={on ? "true" : undefined}
+                      className={cn(
+                        "rc-pressable cursor-pointer rounded-full border px-3.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue",
+                        on ? "cursor-default border-rc-paper/60 text-rc-paper" : "border-rc-almond/20 text-rc-blue-300 hover:border-rc-almond/50 hover:text-rc-almond"
+                      )}
+                    >
+                      {t.title}
+                    </button>
+                  );
+                })}
+              </div>
               <div className="grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-12">
                 <div className="lg:col-span-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className={`${KICKER} text-rc-blue-300`}>Step 02 · Your project</p>
-                    <button
-                      type="button"
-                      onClick={() => toggle(null)}
-                      aria-label="Choose a different project type"
-                      className="rc-pressable flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-rc-almond/20 text-rc-almond hover:bg-rc-almond/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
-                    >
-                      <X className="h-4 w-4" weight="bold" />
-                    </button>
-                  </div>
+                  <p className={`${KICKER} text-rc-blue-300`}>Step 02 · Your project</p>
                   <h2 id="so-type-title" className="mt-5 font-poster text-[clamp(3rem,5vw,4.75rem)] uppercase leading-[0.88]">
                     {type.title}
                   </h2>
@@ -379,7 +400,7 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
                       <span className="mt-2 block font-poster text-[clamp(2.5rem,4vw,3.5rem)] leading-none tabular-nums">{PRICE_OF[type.id]}</span>
                     </p>
                   )}
-                  <p className="mt-6 text-sm leading-relaxed text-rc-blue-300/80">Press Escape to pick another type.</p>
+                  <p className="mt-6 text-sm leading-relaxed text-rc-blue-300/80">Change your mind? Pick another type above, or press Escape.</p>
                 </div>
 
                 {sent ? (
