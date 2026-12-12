@@ -24,38 +24,6 @@ export function ServicesStack() {
   useWordFade(root, ".hs-words");
   useBandGrow(root);
 
-  // On wide screens, a big step number rolls from 01 to 04 as you read down
-  // the service cards, and the matching step lights up: a project running
-  // from brief to launch while you scroll. Hidden on phones and with reduced
-  // motion, where the steps stay as a plain list.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 1024px)" }, (ctx) => {
-        const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
-        if (!motion || !wide) return;
-        const chips = gsap.utils.toArray<HTMLElement>(".hs-step");
-        let current = -1;
-        const show = (i: number) => {
-          if (i === current) return;
-          current = i;
-          gsap.to(".hs-stepnum-strip", { yPercent: -(100 / STEPS.length) * i, duration: 0.7, ease: "expo.out" });
-          chips.forEach((c, j) => (c.dataset.active = String(j === i)));
-        };
-        show(0);
-        ScrollTrigger.create({
-          trigger: ".hs-cards",
-          start: "top 60%",
-          end: "bottom 70%",
-          onUpdate: (self) => show(Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length))),
-        });
-        return () => chips.forEach((c) => delete c.dataset.active);
-      });
-      return () => mm.revert();
-    },
-    { scope: root }
-  );
-
   return (
     <section ref={root} id="services" aria-labelledby="hs-services-title" className="mx-2 rounded-[2rem] bg-rc-night px-4 py-24 text-rc-paper sm:mx-4 sm:px-6 sm:py-32 lg:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12">
@@ -67,25 +35,10 @@ export function ServicesStack() {
             <p className="hs-words mt-6 max-w-md text-lg leading-relaxed text-rc-blue-300">
               Brand, product, web, systems and data, designed and built by the same hands. You brief one person, and it goes from the first sketch to the live product.
             </p>
-            <div aria-hidden="true" className="hs-stepnum mt-10 hidden items-end gap-3 lg:flex">
-              <div className="h-[1em] overflow-hidden font-heading text-[clamp(4.5rem,7vw,6.5rem)] font-semibold tracking-[-0.06em] text-rc-almond tabular-nums">
-                <div className="hs-stepnum-strip">
-                  {STEPS.map((s, i) => (
-                    <div key={s} className="h-[1em] leading-none">
-                      {pad(i + 1)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <span className="flex flex-col pb-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-rc-foil">
-                <span>Step</span>
-                <span>/ {pad(STEPS.length)}</span>
-              </span>
-            </div>
-            <ol className="mt-8 flex flex-wrap items-center gap-2 lg:mt-5" aria-label="How a project runs">
+            <ol className="mt-8 flex flex-wrap items-center gap-2" aria-label="How a project runs">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-2 text-sm">
-                  <span className="hs-step rc-chip rounded-full bg-rc-paper/8 px-3 py-1 text-rc-almond">{s}</span>
+                  <span className="rc-chip rounded-full bg-rc-paper/8 px-3 py-1 text-rc-almond">{s}</span>
                   {i < STEPS.length - 1 && <span aria-hidden="true" className="h-px w-4 bg-rc-almond/30" />}
                 </li>
               ))}
@@ -101,7 +54,7 @@ export function ServicesStack() {
           </div>
         </div>
 
-        <ol className="hs-cards lg:col-span-7">
+        <ol className="lg:col-span-7">
           {SERVICES.map((s, i) => (
             <li key={s.id} className="sticky mb-6 lg:mb-10" style={{ top: `calc(6.5rem + ${i * 1.1}rem)` }}>
               <article className="rounded-[1.5rem] bg-rc-card p-7 text-rc-night shadow-[0_-12px_40px_-20px_rgba(0,0,0,0.6)] sm:p-9">

@@ -397,20 +397,6 @@
   transition: transform 300ms var(--ease-out), background-color 300ms ease;
 }
 
-/* Home services: the step that matches the rolling number lights up. */
-.hs-step {
-  transition: transform 300ms var(--ease-out), background-color 300ms ease, color 300ms ease;
-}
-.hs-step[data-active="true"] {
-  background-color: var(--color-rc-almond);
-  color: var(--color-rc-night);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hs-stepnum {
-    display: none !important;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .rc-dim:has(a:hover) a:not(:hover) {
     opacity: 0.4;
