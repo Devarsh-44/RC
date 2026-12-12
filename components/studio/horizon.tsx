@@ -43,7 +43,7 @@ function labelFor(path: string) {
 type Shape = { kind: "box" | "head" | "line"; x: number; y: number; w: number; h: number; r?: string; rot?: number };
 
 const TEXT = "h1,h2,h3,h4,p,blockquote,dt,dd";
-const BOXY = "img,picture,video,canvas,figure";
+const BOXY = "img,picture,video,canvas";
 
 /** Nearest ancestor (up to `stop`) that clips its content, like a SplitText line mask. */
 function clipBox(node: Element, stop: Element): DOMRect | null {
