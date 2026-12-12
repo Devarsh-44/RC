@@ -123,7 +123,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
     <section
       ref={root}
       aria-label={`${film.kicker}: ${film.title}`}
-      className={cn("relative mx-2 overflow-clip rounded-[2rem] bg-black px-4 text-rc-paper sm:mx-4 sm:px-8", wide ? "py-24 sm:py-32" : "py-20 sm:py-28")}
+      className={cn("relative mx-2 overflow-clip rounded-[2rem] bg-black px-4 text-rc-paper sm:mx-4 sm:px-8", "py-20 sm:py-28")}
     >
       {/* Ambient light from the film itself (campaign) */}
       {wide && film.glow && (
@@ -150,7 +150,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
         </div>
 
         <div
-          className={cn("cf-frame relative mt-10 overflow-clip rounded-[1rem] bg-black shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)] ring-1 ring-white/10", wide ? "aspect-[21/9]" : "aspect-video")}
+          className={cn("cf-frame relative mt-10 overflow-clip rounded-[1rem] bg-black shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)] ring-1 ring-white/10", "aspect-video")}
         >
           <video
             ref={video}
@@ -159,7 +159,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             aria-describedby={descId}
             className="absolute inset-0 h-full w-full object-cover"
             onClick={togglePlay}

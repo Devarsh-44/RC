@@ -49,6 +49,24 @@ const POSTER_CLOUDS: CloudSpot[][] = [
 ];
 
 /**
+ * A big section name that rises in as you reach it, with a rule that draws
+ * across under it and the count on the right.
+ */
+function SectionTitle({ id, label, count, ink, className = "" }: { id: string; label: string; count: number; ink: string; className?: string }) {
+  return (
+    <div className={`md-sec mb-10 sm:mb-14 ${className}`}>
+      <div className="flex items-end justify-between gap-6 pb-4">
+        <h2 id={id} className="md-sec-title font-poster text-[clamp(3.25rem,9vw,9.5rem)] uppercase leading-[0.82] tracking-[-0.01em]">
+          {label}
+        </h2>
+        <span className={`md-sec-meta ${KICKER} shrink-0 pb-2 tabular-nums ${ink}`}>{pad(count)} {count === 1 ? "piece" : "pieces"}</span>
+      </div>
+      <span aria-hidden="true" className="md-sec-rule block h-px origin-left bg-current opacity-20" />
+    </div>
+  );
+}
+
+/**
  * Media: films and posters from the studio, in the same poster layout as
  * the case studies.
  *  1. Colour hero: MEDIA set huge, and a film still that grows out of the
@@ -116,20 +134,55 @@ export function MediaPage() {
           gsap.from(scope.querySelectorAll(".md-fade"), { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: scope.querySelector(".md-intro"), start: "top 60%" } });
           return () => head.revert();
         }),
-        // 3b. Reels rise in one after another.
+        // Section names: the letters rise, the rule draws across, the count fades in.
         task(() => {
-          gsap.from(scope.querySelectorAll(".md-reel"), { y: RISE.y * 2, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: scope.querySelector("#reels"), start: "top 75%" } });
+          const splits = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".md-sec")).map((el) => {
+            const split = SplitText.create(el.querySelector(".md-sec-title")!, { type: "chars", mask: "chars" });
+            const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 85%" } });
+            tl.from(split.chars, { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.035 }, 0)
+              .from(el.querySelector(".md-sec-rule"), { scaleX: 0, duration: 1.2, ease: "expo.out" }, 0.1)
+              .from(el.querySelector(".md-sec-meta"), { opacity: 0, y: 10, duration: 0.8, ease: "power2.out" }, 0.35);
+            return split;
+          });
+          return () => splits.forEach((s) => s.revert());
+        }),
+        // 3b. Reels fan in from below, tilted, then settle; on a laptop they drift apart as you scroll.
+        task(() => {
+          const reels = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".md-reel"));
+          gsap.from(reels, { y: RISE.y * 3, rotate: (i) => [-6, 0, 6][i % 3], opacity: 0, duration: 1.3, ease: "expo.out", stagger: 0.14, scrollTrigger: { trigger: scope.querySelector("#reels"), start: "top 70%" } });
+          const wide = gsap.matchMedia(scope);
+          wide.add("(min-width: 768px)", () => {
+            reels.forEach((r, i) => {
+              gsap.fromTo(r.querySelector(".md-reel-frame"), { y: i % 2 ? -28 : 36 }, { y: i % 2 ? 28 : -36, ease: "none", scrollTrigger: { trigger: scope.querySelector("#reels"), start: "top bottom", end: "bottom top", scrub: true } });
+            });
+          });
+          return () => wide.revert();
         }),
         // 4 and 5. Carousels and posters: the panel rises, the clouds drift in, the poster settles.
         task(() => {
           const splits = gsap.utils.toArray<HTMLElement>(scope.querySelectorAll(".md-poster")).map((el) => {
-            const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 82%" } });
+            // Posters side by side come in one after another, left to right.
+            const col = el.closest("ol")?.classList.contains("grid") ? Array.from(el.parentElement!.children).indexOf(el) % 3 : 0;
+            const tl = gsap.timeline({ delay: col * 0.12, scrollTrigger: { trigger: el, start: "top 82%" } });
             tl.from(el.querySelector(".md-panel"), { y: RISE.y * 2, opacity: 0, duration: 1.1, ease: "expo.out" }, 0)
               .from(el.querySelector(".md-frame"), { scale: 0.86, duration: 1.3, ease: "expo.out" }, 0.1)
               .from(el.querySelectorAll(".md-cloud"), { opacity: 0, scale: 0.6, duration: 1.2, ease: "expo.out", stagger: 0.1 }, 0.25);
+            // The poster drifts gently inside its frame as you scroll past.
+            const img = el.querySelector(".md-poster-img");
+            if (img) gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
             return rise(el.querySelector(".md-poster-title")!, el, "top 70%");
           });
-          return () => splits.forEach((s) => s.revert());
+          // On a laptop each carousel wipes open left to right, slide by slide, as it comes up.
+          const wide = gsap.matchMedia(scope);
+          wide.add("(min-width: 768px)", () => {
+            scope.querySelectorAll(".md-wipe").forEach((w) => {
+              gsap.fromTo(w, { clipPath: "inset(-20% 100% -30% -5% round 0.75rem)" }, { clipPath: "inset(-20% -5% -30% -5% round 0.75rem)", ease: "power2.out", scrollTrigger: { trigger: w, start: "top 88%", end: "top 40%", scrub: 0.6 } });
+            });
+          });
+          return () => {
+            splits.forEach((s) => s.revert());
+            wide.revert();
+          };
         }),
         // 6. Next band.
         task(() => {
@@ -220,10 +273,8 @@ export function MediaPage() {
 
       {/* 3. Films */}
       {FILMS.length > 0 && (
-        <section id="films" aria-labelledby="md-films-title" className="scroll-mt-24 bg-rc-ink pb-24 text-rc-paper">
-          <h2 id="md-films-title" className={`${KICKER} mb-6 px-5 text-rc-blue-300 sm:px-6`}>
-            Films
-          </h2>
+        <section id="films" aria-labelledby="md-films-title" className="scroll-mt-24 bg-rc-ink pb-24 pt-4 text-rc-paper">
+          <SectionTitle id="md-films-title" label="Films" count={FILMS.length} ink="text-rc-blue-300" className="px-5 sm:px-6" />
           <div className="space-y-6">
             {FILMS.map((f, i) => (
               <CaseFilm key={f.src} film={f} variant={i === 0 ? "launch" : "campaign"} />
@@ -234,10 +285,8 @@ export function MediaPage() {
 
       {/* 3b. Reels */}
       {REELS.length > 0 && (
-        <section id="reels" aria-labelledby="md-reels-title" className="scroll-mt-24 bg-rc-ink pb-28 pt-8 text-rc-paper">
-          <h2 id="md-reels-title" className={`${KICKER} mb-8 px-5 text-rc-blue-300 sm:px-6`}>
-            Reels
-          </h2>
+        <section id="reels" aria-labelledby="md-reels-title" className="scroll-mt-24 bg-rc-ink pb-28 pt-12 text-rc-paper">
+          <SectionTitle id="md-reels-title" label="Reels" count={REELS.length} ink="text-rc-blue-300" className="px-5 sm:px-6" />
           <div className="-mb-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-6 md:mx-auto md:grid md:max-w-[1180px] md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden">
             {REELS.map((r, i) => (
               <MediaReelCard key={r.src} reel={r} index={i} />
@@ -249,9 +298,7 @@ export function MediaPage() {
       {/* 4. Carousels */}
       {CAROUSELS.length > 0 && (
         <section id="carousels" aria-labelledby="md-carousels-title" className="scroll-mt-24 px-2 pt-28 sm:px-4 sm:pt-32">
-          <h2 id="md-carousels-title" className={`${KICKER} mb-6 px-3 text-rc-blue-700 sm:px-2`}>
-            Carousels
-          </h2>
+          <SectionTitle id="md-carousels-title" label="Carousels" count={CAROUSELS.length} ink="text-rc-blue-700" className="px-3 sm:px-2" />
           <ol className="space-y-16">
             {CAROUSELS.map((c, i) => {
               const panel = CAROUSEL_PANELS[i % CAROUSEL_PANELS.length];
@@ -260,7 +307,7 @@ export function MediaPage() {
                   <figure>
                     <div className="md-panel relative flex items-center justify-center overflow-clip rounded-[1.5rem] px-5 py-[8svh] sm:px-10 md:py-[10svh]" style={{ backgroundColor: panel.bg, color: panel.ink }}>
                       <CloudField className="md-cloud" spots={CAROUSEL_CLOUDS} />
-                      <div className="md-frame relative flex w-full justify-center">
+                      <div className="md-frame md-wipe relative flex w-full justify-center">
                         <MediaCarouselStrip carousel={c} ink={panel.ink} />
                       </div>
                     </div>
@@ -286,9 +333,7 @@ export function MediaPage() {
       {/* 5. Posters */}
       {POSTERS.length > 0 && (
         <section id="posters" aria-labelledby="md-posters-title" className="scroll-mt-24 px-2 pb-28 pt-28 sm:px-4 sm:pt-32">
-          <h2 id="md-posters-title" className={`${KICKER} mb-6 px-3 text-rc-blue-700 sm:px-2`}>
-            Posters
-          </h2>
+          <SectionTitle id="md-posters-title" label="Posters" count={POSTERS.length} ink="text-rc-blue-700" className="px-3 sm:px-2" />
           <ol className="grid grid-cols-1 gap-x-4 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
             {POSTERS.map((p, i) => {
               const panel = PANELS[i % PANELS.length];
@@ -297,19 +342,23 @@ export function MediaPage() {
                   <figure>
                     <div className="md-panel relative flex items-center justify-center overflow-clip rounded-[1.5rem] px-6 py-[10svh] sm:px-10" style={{ backgroundColor: panel.bg, color: panel.ink }}>
                       <CloudField className="md-cloud" spots={POSTER_CLOUDS[i % POSTER_CLOUDS.length]} />
+                      <div className="flex w-full justify-center" style={{ containerType: "inline-size" }}>
                       <a
                         href={p.src}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${p.title} full size`}
                         className="md-frame group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-                        style={{ aspectRatio: `${p.width} / ${p.height}`, width: `min(100%, ${Math.min(p.width, 560)}px, ${Math.round((p.width / p.height) * 56)}svh)` }}
+                        style={{ aspectRatio: `${p.width} / ${p.height}`, height: "min(52svh, 540px, calc(100cqw * 1.25))" }}
                       >
-                        <Image src={p.src} alt={p.alt} fill quality={90} sizes="(min-width: 1024px) 420px, (min-width: 768px) 560px, 86vw" className="object-cover" />
+                        <span className="md-poster-img absolute inset-x-0 -inset-y-[5%] block will-change-transform">
+                          <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 420px, (min-width: 768px) 45vw, 86vw" className="object-cover" />
+                        </span>
                         <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-rc-night/70 text-rc-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                           <ArrowsOut className="h-4 w-4" weight="bold" />
                         </span>
                       </a>
+                      </div>
                     </div>
                     <figcaption className="mt-5 grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 px-3 sm:px-2">
                       <span className={`${KICKER} tabular-nums text-rc-blue-700`}>{pad(i + 1)}</span>

@@ -5,7 +5,8 @@ import Image from "next/image";
 import type { MediaCarousel } from "@/lib/media-data";
 
 /**
- * One carousel strip. On a laptop the whole strip shows at once, so the
+ * One carousel strip, every carousel at the same width so they line up.
+ * On a laptop the whole strip shows at once, so the
  * shapes that run across slides read as one piece. On a phone it swipes one
  * slide at a time, like on Instagram, with dots to show where you are.
  */
@@ -26,7 +27,7 @@ export function MediaCarouselStrip({ carousel: c, ink }: { carousel: MediaCarous
   };
 
   return (
-    <div className="w-full" style={{ maxWidth: `${c.width}px` }}>
+    <div className="w-full max-w-[1200px]">
       <div
         ref={track}
         onScroll={onScroll}
@@ -39,7 +40,7 @@ export function MediaCarouselStrip({ carousel: c, ink }: { carousel: MediaCarous
           className="relative w-[calc(var(--slides)*100%)] md:w-full"
           style={{ "--slides": c.slides, aspectRatio: `${c.width} / ${c.height}` } as CSSProperties}
         >
-          <Image src={c.src} alt={c.alt} fill quality={90} sizes={`(min-width: 768px) ${Math.min(c.width, 1400)}px, ${c.slides * 92}vw`} className="rounded-[0.75rem] object-cover" />
+          <Image src={c.src} alt={c.alt} fill sizes={`(min-width: 768px) min(1200px, 90vw), ${c.slides * 90}vw`} className="rounded-[0.75rem] object-cover" />
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${c.slides}, 1fr)` }} aria-hidden>
             {Array.from({ length: c.slides }, (_, i) => (
               <span key={i} className="snap-start" />

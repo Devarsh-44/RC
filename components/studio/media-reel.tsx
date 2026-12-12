@@ -78,7 +78,7 @@ export function MediaReelCard({ reel: r, index }: { reel: MediaReel; index: numb
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-describedby={descId}
           className="absolute inset-0 h-full w-full object-cover"
         />
