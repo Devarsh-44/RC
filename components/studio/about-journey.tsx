@@ -267,7 +267,7 @@ export function AboutJourney() {
                       </span>
                       <span className="font-mono text-xs uppercase tracking-[0.16em] opacity-70">Stop {i + 1} of {ABOUT.timeline.length}</span>
                     </div>
-                    <p className="aj-stop-word mt-3 whitespace-nowrap pl-12 font-poster text-[clamp(4.5rem,15vw,12.5rem)] uppercase leading-[0.82] sm:pl-[4.5rem]">
+                    <p className={`aj-stop-word mt-3 whitespace-nowrap pl-12 font-poster uppercase leading-[0.82] sm:pl-[4.5rem] ${step.when.length > 5 ? "text-[clamp(3.25rem,9.5vw,8.5rem)]" : "text-[clamp(4.5rem,15vw,12.5rem)]"}`}>
                       {step.when}
                     </p>
                     <p className="aj-stop-fade mt-4 max-w-md pl-12 text-lg leading-relaxed opacity-85 sm:pl-[4.5rem]">{step.what}</p>
