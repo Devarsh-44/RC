@@ -97,8 +97,8 @@ export function StudioFooter() {
             alt="RCintel Design Studio"
             width={1360}
             height={1200}
-            sizes="(min-width: 640px) 340px, 60vw"
-            className="rc-foot-mark mt-8 h-auto w-[60vw] max-w-[340px] select-none"
+            sizes="(min-width: 640px) 290px, 56vw"
+            className="rc-foot-mark mt-8 h-auto w-[56vw] max-w-[290px] select-none"
             draggable={false}
           />
         </div>
@@ -144,18 +144,19 @@ export function StudioFooter() {
           </ul>
         </nav>
 
-        <div className="mt-14 flex w-full flex-col items-center gap-3 border-t border-rc-almond/10 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-rc-blue-300 md:flex-row md:flex-wrap md:justify-center md:gap-x-3">
-          <p className="flex items-center gap-2.5">
-            <Image src="/brand/rcintel-badge.svg" alt="" width={22} height={22} className="h-5.5 w-5.5" />
-            © 2026 {STUDIO_INFO.name}, founded by {STUDIO_INFO.founder}
-          </p>
-          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
-          <p suppressHydrationWarning className="tabular-nums">
-            India, <span className="text-rc-almond">{time ?? "--:--:--"}</span> IST
-          </p>
-          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
-          <p className="text-rc-foil">{STUDIO_INFO.launchDate}</p>
-          <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
+        <div className="mt-14 flex w-full flex-col items-center gap-4 border-t border-rc-almond/10 pt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-rc-blue-300">
+          <div className="flex flex-col items-center gap-3 md:flex-row md:flex-wrap md:justify-center md:gap-x-3">
+            <p className="flex items-center gap-2.5">
+              <Image src="/brand/rcintel-badge.svg" alt="" width={22} height={22} className="h-5.5 w-5.5" />
+              © 2026 {STUDIO_INFO.name}, founded by {STUDIO_INFO.founder}
+            </p>
+            <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
+            <p suppressHydrationWarning className="tabular-nums">
+              India, <span className="text-rc-almond">{time ?? "--:--:--"}</span> IST
+            </p>
+            <span aria-hidden="true" className="hidden text-rc-almond/30 md:inline">•</span>
+            <p className="text-rc-foil">{STUDIO_INFO.launchDate}</p>
+          </div>
           <button
             type="button"
             onClick={toTop}
