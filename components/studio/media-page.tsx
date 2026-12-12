@@ -158,7 +158,7 @@ export function MediaPage() {
                 {pad(FILMS.length + POSTERS.length)} pieces
               </span>
             </p>
-            <h1 className="cp-name mt-4 font-poster text-[clamp(5rem,24vw,26rem)] uppercase leading-[0.82] tracking-[-0.01em]">Media</h1>
+            <h1 className="cp-name mt-4 font-poster text-[30vw] md:text-[clamp(5rem,24vw,26rem)] uppercase leading-[0.82] tracking-[-0.01em]">Media</h1>
           </div>
         </div>
       </header>
@@ -230,7 +230,7 @@ export function MediaPage() {
                         rel="noopener noreferrer"
                         aria-label={`Open ${p.title} full size`}
                         className="md-frame group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-                        style={{ aspectRatio: `${p.width} / ${p.height}`, width: `min(100%, ${Math.min(p.width, 560)}px, ${Math.round((p.width / p.height) * 64)}svh)` }}
+                        style={{ aspectRatio: `${p.width} / ${p.height}`, width: `min(100%, ${Math.min(p.width, 560)}px, ${Math.round((p.width / p.height) * 56)}svh)` }}
                       >
                         <Image src={p.src} alt={p.alt} fill quality={90} sizes="(min-width: 768px) 560px, 86vw" className="object-cover" />
                         <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-rc-night/70 text-rc-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
