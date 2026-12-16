@@ -1,7 +1,8 @@
 /* Mantissa (brand book v1.1). Obsidian, graphite, pearl and ash, with neon as
    one small accent on dark. The rc-* token names stay so every page picks up
-   the Mantissa palette; their values are Mantissa's now. Motion, shadows
-   and layout are kept exactly as on the RCintel site (his choice, Dec 16). */
+   the Mantissa palette; their values are Mantissa's now. Pages and layout
+   are RCintel's; motion and shadows follow the brand book (one fast moment
+   per page, no drop shadows). */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -38,11 +39,11 @@
   --color-mn-ash: #8A8D92;
   --color-mn-neon: #E7FF40;
 
-  --shadow-rc-nav: 0 8px 30px rgba(0, 0, 0, 0.22);
-  --shadow-rc-pill: 0 8px 24px rgba(0, 0, 0, 0.18);
-  --shadow-rc-preview: 0 24px 60px rgba(0, 0, 0, 0.4);
-  --shadow-rc-paper: 0 2cqw 5cqw rgba(13, 14, 16, 0.12);
-  --drop-shadow-rc-mascot: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --shadow-rc-nav: none;
+  --shadow-rc-pill: none;
+  --shadow-rc-preview: none;
+  --shadow-rc-paper: none;
+  --drop-shadow-rc-mascot: none;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -208,13 +209,9 @@
 /* ------------------------------------------------------------------ */
 /* Work tiles: restrained hover, a slow art push-in                    */
 /* ------------------------------------------------------------------ */
+/* Mantissa keeps tiles still: no push-in on hover. */
 .rc-tile-art {
-  transition: transform 900ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .rc-tile-art {
-    transform: scale(1.035);
-  }
+  transition: opacity 0.2s ease;
 }
 
 /* Route transitions are GSAP-driven (components/studio/page-transition.tsx,
@@ -299,11 +296,9 @@
 @keyframes rc-marquee {
   to { transform: translateX(-50%); }
 }
+/* Mantissa keeps it still: the marquee sits in place. */
 .rc-marquee {
-  animation: rc-marquee 38s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rc-marquee { animation: none; }
+  animation: none;
 }
 
 /* About: three-lap circuit (components/studio/three-lap-circuit.tsx).
@@ -433,12 +428,13 @@
   font-family: var(--font-poster), Georgia, serif;
   font-weight: 400;
 }
+/* Mantissa keeps it still: the clouds don't turn or bob. */
 .sc-curl {
   transform-box: view-box;
-  animation: sc-turn 9s linear infinite;
+  animation: none;
 }
 .sc-bob {
-  animation: sc-bob 7s ease-in-out infinite;
+  animation: none;
 }
 @keyframes sc-turn {
   to {
@@ -486,14 +482,5 @@
   }
 }
 
-/* Case study hero: the picture grows from the top right corner to a framed
-   size it can show sharply. Without motion it simply sits framed, clouds shown.
-   Before the motion starts, the picture and clouds wait hidden. */
-@media (prefers-reduced-motion: no-preference) {
-  .cp-media-pop {
-    opacity: 0;
-  }
-  .cp-hero-cloud {
-    opacity: 0;
-  }
-}
+/* Case study hero: Mantissa keeps it still, so the picture sits framed and
+   the clouds are shown from the start. */

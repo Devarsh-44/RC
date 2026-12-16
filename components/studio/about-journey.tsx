@@ -10,7 +10,7 @@ import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { ClosingCard } from "@/components/studio/home-sections";
 import { ThreeLapCircuit } from "@/components/studio/three-lap-circuit";
 import { SwirlCloud } from "@/components/studio/swirl-cloud";
-import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE, STILL, titleMoment } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
 
 /** Timeline panels: each one shows a real project from that moment. */
@@ -36,12 +36,15 @@ export function AboutJourney() {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
+  // The page's one fast moment (brand book v1.1): its title rises once.
+  useGSAP(() => titleMoment(root.current?.querySelectorAll(".aj-giant-in") ?? []), { scope: root });
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add(
-        { motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 768px)" },
+        { motion: STILL, wide: "(min-width: 768px)" },
         (ctx) => {
           const { motion } = ctx.conditions as { motion: boolean };
           if (!motion) return;
@@ -182,8 +185,8 @@ export function AboutJourney() {
           <Cloud variant={1} depth={0.9} className="right-[2%] top-[0%] z-10 w-[clamp(90px,16vw,220px)]" delay={-2} />
 
           <figure className="aj-print relative z-20 mt-28 w-[min(86vw,560px)] -rotate-[3deg] sm:mt-0 sm:w-[min(60vw,560px)]">
-            <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-3deg] bg-rc-almond/80 shadow-sm" />
-            <div className="bg-rc-card p-2.5 pb-9 shadow-[0_40px_80px_-30px_rgba(31,42,54,0.65)] sm:p-3 sm:pb-11">
+            <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-[-3deg] bg-rc-almond/80" />
+            <div className="bg-rc-card p-2.5 pb-9 sm:p-3 sm:pb-11">
               <div className="relative aspect-[4/3] overflow-clip bg-rc-ink">
                 <Image
                   src="/about/desk-sketch.jpg"
@@ -201,7 +204,7 @@ export function AboutJourney() {
                 width={220}
                 height={220}
                 unoptimized
-                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] rounded-[22%] drop-shadow-[0_8px_12px_rgba(13,14,16,0.25)] sm:h-28 sm:w-28"
+                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] rounded-[22%] sm:h-28 sm:w-28"
               />
               <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
                 Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}
@@ -285,11 +288,11 @@ export function AboutJourney() {
                           e.preventDefault();
                           flood(study.accent.bg, e.clientX, e.clientY, () => router.push(`/work/${study.slug}`));
                         }}
-                        className="aj-sticker group relative block w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3 text-rc-night shadow-[0_24px_40px_-22px_rgba(31,42,54,0.6)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                        className="aj-sticker group relative block w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3 text-rc-night transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                         style={{ rotate: `${flip ? -4 : 3}deg` }}
                         aria-label={`${study.shortTitle} case study`}
                       >
-                        <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-3 bg-rc-almond/80 shadow-sm" />
+                        <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 -rotate-3 bg-rc-almond/80" />
                         <div className="@container relative aspect-[3/2] w-full overflow-clip rounded-[0.6rem]" style={{ backgroundColor: STUDY_GROUND[study.slug] }}>
                           <div className="rc-tile-art absolute inset-0">
                             <StudyArt study={study} />
@@ -301,8 +304,8 @@ export function AboutJourney() {
                         </p>
                       </Link>
                     ) : (
-                      <div aria-hidden="true" className="aj-sticker relative w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3 shadow-[0_24px_40px_-22px_rgba(31,42,54,0.6)]" style={{ rotate: `${flip ? -4 : 3}deg` }}>
-                        <span className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-2 bg-rc-almond/80 shadow-sm" />
+                      <div aria-hidden="true" className="aj-sticker relative w-[min(100%,340px)] rounded-[0.9rem] bg-rc-card p-2.5 pb-3" style={{ rotate: `${flip ? -4 : 3}deg` }}>
+                        <span className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-2 bg-rc-almond/80" />
                         <div className="rc-grid-dark relative grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[0.6rem] bg-rc-ink font-mono text-[clamp(1rem,2.2vw,1.5rem)] text-rc-blue-300">
                           <span>
                             model.fit(<span className="text-rc-foil">data</span>)
@@ -337,7 +340,7 @@ export function AboutJourney() {
           <Cloud variant={1} depth={0.8} className="right-[2%] top-[-6%] z-0 w-[clamp(90px,18vw,210px)]" delay={-3} />
           <figure className="aj-print-a absolute left-[2%] top-0 z-10 w-[52%] -rotate-[5deg]">
             <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 rotate-[4deg] bg-rc-blue/70" />
-            <div className="bg-rc-card p-2 pb-8 shadow-[0_30px_60px_-28px_rgba(31,42,54,0.6)] sm:p-2.5 sm:pb-10">
+            <div className="bg-rc-card p-2 pb-8 sm:p-2.5 sm:pb-10">
               <div className="relative aspect-[3/4] overflow-clip bg-rc-ink">
                 <Image src="/about/poster-devarsh.jpg" alt={`A poster with ${STUDIO_INFO.founder}'s name set large behind a portrait`} fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover" />
               </div>
@@ -346,7 +349,7 @@ export function AboutJourney() {
           </figure>
           <figure className="aj-print-b absolute bottom-[6%] right-0 z-20 w-[66%] rotate-[4deg]">
             <span aria-hidden="true" className="absolute -top-3 left-8 z-10 h-6 w-20 rotate-[-6deg] bg-rc-almond/80" />
-            <div className="bg-rc-card p-2 pb-8 shadow-[0_30px_60px_-28px_rgba(31,42,54,0.6)] sm:p-2.5 sm:pb-10">
+            <div className="bg-rc-card p-2 pb-8 sm:p-2.5 sm:pb-10">
               <div className="relative aspect-[16/9] overflow-clip bg-rc-ink">
                 <Image src="/about/portfolio-cover.jpg" alt={`Portfolio cover with a portrait of ${STUDIO_INFO.founder} behind the word Portfolio`} fill sizes="(min-width: 1024px) 420px, 64vw" className="object-cover" />
               </div>
@@ -401,7 +404,7 @@ function Cloud({ variant, depth, className, delay, side = "right" }: { variant: 
     <div aria-hidden="true" data-depth={depth} data-side={side} className={`aj-cloud pointer-events-none absolute ${className}`}>
       <div className="aj-cloud-in">
         <div className="sc-bob" style={{ animationDelay: `${delay}s` }}>
-          <SwirlCloud variant={variant} className="h-auto w-full drop-shadow-[0_10px_14px_rgba(31,42,54,0.12)]" />
+          <SwirlCloud variant={variant} className="h-auto w-full" />
         </div>
       </div>
     </div>

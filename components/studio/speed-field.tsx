@@ -39,7 +39,7 @@ export function SpeedField({ className }: { className?: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = true;
     let w = 0;
     let h = 0;
     let dpr = 1;

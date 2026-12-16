@@ -2,9 +2,7 @@
 
 import { type ReactNode, useRef } from "react";
 import Image from "next/image";
-import { PillMascot } from "@/components/studio/pill-mascot";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { cn } from "@/lib/utils";
+import { gsap, useGSAP, prefersReducedMotion, STILL } from "@/lib/gsap";
 
 /**
  * Hero reel: five Brand Kit v2 cards that animate in and stay put.
@@ -39,8 +37,8 @@ const CARDS: Card[] = [
     ground: "var(--rc-night)",
     face: <Image src="/mantissa/mantissa-lockup-pearl.svg" alt="" width={2269} height={603} priority unoptimized className="h-auto w-[72%]" />,
   },
-  // ---- centre (index 2): capsule mascot, rendered with the shuffle faces ----
-  { key: "capsule", aspect: "4 / 5", label: "The capsule mascot", ground: "var(--rc-almond)", face: null },
+  // ---- centre (index 2): the Mantissa m (the capsule mascot was RCintel's) ----
+  { key: "mark", aspect: "4 / 5", label: "The Mantissa m", ground: "var(--rc-almond)", face: null },
   {
     key: "values",
     aspect: "5 / 4",
@@ -101,7 +99,7 @@ export function HeroReel({ ready }: { ready: boolean }) {
       if (!root) return;
       const hero = root.closest("section") ?? root;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+      mm.add(STILL, () => {
         gsap.utils.toArray<HTMLElement>(".rc-reel-card", root).forEach((card, i) => {
           const d = i - CENTER;
           const vars =
@@ -251,15 +249,12 @@ export function HeroReel({ ready }: { ready: boolean }) {
               }}
             >
               <div
-                className={cn(
-                  "rc-reel-card relative flex h-full items-center justify-center overflow-clip rounded-[1.25rem] ring-1 ring-rc-almond/10",
-                  isCenter && "shadow-rc-preview"
-                )}
+                className="rc-reel-card relative flex h-full items-center justify-center overflow-clip rounded-[1.25rem] ring-1 ring-rc-almond/10"
                 style={{ backgroundColor: card.ground }}
               >
                 {isCenter ? (
                   <>
-                    <PillMascot className="aspect-square h-[60%]" />
+                    <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className="h-auto w-[56%]" />
                     {SHUFFLE.map((f, n) => (
                       <div
                         key={n}

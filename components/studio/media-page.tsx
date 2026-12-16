@@ -10,7 +10,7 @@ import { MediaReelCard } from "@/components/studio/media-reel";
 import { MediaCarouselStrip } from "@/components/studio/media-carousel";
 import { CaseFilm } from "@/components/studio/case-film";
 import { CloudField, HERO_CLOUDS, type CloudSpot } from "@/components/studio/cloud-field";
-import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE, STILL, titleMoment } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -85,10 +85,13 @@ export function MediaPage() {
   const hero = FILMS[0] ? { src: FILMS[0].poster, alt: `Still from ${FILMS[0].title}`, width: FILMS[0].width, height: FILMS[0].height } : POSTERS[0];
   const work = CASE_STUDIES[0];
 
+  // The page's one fast moment (brand book v1.1): its title rises once.
+  useGSAP(() => titleMoment(root.current?.querySelectorAll(".cp-name") ?? []), { scope: root });
+
   useGSAP(
     () => {
       const scope = root.current!;
-      const motion = "(prefers-reduced-motion: no-preference)";
+      const motion = STILL;
 
       // 1. Hero: the word rises in, the still pops into its corner and grows as you scroll.
       const mm = gsap.matchMedia(scope);
@@ -204,14 +207,14 @@ export function MediaPage() {
   return (
     <div ref={root} className="bg-rc-paper text-rc-night">
       {/* 1. Colour hero */}
-      <header className="cp-hero relative h-[200svh] bg-rc-blue text-rc-night motion-reduce:h-auto">
-        <div className="sticky top-0 h-[100svh] overflow-clip motion-reduce:relative motion-reduce:h-auto motion-reduce:py-[16svh]">
+      <header className="cp-hero relative bg-rc-blue text-rc-night h-auto">
+        <div className="top-0 overflow-clip relative h-auto py-[16svh]">
           <CloudField className="cp-hero-cloud" spots={HERO_CLOUDS} />
           {hero && (
-            <div className="absolute inset-0 flex items-center justify-center px-5 motion-reduce:relative motion-reduce:inset-auto sm:px-6">
+            <div className="flex items-center justify-center px-5 sm:px-6 relative inset-auto">
               <div className="cp-media-pop relative">
                 <div
-                  className="cp-media relative overflow-clip rounded-[1.25rem] bg-rc-night shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform"
+                  className="cp-media relative overflow-clip rounded-[1.25rem] bg-rc-night will-change-transform"
                   style={{ aspectRatio: `${hero.width} / ${hero.height}`, width: `min(88vw, ${Math.min(hero.width, 960)}px, ${Math.round((hero.width / hero.height) * 70)}svh)` }}
                 >
                   <div className="cp-media-inner absolute inset-0">
@@ -223,7 +226,7 @@ export function MediaPage() {
           )}
         </div>
 
-        <div className="cp-ink absolute inset-x-0 top-0 z-20 flex h-[100svh] flex-col px-5 pb-[6svh] pt-28 motion-reduce:relative motion-reduce:h-auto motion-reduce:pb-12 sm:px-6">
+        <div className="cp-ink inset-x-0 top-0 z-20 flex flex-col px-5 pt-28 sm:px-6 relative h-auto pb-12">
           <div className="mt-auto">
             <p className={`cp-kick ${KICKER} flex flex-wrap gap-x-6 gap-y-1`}>
               <span>Films, reels, carousels and posters</span>
@@ -348,7 +351,7 @@ export function MediaPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${p.title} full size`}
-                        className="md-frame md-drift group relative block overflow-clip rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                        className="md-frame md-drift group relative block overflow-clip rounded-[0.75rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                         style={{ aspectRatio: `${p.width} / ${p.height}`, height: "min(52svh, 540px, calc(100cqw * 1.25))" }}
                       >
                         <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 420px, (min-width: 768px) 45vw, 86vw" className="object-cover" />

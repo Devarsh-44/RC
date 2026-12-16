@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE, STILL } from "@/lib/gsap";
 
 /**
  * Section headings rise out of their line masks as they come into view: the
@@ -17,7 +17,7 @@ export function useLineReveal(
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const splits = gsap.utils.toArray<HTMLElement>(selector, scope.current).map((el) =>
           SplitText.create(el, {
             type: "lines",
@@ -53,7 +53,7 @@ export function useBandGrow(scope: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         gsap.fromTo(
           scope.current,
           { scale: 0.92, y: 60 },
@@ -80,7 +80,7 @@ export function useWordFade(scope: RefObject<HTMLElement | null>, selector: stri
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const splits = gsap.utils.toArray<HTMLElement>(selector, scope.current).map((el) => {
           const split = SplitText.create(el, { type: "words" });
           gsap.fromTo(

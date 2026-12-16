@@ -70,7 +70,7 @@ export function MediaReelCard({ reel: r, index }: { reel: MediaReel; index: numb
 
   return (
     <figure ref={root} className="md-reel w-[min(78vw,340px)] shrink-0 snap-center md:w-auto">
-      <div className="md-reel-frame relative overflow-clip rounded-[1.75rem] bg-rc-night shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] ring-1 ring-rc-paper/10" style={{ aspectRatio: `${r.width} / ${r.height}` }}>
+      <div className="md-reel-frame relative overflow-clip rounded-[1.75rem] bg-rc-night ring-1 ring-rc-paper/10" style={{ aspectRatio: `${r.width} / ${r.height}` }}>
         <video
           ref={video}
           src={r.src}

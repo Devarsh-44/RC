@@ -11,7 +11,7 @@ export default function Loading() {
         height={500}
         priority
         unoptimized
-        className="h-16 w-auto animate-pulse"
+        className="h-16 w-auto"
       />
       <ShiftLights />
     </div>

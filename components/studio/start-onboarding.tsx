@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Check, Copy, EnvelopeSimple } from "@phosphor-icons/react";
 import { PROJECT_TYPES, STUDIO_INFO } from "@/lib/studio-data";
-import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion, STILL, titleMoment } from "@/lib/gsap";
 import { CloudField, type CloudSpot } from "@/components/studio/cloud-field";
 import { PRICE } from "@/components/studio/services-editorial";
 import { cn } from "@/lib/utils";
@@ -135,11 +135,14 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
   };
 
   // Hero and section entrances, once.
+  // The page's one fast moment (brand book v1.1): its title rises once.
+  useGSAP(() => titleMoment(root.current?.querySelectorAll(".so-title") ?? []), { scope: root });
+
   useGSAP(
     () => {
       const scope = root.current!;
       const mm = gsap.matchMedia(scope);
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const title = SplitText.create(scope.querySelectorAll(".so-title"), { type: "lines,chars", mask: "lines" });
         gsap.from(title.chars, { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.025, delay: 0.3 });
         gsap.from(scope.querySelectorAll(".so-kick > *, .so-lede"), { opacity: 0, y: 12, duration: 0.8, stagger: 0.06, delay: 0.6 });
@@ -295,7 +298,7 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
               return (
                 <li key={t.id} className="relative min-h-[17rem]">
                     <div
-                      className="so-card absolute inset-0 overflow-clip rounded-[1.25rem] shadow-[0_24px_44px_-30px_rgb(26_36_47/0.5)] transition-transform duration-300 hover:-translate-y-1"
+                      className="so-card absolute inset-0 overflow-clip rounded-[1.25rem] transition-transform duration-300 hover:-translate-y-1"
                       style={{ backgroundColor: TONES[t.id].bg, color: TONES[t.id].ink }}
                     >
                       <button
@@ -326,7 +329,7 @@ export function StartOnboarding({ initialType }: { initialType?: string }) {
           ) : (
             <section
               aria-labelledby="so-type-title"
-              className="so-panel overflow-clip rounded-[1.5rem] bg-rc-ink text-rc-paper shadow-[0_30px_60px_-34px_rgb(26_36_47/0.6)]"
+              className="so-panel overflow-clip rounded-[1.5rem] bg-rc-ink text-rc-paper"
             >
               {/* Way back to the choices, and a quick switch to any other type */}
               <div className="flex flex-wrap items-center gap-2 border-b border-rc-paper/10 px-6 py-4 sm:px-10">

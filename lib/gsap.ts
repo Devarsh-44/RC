@@ -34,8 +34,41 @@ export const EASE = {
  */
 export const RISE = { y: 36, duration: 0.95, ease: "expo.out" } as const;
 
+/**
+ * Mantissa motion rule (brand book v1.1, section 6): one fast moment per page,
+ * everything else still. 200-400 ms, ease-out, and none at all with reduced
+ * motion.
+ *
+ *  - STILL: a media query that never matches. The RCintel scroll animations
+ *    are parked behind it, so every page takes its still (reduced-motion)
+ *    path, which already shows every part in its final place.
+ *  - MOMENT: the query for the one moment a page keeps.
+ *  - prefersReducedMotion(): true on this site, so code that asks it stays
+ *    still. reducedMotionSet() reads the visitor's real setting.
+ */
+export const STILL = "not all";
+export const MOMENT = "(prefers-reduced-motion: no-preference)";
+
 export function prefersReducedMotion() {
+  return true;
+}
+
+export function reducedMotionSet() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * The one moment on a page: its title rises out of its line mask once, in
+ * 400 ms with a soft ease-out. Returns a cleanup for useGSAP.
+ */
+export function titleMoment(targets: gsap.DOMTarget) {
+  if (reducedMotionSet()) return () => {};
+  const split = SplitText.create(targets, { type: "lines,chars", mask: "lines" });
+  const tween = gsap.from(split.chars, { yPercent: 110, duration: 0.4, ease: "power2.out", stagger: 0.008 });
+  return () => {
+    tween.kill();
+    split.revert();
+  };
 }
 
 export { gsap, ScrollTrigger, SplitText, Flip, Observer, MotionPathPlugin, useGSAP };

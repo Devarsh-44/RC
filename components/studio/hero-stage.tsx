@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, reducedMotionSet } from "@/lib/gsap";
 import { SpeedField } from "@/components/studio/speed-field";
 import { PillButton } from "@/components/studio/motion-primitives";
 import { HeroMeta } from "@/components/studio/hero-meta";
@@ -11,8 +11,8 @@ const ROLLER = ["brands.", "products.", "websites.", "systems.", "motion."];
 
 /**
  * Home hero, centred:
- *   headline (line 2 is a word roller)
- *   brand reel: shuffle, settle on the capsule, fan out (then still)
+ *   headline (its one fast moment: the lines rise once)
+ *   brand reel: the cards, still
  *   one sentence + actions, meta bar
  * The animated parts start hidden (`rc-hero-pending`, so the finished layout
  * never flashes before the intro); GSAP takes over once `ready`. Without JS
@@ -25,36 +25,18 @@ export function HeroStage({ ready }: { ready: boolean }) {
     () => {
       if (!ready) return;
       const unhide = () => root.current?.classList.remove("rc-hero-pending");
-      if (prefersReducedMotion()) return unhide();
+      if (reducedMotionSet()) return unhide();
 
-      // 1. Headline rises out of its line masks while the reel shuffles.
+      // The page's one fast moment (brand book v1.1): the headline rises out
+      // of its line masks once. The word roller, the reel shuffle and the
+      // scroll dimming are gone; everything else is still.
       const split = SplitText.create(".hero-line", { type: "lines", mask: "lines" });
       gsap
-        .timeline({ defaults: { ease: "expo.out" } })
-        .from(split.lines, { yPercent: 110, duration: 1.1 })
-        .from(".hero-roller", { yPercent: 110, duration: 1.1 }, "<0.08")
-        // copy lands as the fan-out begins (~1.75s into the reel)
-        .from(".hero-fade", { opacity: 0, y: 18, duration: 0.9, stagger: 0.08 }, 1.75);
+        .timeline({ defaults: { ease: "power2.out", duration: 0.4 } })
+        .from(split.lines, { yPercent: 110 })
+        .from(".hero-roller", { yPercent: 110 }, "<0.06");
       // from() tweens have rendered their start states: safe to unhide.
       unhide();
-
-      // 2. Word roller (the last word in the DOM is a clone of the first).
-      const words = gsap.utils.toArray<HTMLElement>(".hero-roll-word", root.current);
-      const roll = gsap.timeline({ repeat: -1, delay: 3.4 });
-      for (let i = 1; i <= ROLLER.length; i++) {
-        roll.to(words, { yPercent: -100 * i, duration: 0.75, ease: "power4.inOut" }, `+=${i === 1 ? 0 : 1.6}`);
-      }
-      roll.set(words, { yPercent: 0 });
-      // Pause the roller while the hero is scrolled out of view.
-      ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? roll.resume() : roll.pause()) });
-
-      // 3. Scroll: content lifts and dims as the next section arrives.
-      gsap.to(".hero-content", {
-        yPercent: -10,
-        opacity: 0.3,
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-      });
 
       return () => split.revert();
     },

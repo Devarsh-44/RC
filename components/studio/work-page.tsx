@@ -8,7 +8,7 @@ import { CASE_STUDIES, STUDIO_INFO, type CaseStudy } from "@/lib/studio-data";
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
 import { CloudField, type CloudSpot } from "@/components/studio/cloud-field";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, RISE, STILL, titleMoment } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -46,10 +46,13 @@ const BAND_SPOTS: CloudSpot[][] = [
 export function WorkPage() {
   const root = useRef<HTMLDivElement>(null);
 
+  // The page's one fast moment (brand book v1.1): its title rises once.
+  useGSAP(() => titleMoment(root.current?.querySelectorAll(".wp-title") ?? []), { scope: root });
+
   useGSAP(
     () => {
       const scope = root.current!;
-      const motion = "(prefers-reduced-motion: no-preference)";
+      const motion = STILL;
 
       const mm = gsap.matchMedia(scope);
       mm.add(motion, () => {
@@ -149,7 +152,7 @@ export function WorkPage() {
 
                 <div className="relative mt-10 flex justify-center md:mt-8">
                   <div
-                    className="wp-frame relative aspect-[16/10] overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform"
+                    className="wp-frame relative aspect-[16/10] overflow-clip rounded-[1.25rem] will-change-transform"
                     style={{ width: `min(100%, ${w}px, 92svh)`, backgroundColor: STUDY_GROUND[s.slug] }}
                   >
                     <div className="wp-img absolute inset-x-0 -inset-y-[5%] will-change-transform">

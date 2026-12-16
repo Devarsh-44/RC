@@ -75,7 +75,7 @@ export function CompareSlider({ items, below }: { items: CaseStudyCompare[]; bel
       <div
         className={cn(
           "relative z-10 mx-auto select-none overflow-clip rounded-[1.25rem] bg-rc-deep ring-1 ring-rc-almond/12 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-rc-blue",
-          tall ? "aspect-[390/844] w-full max-w-xs" : "aspect-[16/10] w-full shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]"
+          tall ? "aspect-[390/844] w-full max-w-xs" : "aspect-[16/10] w-full"
         )}
         style={tall ? undefined : { maxWidth: `${sharpW}px` }}
       >

@@ -3,13 +3,8 @@
 import { useEffect, useState } from "react";
 import { rememberMorph } from "@/lib/route-morph";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/still";
 import { ArrowUpRight, LockSimple } from "@phosphor-icons/react";
 import { CASE_STUDIES, STUDIO_INFO, type CaseStudy } from "@/lib/studio-data";
 import { RevealBlock } from "@/components/studio/motion-primitives";

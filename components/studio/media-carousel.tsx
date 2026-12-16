@@ -34,7 +34,7 @@ export function MediaCarouselStrip({ carousel: c, ink }: { carousel: MediaCarous
         tabIndex={0}
         role="region"
         aria-label={`${c.title}, ${c.slides} slides. Scroll sideways to see each slide.`}
-        className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[0.75rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.6)] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:overflow-visible md:snap-none [&::-webkit-scrollbar]:hidden"
+        className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[0.75rem] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:overflow-visible md:snap-none [&::-webkit-scrollbar]:hidden"
       >
         <div
           className="relative w-[calc(var(--slides)*100%)] md:w-full"

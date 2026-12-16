@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowUpRight, Plus, X } from "@phosphor-icons/react";
 import { ABOUT, CASE_STUDIES, SERVICES, STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion, RISE } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion, RISE, STILL } from "@/lib/gsap";
 import { PRICE, SERVICE_SHOT, Ribbon, RIBBON_A, RIBBON_B, StartButton, TextLink } from "@/components/studio/services-editorial";
 import { cn } from "@/lib/utils";
 import { BigTitle } from "@/components/studio/big-title";
@@ -36,7 +36,7 @@ export function ServicesStack() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const statement = SplitText.create(".hs-statement", { type: "words" });
         gsap.fromTo(statement.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: ".hs-statement", start: "top 80%", end: "bottom 50%", scrub: true } });
         gsap.from(".hs-fade", { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, stagger: 0.08, scrollTrigger: { trigger: ".hs-statement", start: "top 85%" } });
@@ -80,7 +80,7 @@ export function ServicesStack() {
               ))}
             </ol>
 
-            <div className="hs-frame relative mt-8 hidden aspect-[16/11] overflow-clip rounded-[1rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] lg:block">
+            <div className="hs-frame relative mt-8 hidden aspect-[16/11] overflow-clip rounded-[1rem] bg-rc-deep lg:block">
               {SERVICES.map((s, i) => (
                 <Image
                   key={s.id}
@@ -203,7 +203,7 @@ export function OnePerson() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         // A plain rise (no line splitting): splitting would rebuild the
         // headline's markup and strip the chip button's click handler.
         gsap.from(".hs-one", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: ".hs-one", start: "top 85%" } });
@@ -227,7 +227,7 @@ export function OnePerson() {
             aria-label="Meet the founder"
             className="hs-chip group relative mx-[0.12em] inline-flex h-[0.82em] w-[1.45em] translate-y-[0.08em] cursor-pointer items-center justify-center rounded-[0.22em] bg-rc-blue align-baseline transition-transform duration-300 hover:-rotate-6 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-night"
           >
-            <span aria-hidden="true" className="absolute -inset-1 animate-ping rounded-[0.26em] border-2 border-rc-blue/50 [animation-duration:2.4s] motion-reduce:hidden" />
+            <span aria-hidden="true" className="absolute -inset-1 rounded-[0.26em] border-2 border-rc-blue/50 [animation-duration:2.4s] hidden" />
             <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className="h-[58%] w-auto" />
             <span className="pointer-events-none absolute -top-[0.55em] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-rc-night px-2.5 py-1 text-[0.13em] font-medium tracking-normal text-rc-paper">
               Meet the founder
@@ -407,7 +407,7 @@ function FounderCard({ origin, onClose }: { origin: HTMLElement; onClose: () => 
     <div className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6">
       <div ref={backdrop} className="absolute inset-0 bg-rc-night/65 md:backdrop-blur-sm" onClick={close} />
       {/* Stand-ins for the morph (hidden once the card swaps in) */}
-      <div ref={morph} aria-hidden="true" className="invisible fixed shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]" />
+      <div ref={morph} aria-hidden="true" className="invisible fixed" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={fly} src="/mantissa/mantissa-badge-dark.svg" alt="" aria-hidden="true" className="invisible fixed z-10 rounded-[22%]" />
 
@@ -416,7 +416,7 @@ function FounderCard({ origin, onClose }: { origin: HTMLElement; onClose: () => 
         role="dialog"
         aria-modal="true"
         aria-labelledby="fc-title"
-        className="relative max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-rc-blue text-rc-night shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]"
+        className="relative max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-rc-blue text-rc-night"
       >
         <button
           ref={closeBtn}
@@ -429,7 +429,7 @@ function FounderCard({ origin, onClose }: { origin: HTMLElement; onClose: () => 
         </button>
         <div className="grid grid-cols-1 md:grid-cols-12">
           <div className="flex flex-col justify-between gap-8 p-8 sm:p-10 md:col-span-5">
-            <div className="flex h-28 w-28 items-center justify-center rounded-full bg-rc-paper shadow-[0_16px_40px_-16px_rgba(31,42,54,0.6)] sm:h-36 sm:w-36">
+            <div className="flex h-28 w-28 items-center justify-center rounded-full bg-rc-paper sm:h-36 sm:w-36">
               <Image src="/mantissa/mantissa-badge-dark.svg" alt="" loading="eager" unoptimized width={140} height={140} className="fc-mascot h-[72%] w-[72%] rounded-[22%]" />
             </div>
             <div>
@@ -533,7 +533,7 @@ export function CapsuleSwitch() {
         aria-checked={night}
         aria-label="Pit wall theme"
         onClick={() => setNight((v) => !v)}
-        className="relative mx-auto mt-12 block aspect-[560/160] w-[min(620px,88vw)] cursor-pointer overflow-clip rounded-full shadow-[0_24px_50px_-24px_rgba(31,42,54,0.55)] ring-[6px] ring-rc-card transition-[background-color] duration-700 focus-visible:outline-2 focus-visible:outline-offset-[10px] focus-visible:outline-rc-night"
+        className="relative mx-auto mt-12 block aspect-[560/160] w-[min(620px,88vw)] cursor-pointer overflow-clip rounded-full ring-[6px] ring-rc-card transition-[background-color] duration-700 focus-visible:outline-2 focus-visible:outline-offset-[10px] focus-visible:outline-rc-night"
         style={{ backgroundColor: SKY[mode] }}
       >
         <svg viewBox="0 0 560 160" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
@@ -561,7 +561,7 @@ export function CapsuleSwitch() {
 
         {/* Knob: the obsidian m by day, the pearl m on the pit wall */}
         <span
-          className="absolute top-[6.25%] aspect-square h-[87.5%] rounded-full shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] transition-[left,transform,background-color] duration-700 ease-[cubic-bezier(0.7,-0.2,0.3,1.2)]"
+          className="absolute top-[6.25%] aspect-square h-[87.5%] rounded-full transition-[left,transform,background-color] duration-700 ease-[cubic-bezier(0.7,-0.2,0.3,1.2)]"
           style={{ left: night ? "1.8%" : "calc(98.2% - 0px)", transform: night ? "none" : "translateX(-100%)", backgroundColor: night ? "var(--rc-deep)" : "var(--rc-card)" }}
         >
           <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className={cn("absolute inset-[22%] h-[56%] w-[56%] object-contain transition-[opacity,transform] duration-500", night ? "-rotate-90 scale-50 opacity-0" : "opacity-100")} />
@@ -614,7 +614,7 @@ export function HomeFaq() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         gsap.from(".rc-faq", { x: 60, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: ".rc-faq", start: "top 85%" } });
       });
       return () => mm.revert();
@@ -654,7 +654,7 @@ export function ClosingCard() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         gsap.fromTo(
           ".hs-close-card",
           { scaleX: 0.7, scaleY: 0.8, y: 80 },

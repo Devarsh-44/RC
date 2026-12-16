@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { STUDIO_INFO } from "@/lib/studio-data";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion, STILL } from "@/lib/gsap";
 
 /** Live studio clock with seconds, in IST. */
 function useIstClock() {
@@ -61,7 +61,7 @@ export function StudioFooter() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const lift = { trigger: root.current, start: "top bottom", end: "top 30%", scrub: 0.6 };
         gsap.fromTo(
           root.current,
@@ -84,12 +84,6 @@ export function StudioFooter() {
 
   return (
     <footer ref={root} className="relative overflow-hidden border-t border-rc-almond/12 bg-rc-night px-4 pt-20 pb-6 text-center sm:px-6 sm:pt-24 lg:px-8">
-      {/* A soft pool of light behind the signature. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 h-[420px] w-[720px] max-w-[140vw] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-rc-blue) 22%, transparent), transparent)" }}
-      />
 
       <div className="rc-foot-inner relative mx-auto flex max-w-4xl flex-col items-center">
         {/* The finish: lights fill, then the mark. */}
@@ -99,7 +93,7 @@ export function StudioFooter() {
               <span
                 key={i}
                 className="rc-led h-3 w-3.5 origin-bottom rounded-[3px] sm:h-3.5 sm:w-5"
-                style={{ backgroundColor: color, boxShadow: `0 0 14px -2px ${color}` }}
+                style={{ backgroundColor: color }}
               />
             ))}
           </div>
@@ -122,7 +116,7 @@ export function StudioFooter() {
           href={`mailto:${STUDIO_INFO.email}`}
           className="group mt-3 inline-block break-all font-heading text-[clamp(1.5rem,5vw,3.25rem)] font-semibold leading-tight tracking-[-0.02em] text-rc-paper"
         >
-          <span className="bg-[linear-gradient(var(--color-rc-almond),var(--color-rc-almond))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 ease-out group-hover:bg-[length:100%_2px] motion-reduce:transition-none">
+          <span className="bg-[linear-gradient(var(--color-rc-almond),var(--color-rc-almond))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 duration-500 ease-out group-hover:bg-[length:100%_2px] transition-none">
             {STUDIO_INFO.email}
           </span>
         </a>
@@ -174,7 +168,7 @@ export function StudioFooter() {
             className="group inline-flex min-h-11 items-center gap-1.5 uppercase transition-colors hover:text-rc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue md:min-h-0"
           >
             Back to top
-            <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+            <span aria-hidden="true" className="inline-block duration-300 group-hover:-translate-y-0.5 transition-none">
               ↑
             </span>
           </button>

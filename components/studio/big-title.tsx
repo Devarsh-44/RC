@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, STILL } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,7 +32,7 @@ export function BigTitle({
       const el = root.current;
       if (!el) return;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const split = SplitText.create(el.querySelector(".bt-title")!, { type: "words,chars", mask: "chars" });
         gsap
           .timeline({ scrollTrigger: { trigger: el, start: "top 85%" } })

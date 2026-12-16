@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FloatingNav } from "@/components/studio/floating-nav";
 import { HeroStage } from "@/components/studio/hero-stage";
 import { HomeWork } from "@/components/studio/home-work";
-import { ServicesStack, OnePerson, CapsuleSwitch, HomeFaq, ClosingCard } from "@/components/studio/home-sections";
+import { ServicesStack, OnePerson, HomeFaq, ClosingCard } from "@/components/studio/home-sections";
 import { StudioFooter } from "@/components/studio/studio-footer";
 import { onReveal } from "@/lib/horizon";
 import { PageTransition } from "@/components/studio/page-transition";
@@ -15,9 +15,9 @@ import { PageTransition } from "@/components/studio/page-transition";
  *  2. Selected work: big title and numbered project list.
  *  3. Services (dark): the /services look, index with prices and a picture.
  *  4. One person: headline with inline picture chips, disciplines marquee.
- *  5. The capsule toggle: the brand moment.
- *  6. Questions clients ask (dark).
- *  7. Let's build: closing card (#contact).
+ *  5. Questions clients ask (dark).
+ *  6. Let's build: closing card (#contact).
+ * The day/night capsule toggle is gone: Mantissa has one look (brand book v1.1).
  */
 export function HomeExperience() {
   const [heroReady, setHeroReady] = useState(false);
@@ -36,7 +36,6 @@ export function HomeExperience() {
 
           <ServicesStack />
           <OnePerson />
-          <CapsuleSwitch />
           <div className="h-6" />
           <HomeFaq />
           <ClosingCard />

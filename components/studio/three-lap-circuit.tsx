@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { Check } from "@phosphor-icons/react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, STILL } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,7 +41,7 @@ export function ThreeLapCircuit() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const el = root.current!;
         el.classList.add("is-live");
         const lines = gsap.utils.toArray<SVGPathElement>(".tl-line", el);
@@ -184,7 +184,7 @@ export function ThreeLapCircuit() {
                         </>
                       ) : state === "now" ? (
                         <span className="flex items-center gap-1.5 text-rc-almond">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rc-almond" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-rc-almond" />
                           On track
                         </span>
                       ) : (

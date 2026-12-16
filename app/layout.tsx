@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_Display, Instrument_Sans, JetBrains_Mono, Gloock } from "next/font/google";
 import "./globals.css";
-import { Horizon } from "@/components/studio/horizon";
-import { SmoothScroll } from "@/components/studio/smooth-scroll";
 import { SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -75,9 +73,9 @@ export default function RootLayout({
       className={`${display.variable} ${sans.variable} ${mono.variable} ${poster.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-rc-night text-rc-paper">
+        {/* No page curtain or smooth scroll: Mantissa keeps one fast moment
+            per page (brand book v1.1). */}
         {children}
-        <Horizon />
-        <SmoothScroll />
         <Analytics />
       </body>
     </html>

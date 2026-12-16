@@ -11,7 +11,7 @@ import { ScreensViewer } from "@/components/studio/screens-viewer";
 import { CaseLab } from "@/components/studio/case-labs";
 import { CloudField, HERO_CLOUDS, BLEED_CLOUDS, COMPARE_CLOUDS } from "@/components/studio/cloud-field";
 import { PillButton } from "@/components/studio/motion-primitives";
-import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, RISE, STILL, titleMoment } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -62,10 +62,13 @@ export function CasePage({ study }: { study: CaseStudy }) {
     { label: "Discipline", value: study.tags.join(" / ") },
   ];
 
+  // The page's one fast moment (brand book v1.1): its title rises once.
+  useGSAP(() => titleMoment(root.current?.querySelectorAll(".cp-name") ?? []), { scope: root });
+
   useGSAP(
     () => {
       const scope = root.current!;
-      const motion = "(prefers-reduced-motion: no-preference)";
+      const motion = STILL;
 
       // 1. Hero: the name rises in and the picture pops into its corner.
       // Scrolling grows the picture to a framed size it can show sharply
@@ -199,13 +202,13 @@ export function CasePage({ study }: { study: CaseStudy }) {
   return (
     <div ref={root} className="bg-rc-paper text-rc-night">
       {/* 1. Colour hero: the picture grows out of its corner to a framed size, with clouds around it */}
-      <header className="cp-hero relative h-[200svh] motion-reduce:h-auto" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
-        <div className="sticky top-0 h-[100svh] overflow-clip motion-reduce:relative motion-reduce:h-auto motion-reduce:py-[16svh]">
+      <header className="cp-hero relative h-auto" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
+        <div className="top-0 overflow-clip relative h-auto py-[16svh]">
           <CloudField className="cp-hero-cloud" spots={HERO_CLOUDS} />
-          <div className="absolute inset-0 flex items-center justify-center px-5 motion-reduce:relative motion-reduce:inset-auto sm:px-6">
+          <div className="flex items-center justify-center px-5 sm:px-6 relative inset-auto">
             <div aria-hidden={!heroImg} className="cp-media-pop relative">
               <div
-                className="cp-media relative aspect-[16/10] w-[min(88vw,960px,112svh)] overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)] will-change-transform"
+                className="cp-media relative aspect-[16/10] w-[min(88vw,960px,112svh)] overflow-clip rounded-[1.25rem] will-change-transform"
                 style={{ backgroundColor: STUDY_GROUND[study.slug] }}
               >
                 <div className="cp-media-inner absolute inset-0">
@@ -223,7 +226,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         </div>
 
         {/* The first screen: the name sits over the colour and scrolls away as the picture grows */}
-        <div className="cp-ink absolute inset-x-0 top-0 z-20 flex h-[100svh] flex-col px-5 pb-[6svh] pt-28 motion-reduce:relative motion-reduce:h-auto motion-reduce:pb-12 sm:px-6">
+        <div className="cp-ink inset-x-0 top-0 z-20 flex flex-col px-5 pt-28 sm:px-6 relative h-auto pb-12">
           <div className="cp-kick flex items-start justify-between gap-6">
             <Link
               href="/work"
@@ -378,7 +381,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
         <figure className="cp-bleed relative overflow-clip px-5 py-[14svh] sm:px-6" style={{ backgroundColor: study.accent.bg, color: study.accent.ink }}>
           <CloudField className="cp-bleed-cloud" spots={BLEED_CLOUDS} />
           <div
-            className="cp-bleed-frame relative mx-auto overflow-clip rounded-[1.25rem] shadow-[0_30px_60px_-30px_rgb(26_36_47/0.55)]"
+            className="cp-bleed-frame relative mx-auto overflow-clip rounded-[1.25rem]"
             style={{ width: `min(100%, ${Math.min(bleed.width, 960)}px)`, aspectRatio: `${bleed.width} / ${bleed.height}`, backgroundColor: STUDY_GROUND[study.slug] }}
           >
             <div className="cp-bleed-img absolute inset-x-0 -inset-y-[5%] will-change-transform">
@@ -396,7 +399,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-rc-paper/8 px-3.5 py-1 text-sm text-rc-almond">
               <span className="relative flex h-2 w-2">
-                <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full opacity-75 motion-reduce:hidden" style={{ backgroundColor: study.accent.bg }} />
+                <span aria-hidden="true" className="absolute inset-0 rounded-full opacity-75 hidden" style={{ backgroundColor: study.accent.bg }} />
                 <span className="relative h-2 w-2 rounded-full" style={{ backgroundColor: study.accent.bg }} />
               </span>
               Runs on its own
@@ -416,7 +419,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
                     <span className="relative block h-3 w-3 rounded-full border-2 border-rc-night bg-rc-almond" />
                   </span>
                 ))}
-                <span className="cp-auto-dot absolute top-1/2 h-2 w-8 -translate-x-full -translate-y-1/2 rounded-full motion-reduce:hidden" style={{ background: `linear-gradient(90deg, transparent, ${study.accent.bg})` }} />
+                <span className="cp-auto-dot absolute top-1/2 hidden h-2 w-8 -translate-x-full -translate-y-1/2 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${study.accent.bg})` }} />
               </div>
             </div>
 

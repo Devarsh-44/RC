@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { Pause, Play, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import type { CaseStudyFilm } from "@/lib/studio-data";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, useGSAP, prefersReducedMotion, STILL } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -75,7 +75,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const st = { trigger: root.current, start: "top 85%", end: "center 55%", scrub: 0.6 };
         if (variant === "launch") {
           gsap.fromTo(".cf-frame", { scale: 0.8 }, { scale: 1, ease: "power2.out", scrollTrigger: st }); // transform only: animating the corner radius re-clipped the video every frame
@@ -150,7 +150,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
         </div>
 
         <div
-          className={cn("cf-frame relative mt-10 overflow-clip rounded-[1rem] bg-black shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)] ring-1 ring-white/10", "aspect-video")}
+          className={cn("cf-frame relative mt-10 overflow-clip rounded-[1rem] bg-black ring-1 ring-white/10", "aspect-video")}
         >
           <video
             ref={video}

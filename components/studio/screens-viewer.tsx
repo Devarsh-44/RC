@@ -130,10 +130,10 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
     <section
       ref={section}
       aria-labelledby="sv-title"
-      className="relative mx-auto max-w-[88rem] px-4 pt-28 sm:px-6 lg:h-[var(--sv-h)] lg:px-8 motion-reduce:lg:h-auto"
+      className="relative mx-auto max-w-[88rem] px-4 pt-28 sm:px-6 lg:px-8 lg:h-auto"
       style={{ ["--sv-h" as string]: `calc(100vh + ${total}vh)` }}
     >
-      <div className="lg:sticky lg:top-24 lg:flex lg:h-[calc(100svh-6rem)] lg:items-center motion-reduce:lg:static motion-reduce:lg:block motion-reduce:lg:h-auto">
+      <div className="lg:top-24 lg:items-center lg:static lg:block lg:h-auto">
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
           {/* Page picker */}
           <div className="lg:col-span-4">
@@ -162,7 +162,7 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
                   <span className={cn("hidden tabular-nums lg:inline", i === active ? "text-rc-foil" : "text-rc-blue-300/60")}>{pad(i + 1)}</span>
                   <span className="lg:text-base">{s.label}</span>
                   {/* Scroll progress through this page while pinned */}
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 hidden h-px overflow-clip bg-rc-almond/10 lg:block motion-reduce:lg:hidden">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 hidden h-px overflow-clip bg-rc-almond/10 lg:hidden">
                     <span ref={(n) => { bars.current[i] = n; }} className="block h-full origin-left scale-x-0 bg-rc-foil" />
                   </span>
                 </button>
@@ -189,7 +189,7 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
               <div
                 ref={viewport}
                 data-native-scroll=""
-                className="relative aspect-[16/10] overflow-y-auto bg-rc-paper [scrollbar-width:thin] lg:overflow-clip motion-reduce:lg:overflow-y-auto"
+                className="relative aspect-[16/10] overflow-y-auto bg-rc-paper [scrollbar-width:thin] lg:overflow-y-auto"
               >
                 {screens.map((s, i) => (
                   <div
@@ -197,7 +197,7 @@ export function ScreensViewer({ screens, site }: { screens: CaseStudyScreen[]; s
                     {...(i === active ? { "data-screen-active": "" } : {})}
                     className={cn(
                       "inset-x-0 top-0",
-                      i === active ? "relative z-10 lg:absolute motion-reduce:lg:relative" : "pointer-events-none absolute z-0 opacity-0"
+                      i === active ? "relative z-10 lg:relative" : "pointer-events-none absolute z-0 opacity-0"
                     )}
                   >
                     <div data-shot className="will-change-transform">

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { CASE_STUDIES, type CaseStudy, type CaseStudyMedia } from "@/lib/studio-data";
 import { StudyArt, STUDY_GROUND } from "@/components/studio/study-art";
-import { gsap, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, useGSAP, RISE, STILL } from "@/lib/gsap";
 import { flood } from "@/lib/flood";
 import { BigTitle } from "@/components/studio/big-title";
 import { SwirlCloud } from "@/components/studio/swirl-cloud";
@@ -99,14 +99,14 @@ export function WorkCards({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         // Plays when the row comes into view (straight away at the top of /work).
         const st = { trigger: root.current, start: "top 80%" };
         if (root.current?.querySelector(".wc-head")) gsap.from(".wc-head", { y: RISE.y, opacity: 0, duration: RISE.duration, ease: RISE.ease, delay: 0.1, scrollTrigger: st });
         gsap.from(".wc-card", { y: RISE.y * 2.5, rotate: (i) => (i % 2 ? 2.5 : -2.5), opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.09, delay: 0.2, scrollTrigger: st });
       });
       // Laptop: the cards float gently out of step as the row scrolls past.
-      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+      mm.add(STILL, () => {
         gsap.utils.toArray<HTMLElement>(".wc-float", root.current).forEach((el, i) => {
           gsap.fromTo(el, { y: i % 2 ? -14 : 18 }, { y: i % 2 ? 14 : -18, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
         });
@@ -163,11 +163,10 @@ export function WorkCards({
                 {/* A swirl cloud drifting in beside the picture */}
                 <span aria-hidden="true" className={cn("pointer-events-none absolute z-[2] w-[34%]", i % 2 ? "bottom-[22%] right-[-9%]" : "bottom-[24%] left-[-9%]")}>
                   <span className="sc-bob block" style={{ animationDelay: `${-i * 1.7}s` }}>
-                    <SwirlCloud variant={(i % 3) as 0 | 1 | 2} className="h-auto w-full drop-shadow-[0_8px_12px_rgba(31,42,54,0.16)]" />
+                    <SwirlCloud variant={(i % 3) as 0 | 1 | 2} className="h-auto w-full" />
                   </span>
                 </span>
                 {/* Light falling on the top of the card */}
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit] bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0)_28%)]" />
 
                 <div className="relative z-10 px-7 pt-7 sm:px-8 sm:pt-8">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: look.sub }}>
@@ -201,7 +200,7 @@ export function WorkCards({
                 {/* Round arrow, bottom right */}
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-rc-card text-rc-night shadow-[0_0_0_1px_rgba(31,42,54,0.08),0_1px_2px_rgba(31,42,54,0.12),0_8px_18px_-6px_rgba(31,42,54,0.4),inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-110"
+                  className="absolute bottom-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-rc-card text-rc-night transition-transform duration-300 group-hover:scale-110"
                 >
                   <CaretRight className="h-4 w-4" weight="bold" />
                 </span>

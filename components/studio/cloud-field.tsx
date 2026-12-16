@@ -34,7 +34,7 @@ export function CloudField({ spots, className }: { spots: CloudSpot[]; className
       {spots.map((c, i) => (
         <div key={i} className={`${className} absolute ${c.className}`}>
           <div className="sc-bob" style={{ animationDelay: `${c.delay}s` }}>
-            <SwirlCloud variant={c.variant} className="h-auto w-full drop-shadow-[0_10px_14px_rgba(31,42,54,0.14)]" />
+            <SwirlCloud variant={c.variant} className="h-auto w-full" />
           </div>
         </div>
       ))}

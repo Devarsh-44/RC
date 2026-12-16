@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { CASE_STUDIES, SERVICES } from "@/lib/studio-data";
-import { gsap, ScrollTrigger, SplitText, useGSAP, RISE } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, RISE, STILL, prefersReducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /** Real captures, in greyscale until they come into focus. */
@@ -80,7 +80,7 @@ export function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number
 
 function Shot({ src, alt, className, sizes = "30vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
   return (
-    <div className={cn("relative overflow-clip bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] will-change-transform", className)}>
+    <div className={cn("relative overflow-clip bg-rc-deep will-change-transform", className)}>
       <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />
     </div>
   );
@@ -124,7 +124,7 @@ function ServicesMobile() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         const split = SplitText.create(".sm-heading", { type: "chars", mask: "chars" });
         gsap.from(split.chars, { yPercent: 110, duration: 0.9, ease: "expo.out", stagger: 0.025, scrollTrigger: { trigger: ".sm-heading", start: "top 85%" } });
         gsap.from(".sm-lede", { opacity: 0, y: RISE.y, duration: RISE.duration, ease: RISE.ease, scrollTrigger: { trigger: ".sm-heading", start: "top 85%" }, delay: 0.25 });
@@ -144,7 +144,7 @@ function ServicesMobile() {
   // Opening a service: its picture wipes up out of the card and the details
   // rise in one after another.
   useEffect(() => {
-    if (!open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!open || prefersReducedMotion()) return;
     const card = document.getElementById(`m-${open}`);
     if (!card) return;
     const tl = gsap.timeline();
@@ -307,7 +307,7 @@ export function ServicesEditorial() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(STILL, () => {
         /* Hero entrance */
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
@@ -482,7 +482,7 @@ export function ServicesEditorial() {
           and a way to start. A tab bar stays at the top and follows along. */}
       <section aria-label="Services in detail" className="se-detail hidden px-4 sm:px-6 md:block lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <nav aria-label="Jump to a service" className="sticky top-24 z-30 mx-auto mb-4 w-fit max-w-full overflow-x-auto rounded-full border border-rc-paper/10 bg-rc-night/90 p-1 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.7)] backdrop-blur">
+          <nav aria-label="Jump to a service" className="sticky top-24 z-30 mx-auto mb-4 w-fit max-w-full overflow-x-auto rounded-full border border-rc-paper/10 bg-rc-night/90 p-1 backdrop-blur">
             <ol className="flex gap-1 whitespace-nowrap">
               {SERVICES.map((s, i) => (
                 <li key={s.id}>
@@ -519,7 +519,7 @@ export function ServicesEditorial() {
 
                 <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
                   <div className="lg:col-span-5">
-                    <div className="se-frame relative aspect-[4/3] overflow-clip rounded-[1rem] bg-rc-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+                    <div className="se-frame relative aspect-[4/3] overflow-clip rounded-[1rem] bg-rc-deep">
                       <Image src={SERVICE_SHOT[s.id].src} alt={SERVICE_SHOT[s.id].alt} fill sizes="(min-width: 1024px) 420px, 92vw" className="object-cover object-top" />
                     </div>
                     {work.length > 0 && (

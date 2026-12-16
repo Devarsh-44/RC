@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { CASE_STUDIES, type CaseStudy } from "@/lib/studio-data";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, STILL } from "@/lib/gsap";
 import { afterTransition } from "@/lib/horizon";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -27,7 +27,7 @@ export function HomeWork() {
       const cancel = afterTransition([
         () => {
           const m = gsap.matchMedia(scope);
-          m.add("(prefers-reduced-motion: no-preference)", () => {
+          m.add(STILL, () => {
             const st = { trigger: scope.querySelector(".hw-head"), start: "top 80%" };
             const title = SplitText.create(scope.querySelector(".hw-title"), { type: "lines,chars", mask: "lines" });
             gsap.from(title.chars, { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.025, scrollTrigger: st });
