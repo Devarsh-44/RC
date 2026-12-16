@@ -800,7 +800,7 @@ export const ABOUT = {
     "I studied Computer Science because I loved data, AI and machine learning. Somewhere along the way I fell harder for design. So after my degree, I chose to do what I really like.",
   whyStudio:
     "Most projects lose something between the designer and the developer. Here there is no gap: I design it, I build it, and I stay with it after launch. You talk to one person who knows every decision, from the first sketch to the last line of code.",
-  why: "Mantissa is my studio. It started as RCintel, and the new name says what I care about. In maths the mantissa is the digits after the decimal point, the part that carries a number's precision. I still take freelance work on the side, but this is the thing I can point to and say: that's mine."
+  why: "Mantissa is my studio. It started as RCintel, and the new name says what I care about. In maths the mantissa is the digits after the decimal point, the part that carries a number's precision. I still take freelance work on the side, but this is the thing I can point to and say: that's mine.",
   facts: [
     { label: "Based", value: "India, working with clients worldwide" },
     { label: "Team", value: "A solo founder, for now" },
