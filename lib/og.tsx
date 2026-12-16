@@ -23,6 +23,7 @@ export async function renderOg({ kicker, title, footer }: { kicker: string; titl
           padding: "64px 72px",
           color: BRAND.paper,
           backgroundColor: BRAND.night,
+          backgroundImage: `radial-gradient(120% 70% at 50% 118%, ${BRAND.foil} 0%, ${BRAND.deep} 38%, ${BRAND.night} 70%)`,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>

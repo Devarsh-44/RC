@@ -201,7 +201,7 @@ export function AboutJourney() {
                 width={220}
                 height={220}
                 unoptimized
-                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] sm:h-28 sm:w-28"
+                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] rounded-[22%] drop-shadow-[0_8px_12px_rgba(13,14,16,0.25)] sm:h-28 sm:w-28"
               />
               <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
                 Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}

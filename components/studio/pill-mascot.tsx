@@ -10,7 +10,7 @@ interface PillMascotProps {
 
 /**
  * Interactive Pill Mascot using the exact official geometry and palette
- * from RCintel-Brand-Kit-v2/02-Badge/rcintel-badge.svg.
+ * from the RCintel brand kit badge (kept on the Mantissa site).
  * Responds to pointer movement with spring physics, blinks naturally, and bounces on click.
  */
 export function PillMascot({ className }: PillMascotProps) {
@@ -122,7 +122,7 @@ export function PillMascot({ className }: PillMascotProps) {
       ref={containerRef}
       type="button"
       onClick={handleBounce}
-      aria-label="RCintel Pill Mascot — click to bounce"
+      aria-label="Capsule mascot, click to bounce"
       className={cn(
         "group relative cursor-pointer select-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue",
         className

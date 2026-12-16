@@ -228,14 +228,14 @@ export function OnePerson() {
             className="hs-chip group relative mx-[0.12em] inline-flex h-[0.82em] w-[1.45em] translate-y-[0.08em] cursor-pointer items-center justify-center rounded-[0.22em] bg-rc-blue align-baseline transition-transform duration-300 hover:-rotate-6 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rc-night"
           >
             <span aria-hidden="true" className="absolute -inset-1 animate-ping rounded-[0.26em] border-2 border-rc-blue/50 [animation-duration:2.4s] motion-reduce:hidden" />
-            <Image src="/brand/rcintel-badge-flat.svg" alt="" loading="eager" unoptimized width={120} height={120} className="h-[72%] w-auto" />
+            <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className="h-[58%] w-auto" />
             <span className="pointer-events-none absolute -top-[0.55em] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-rc-night px-2.5 py-1 text-[0.13em] font-medium tracking-normal text-rc-paper">
               Meet the founder
             </span>
           </button>{" "}
           and built by{" "}
           <Chip tone="var(--rc-night)">
-            <Image src="/brand/rcintel-monogram-foil-for-dark.svg" alt="" loading="eager" unoptimized width={80} height={60} className="h-[62%] w-auto" />
+            <Image src="/mantissa/mantissa-mark-pearl.svg" alt="" loading="eager" unoptimized width={571} height={500} className="h-[56%] w-auto" />
           </Chip>{" "}
           one person.
         </h2>
@@ -296,7 +296,7 @@ export function OnePerson() {
               aria-haspopup="dialog"
               className="rc-pressable inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-rc-night px-5 text-sm font-medium text-rc-paper hover:bg-rc-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
             >
-              <Image src="/brand/rcintel-badge-flat.svg" alt="" loading="eager" unoptimized width={20} height={20} className="h-5 w-5" />
+              <Image src="/mantissa/mantissa-badge-dark.svg" alt="" loading="eager" unoptimized width={20} height={20} className="h-5 w-5 rounded-[22%] ring-1 ring-rc-paper/30" />
               Meet the founder
             </button>
             <Link href="/about" className="inline-flex h-11 items-center rounded-full border border-rc-night/20 px-5 text-sm font-medium hover:bg-rc-night/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue">
@@ -409,7 +409,7 @@ function FounderCard({ origin, onClose }: { origin: HTMLElement; onClose: () => 
       {/* Stand-ins for the morph (hidden once the card swaps in) */}
       <div ref={morph} aria-hidden="true" className="invisible fixed shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={fly} src="/brand/rcintel-badge-flat.svg" alt="" aria-hidden="true" className="invisible fixed z-10" />
+      <img ref={fly} src="/mantissa/mantissa-badge-dark.svg" alt="" aria-hidden="true" className="invisible fixed z-10 rounded-[22%]" />
 
       <div
         ref={panel}
@@ -430,7 +430,7 @@ function FounderCard({ origin, onClose }: { origin: HTMLElement; onClose: () => 
         <div className="grid grid-cols-1 md:grid-cols-12">
           <div className="flex flex-col justify-between gap-8 p-8 sm:p-10 md:col-span-5">
             <div className="flex h-28 w-28 items-center justify-center rounded-full bg-rc-paper shadow-[0_16px_40px_-16px_rgba(31,42,54,0.6)] sm:h-36 sm:w-36">
-              <Image src="/brand/rcintel-badge-flat.svg" alt="" loading="eager" unoptimized width={140} height={140} className="fc-mascot h-[86%] w-[86%]" />
+              <Image src="/mantissa/mantissa-badge-dark.svg" alt="" loading="eager" unoptimized width={140} height={140} className="fc-mascot h-[72%] w-[72%] rounded-[22%]" />
             </div>
             <div>
               <h3 id="fc-title" className="fc-in font-heading text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[0.95] tracking-[-0.05em]">
@@ -559,13 +559,13 @@ export function CapsuleSwitch() {
           </g>
         </svg>
 
-        {/* Knob: the mascot by day, the monogram on the pit wall */}
+        {/* Knob: the obsidian m by day, the pearl m on the pit wall */}
         <span
           className="absolute top-[6.25%] aspect-square h-[87.5%] rounded-full shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] transition-[left,transform,background-color] duration-700 ease-[cubic-bezier(0.7,-0.2,0.3,1.2)]"
           style={{ left: night ? "1.8%" : "calc(98.2% - 0px)", transform: night ? "none" : "translateX(-100%)", backgroundColor: night ? "var(--rc-deep)" : "var(--rc-card)" }}
         >
-          <Image src="/brand/rcintel-badge-flat.svg" alt="" loading="eager" unoptimized width={160} height={160} className={cn("absolute inset-[8%] h-[84%] w-[84%] transition-[opacity,transform] duration-500", night ? "-rotate-90 scale-50 opacity-0" : "opacity-100")} />
-          <Image src="/brand/rcintel-monogram-foil-for-dark.svg" alt="" loading="eager" unoptimized width={160} height={120} className={cn("absolute inset-[20%] h-[60%] w-[60%] object-contain transition-[opacity,transform] delay-150 duration-500", night ? "opacity-100" : "rotate-90 scale-50 opacity-0")} />
+          <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className={cn("absolute inset-[22%] h-[56%] w-[56%] object-contain transition-[opacity,transform] duration-500", night ? "-rotate-90 scale-50 opacity-0" : "opacity-100")} />
+          <Image src="/mantissa/mantissa-mark-pearl.svg" alt="" loading="eager" unoptimized width={571} height={500} className={cn("absolute inset-[22%] h-[56%] w-[56%] object-contain transition-[opacity,transform] delay-150 duration-500", night ? "opacity-100" : "rotate-90 scale-50 opacity-0")} />
         </span>
       </button>
 
@@ -576,8 +576,8 @@ export function CapsuleSwitch() {
       </p>
       <p aria-live="polite" className="mx-auto mt-4 max-w-md text-base leading-relaxed text-rc-deep">
         {night
-          ? "Pit wall: Night Slate, the shift lights on and the race trace in red, for watching numbers."
-          : "Paper: warm Off-White and slate ink, the capsule keeping watch, for reading an analysis."}
+          ? "Pit wall: graphite, the shift lights on and the race trace in red, for watching numbers."
+          : "Paper: warm pearl and obsidian ink, for reading an analysis."}
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <PillButton href="/work/ri360" variant="night">

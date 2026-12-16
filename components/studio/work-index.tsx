@@ -287,7 +287,7 @@ export function WorkIndex() {
         <RevealBlock className="mt-20">
           <a
             href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
-              "Request walkthrough of active RCintel commissions"
+              "Request walkthrough of active Mantissa commissions"
             )}`}
             className="group flex flex-col gap-4 border-y border-rc-almond/14 py-7 focus-visible:outline-none focus-visible:bg-rc-almond/5 sm:flex-row sm:items-center sm:justify-between"
           >

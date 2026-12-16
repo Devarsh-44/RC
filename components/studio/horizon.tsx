@@ -37,7 +37,7 @@ const LABELS: Record<string, string> = {
 function labelFor(path: string) {
   if (LABELS[path]) return LABELS[path];
   if (path.startsWith("/work/")) return "Case study";
-  return "RCintel";
+  return "Mantissa";
 }
 
 type Shape = { kind: "box" | "head" | "line"; x: number; y: number; w: number; h: number; r?: string; rot?: number };

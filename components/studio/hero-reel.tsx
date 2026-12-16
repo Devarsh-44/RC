@@ -28,19 +28,19 @@ const CARDS: Card[] = [
   {
     key: "seal",
     aspect: "3 / 4",
-    label: "RCintel seal",
+    label: "Mantissa badge",
     ground: "var(--rc-paper)",
-    face: <Image src="/brand/rcintel-seal.svg" alt="" loading="eager" unoptimized width={400} height={400} className="h-auto w-[74%]" />,
+    face: <Image src="/mantissa/mantissa-badge-dark.svg" alt="" loading="eager" unoptimized width={400} height={400} className="h-auto w-[62%] rounded-[12%]" />,
   },
   {
     key: "logo",
     aspect: "5 / 4",
-    label: "RCintel signature logo",
+    label: "Mantissa lockup",
     ground: "var(--rc-night)",
-    face: <Image src="/brand/rcintel-signature-foil-for-dark.svg" alt="" width={480} height={210} priority unoptimized className="h-auto w-[66%]" />,
+    face: <Image src="/mantissa/mantissa-lockup-pearl.svg" alt="" width={2269} height={603} priority unoptimized className="h-auto w-[72%]" />,
   },
   // ---- centre (index 2): capsule mascot, rendered with the shuffle faces ----
-  { key: "capsule", aspect: "4 / 5", label: "The RCintel capsule mascot", ground: "var(--rc-almond)", face: null },
+  { key: "capsule", aspect: "4 / 5", label: "The capsule mascot", ground: "var(--rc-almond)", face: null },
   {
     key: "values",
     aspect: "5 / 4",
@@ -62,12 +62,12 @@ const CARDS: Card[] = [
   {
     key: "watermark",
     aspect: "3 / 4",
-    label: "RC monogram watermark",
+    label: "Mantissa mark watermark",
     ground: "var(--rc-paper)",
     face: (
       <>
         <div aria-hidden="true" className="rc-reel-watermark absolute inset-0" />
-        <Image src="/brand/rcintel-monogram-slate-for-light.svg" alt="" loading="eager" unoptimized width={300} height={300} className="relative h-auto w-[52%]" />
+        <Image src="/mantissa/mantissa-mark-obsidian.svg" alt="" loading="eager" unoptimized width={571} height={500} className="relative h-auto w-[52%]" />
       </>
     ),
   },
@@ -81,11 +81,11 @@ const GAP_SLOW = 0.18;
 
 /** Marks the centre card cuts through (repeated in order) before landing on the capsule. */
 const SHUFFLE = [
-  { ground: "var(--rc-night)", src: "/brand/rcintel-monogram-mono-white.svg", w: "46%" },
-  { ground: "var(--rc-paper)", src: "/brand/rcintel-signature-mono-slate.svg", w: "72%" },
-  { ground: "var(--rc-deep)", src: "/brand/rcintel-stack-for-dark.svg", w: "62%" },
-  { ground: "var(--rc-paper)", src: "/brand/rcintel-seal.svg", w: "70%" },
-  { ground: "var(--rc-night)", src: "/brand/rcintel-horizontal-for-dark.svg", w: "80%" },
+  { ground: "var(--rc-night)", src: "/mantissa/mantissa-mark-pearl.svg", w: "46%" },
+  { ground: "var(--rc-paper)", src: "/mantissa/mantissa-lockup-light.svg", w: "72%" },
+  { ground: "var(--rc-deep)", src: "/mantissa/mantissa-stacked-pearl.svg", w: "62%" },
+  { ground: "var(--rc-paper)", src: "/mantissa/mantissa-mark-obsidian.svg", w: "50%" },
+  { ground: "var(--rc-night)", src: "/mantissa/mantissa-lockup-pearl.svg", w: "80%" },
 ];
 
 export function HeroReel({ ready }: { ready: boolean }) {
@@ -234,7 +234,7 @@ export function HeroReel({ ready }: { ready: boolean }) {
     <div
       ref={stage}
       role="region"
-      aria-label="RCintel Brand Kit"
+      aria-label="Mantissa brand marks"
       className="rc-reel w-full overflow-clip py-4 md:-my-8 md:py-12 [--reel-h:clamp(190px,30vh,340px)]"
     >
       <ul className="flex items-center justify-center gap-[clamp(0.75rem,1.6vw,1.5rem)]">
