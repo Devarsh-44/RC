@@ -7,8 +7,8 @@ import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About — RCintel Design Studio",
-  description: "From Computer Science to design: the story behind RCintel Design Studio and its founder, Devarsh Kotak.",
+  title: "About | Mantissa",
+  description: "From Computer Science to design: the story behind Mantissa and its founder, Devarsh Kotak.",
 };
 
 export default function AboutPage() {

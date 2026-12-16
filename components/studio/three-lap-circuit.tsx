@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 const LAPS = [
   { word: "Data", text: "Computer Science, because I loved data, AI and machine learning.", pit: "Bachelor's in Computer Science", color: "var(--rc-blue-300)", width: 9 },
   { word: "Design", text: "Somewhere along the way, I fell harder for design.", pit: "First freelance commission, 2024", color: "var(--rc-foil)", width: 6 },
-  { word: "Decision", text: "After my degree, I chose to do what I really like.", pit: "RCintel opens, January 2027", color: "var(--rc-paper)", width: 3.5 },
+  { word: "Decision", text: "After my degree, I chose to do what I really like.", pit: "Mantissa opens, January 2027", color: "var(--rc-paper)", width: 3.5 },
 ] as const;
 
 // A closed circuit drawn in an 800 x 520 space (shown cropped to the track), starting on the start/finish straight.
@@ -165,7 +165,7 @@ export function ThreeLapCircuit() {
         <div className="flex flex-col justify-center lg:col-span-5">
           <div className="rounded-[1.25rem] bg-rc-ink p-5 ring-1 ring-rc-almond/10">
             <div className="flex items-center justify-between border-b border-rc-almond/10 pb-3 text-sm">
-              <span className="text-rc-almond">The road to RCintel</span>
+              <span className="text-rc-almond">The road to Mantissa</span>
               <span className="tl-only font-mono tabular-nums text-rc-foil">{lap < 0 ? "On the grid" : lap === 3 ? "Finished" : `Lap ${lap + 1}/3`}</span>
             </div>
             <ol className="mt-2 hidden lg:block">
@@ -208,10 +208,10 @@ export function ThreeLapCircuit() {
                 <p className="mt-2 font-poster text-[clamp(3rem,8vw,6.5rem)] uppercase leading-[0.9]">
                   {lap === 3 ? (
                     <Image
-                      src="/brand/rcintel-signature-foil-for-dark.svg"
-                      alt="RCintel"
+                      src="/mantissa/mantissa-lockup-dark.svg"
+                      alt="Mantissa"
                       width={480}
-                      height={210}
+                      height={128}
                       loading="eager"
                       unoptimized
                       className="h-[1.6em] w-auto"
@@ -224,7 +224,7 @@ export function ThreeLapCircuit() {
                   )}
                 </p>
                 <p className="mt-3 max-w-md text-base leading-relaxed text-rc-blue-300 sm:text-lg">
-                  {lap === 3 ? "Three laps, one studio: RCintel opens in January 2027." : current.text}
+                  {lap === 3 ? "Three laps, one studio: Mantissa opens in January 2027." : current.text}
                 </p>
                 {lap < 3 ? (
                   <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-rc-ink px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-rc-almond ring-1 ring-rc-almond/15">

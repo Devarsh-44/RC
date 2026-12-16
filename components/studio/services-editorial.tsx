@@ -59,7 +59,7 @@ export const PROCESS = [
   { title: "Launch", body: "Ship, hand over the files and the system, and stay close while it settles." },
 ];
 
-export const RIBBON_A = ["Calm, exact, quietly alive", "Racing + Intelligence"];
+export const RIBBON_A = ["Calm, exact, quietly alive", "The small thing that makes the whole thing exact"];
 export const RIBBON_B = ["Designed and built by one person", "From the first sketch to the live product"];
 
 export function Ribbon({ items, tilt, reverse }: { items: string[]; tilt: number; reverse?: boolean }) {
@@ -403,7 +403,7 @@ export function ServicesEditorial() {
           <Shot {...SHOT.safal} className="aspect-[16/10]" />
         </div>
 
-        <h1 className="relative z-20 font-heading text-[clamp(3rem,6.1vw,7rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em] md:static md:mt-0">
+        <h1 className="relative z-20 font-display text-[clamp(3rem,6.1vw,7rem)] uppercase leading-[0.9] tracking-[-0.05em] md:static md:mt-0">
           <span className="se-left block overflow-clip md:absolute md:left-[4%] md:top-[calc(50%-1.02em)]">
             <span className="se-word block">Design it.</span>
           </span>
@@ -505,7 +505,7 @@ export function ServicesEditorial() {
                     <p className="se-in font-mono text-xs text-rc-foil">
                       {pad(i + 1)} / {pad(SERVICES.length)}
                     </p>
-                    <h2 id={`se-${s.id}`} className="se-in mt-3 font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em]">
+                    <h2 id={`se-${s.id}`} className="se-in mt-3 font-display text-[clamp(2.5rem,5vw,4.5rem)] uppercase leading-[0.92] tracking-[-0.05em]">
                       {s.title}
                     </h2>
                     <p className="se-in mt-5 max-w-xl text-lg leading-relaxed text-rc-paper/75">{s.line}</p>

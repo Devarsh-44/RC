@@ -5,7 +5,7 @@ import { StudioFooter } from "@/components/studio/studio-footer";
 import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
-  title: "Page not found — RCintel Design Studio",
+  title: "Page not found | Mantissa",
   robots: { index: false },
 };
 
@@ -24,7 +24,7 @@ export default function NotFound() {
           <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-4 pb-24 pt-40 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="lg:col-span-8">
               <p className="font-mono text-sm tabular-nums text-rc-blue-300">Error 404</p>
-              <h1 className="mt-4 font-heading text-[clamp(3.5rem,11vw,9rem)] font-semibold leading-[0.92] tracking-[-0.055em] text-rc-paper">
+              <h1 className="mt-4 font-display text-[clamp(3.5rem,11vw,9rem)] leading-[0.92] tracking-[-0.055em] text-rc-paper">
                 Off track.
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-rc-almond/80">

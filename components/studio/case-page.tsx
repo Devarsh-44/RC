@@ -489,7 +489,7 @@ export function CasePage({ study }: { study: CaseStudy }) {
               <p className="mt-1 max-w-md text-sm leading-relaxed text-rc-blue-300">Trade-offs, dead ends and the decisions behind the build, in a short walkthrough.</p>
             </div>
             <PillButton href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(`Walkthrough request: ${study.shortTitle}`)}`} variant="almond" external>
-              Email RCintel
+              Email Mantissa
             </PillButton>
           </div>
         </section>

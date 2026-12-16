@@ -6,7 +6,7 @@ import { STUDIO_INFO } from "@/lib/studio-data";
  *   RESEND_API_KEY  required; without it this returns 503 and the form falls
  *                   back to opening the visitor's email app
  *   BRIEF_TO        inbox to deliver to (default: the studio email)
- *   BRIEF_FROM      verified sender, e.g. "RCintel <briefs@rcintel.studio>".
+ *   BRIEF_FROM      verified sender, e.g. "Mantissa <briefs@your-domain>".
  *                   Until a domain is verified in Resend, the default test
  *                   sender only delivers to the Resend account's own email.
  */
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.BRIEF_FROM ?? "RCintel briefs <onboarding@resend.dev>",
+      from: process.env.BRIEF_FROM ?? "Mantissa briefs <onboarding@resend.dev>",
       to: [process.env.BRIEF_TO ?? STUDIO_INFO.email],
       reply_to: email,
       subject: `Project brief: ${type || "New project"}${company ? `, ${company}` : ""}`,

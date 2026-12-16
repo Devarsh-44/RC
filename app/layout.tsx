@@ -1,19 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, Anton } from "next/font/google";
+import { Noto_Serif_Display, Instrument_Sans, JetBrains_Mono, Gloock } from "next/font/google";
 import "./globals.css";
-import { Horizon } from "@/components/studio/horizon";
-import { SmoothScroll } from "@/components/studio/smooth-scroll";
 import { SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
-const sora = Sora({
-  variable: "--font-sora",
+/**
+ * Mantissa type (brand book v1.1): Noto Serif Display Light for display
+ * type at 40px and up, Instrument Sans for everything you read, JetBrains
+ * Mono for small labels, and Gloock for poster words only.
+ */
+const display = Noto_Serif_Display({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300"],
+  display: "swap",
 });
 
-/** The site uses two fonts only: Sora for all text, Anton for the big poster words. */
-const poster = Anton({
+const sans = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+});
+
+const poster = Gloock({
   variable: "--font-poster",
   subsets: ["latin"],
   weight: "400",
@@ -21,14 +38,14 @@ const poster = Anton({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#212A38",
+  themeColor: "#0D0E10",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "RCintel Design Studio — Brand, Product & Web Design",
+  title: "Mantissa | Brand and UI/UX design studio",
   description:
-    "RCintel Design Studio, founded by Devarsh Kotak. Rebranding and identity, UI/UX product design, design systems, web builds and motion, plus data-dense dashboards.",
+    "Mantissa is Devarsh Kotak's design studio. Brand systems and the interfaces that carry them: branding, UI/UX, SaaS dashboards and motion.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -39,7 +56,7 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
-    siteName: "RCintel Design Studio",
+    siteName: "Mantissa",
     locale: "en_US",
   },
   twitter: { card: "summary_large_image" },
@@ -53,12 +70,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${poster.variable} h-full antialiased`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} ${poster.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-rc-night text-rc-paper selection:bg-rc-blue/30 selection:text-rc-paper">
+      <body className="min-h-full flex flex-col bg-rc-night text-rc-paper">
         {children}
-        <Horizon />
-        <SmoothScroll />
         <Analytics />
       </body>
     </html>

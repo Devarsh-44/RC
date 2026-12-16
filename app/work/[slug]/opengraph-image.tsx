@@ -1,7 +1,7 @@
 import { CASE_STUDIES, getCaseStudyBySlug } from "@/lib/studio-data";
 import { OG_SIZE, renderOg } from "@/lib/og";
 
-export const alt = "RCintel case study";
+export const alt = "Mantissa case study";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const study = getCaseStudyBySlug(slug);
   return renderOg({
     kicker: study ? `Case study, ${study.year}` : "Case study",
-    title: study?.shortTitle ?? "RCintel",
-    footer: study ? study.tags.join(" / ") : "RCintel Design Studio",
+    title: study?.shortTitle ?? "Mantissa",
+    footer: study ? study.tags.join(" / ") : "Mantissa",
   });
 }

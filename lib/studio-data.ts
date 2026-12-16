@@ -106,21 +106,22 @@ export interface CaseStudyFilm {
 }
 
 export const STUDIO_INFO = {
-  name: "RCintel Design Studio",
-  meaning: "Racing + Intelligence",
+  name: "Mantissa",
+  /** The name (brand book): the digits after the decimal point, the part that carries a number's precision. */
+  meaning: "The small thing that makes the whole thing exact",
   founder: "Devarsh Kotak",
   founderRole: "Founder & Design Lead",
   launchDate: "Launching January 2027",
   location: "India (IST)",
-  tagline: "A design studio for product, brand, and the interfaces people read at speed.",
+  tagline: "I design brand systems and the interfaces that carry them.",
   subTagline:
     "Led by Devarsh Kotak. One pair of hands from initial Figma architecture through brand systems, UI/UX, and production code.",
   email: "rcintelstudio@gmail.com",
   founderEmail: "kotakdevarsh0@gmail.com",
   github: "https://github.com/Devarsh-44",
   linkedin: "https://www.linkedin.com/in/devarsh-kotak",
-  instagram: "https://www.instagram.com/rc.intel/",
-  instagramHandle: "@rc.intel",
+  instagram: "https://www.instagram.com/mantissa.studio/",
+  instagramHandle: "@mantissa.studio",
   portfolio: "https://www.devarshkotak.com",
 };
 
@@ -799,7 +800,7 @@ export const ABOUT = {
     "I studied Computer Science because I loved data, AI and machine learning. Somewhere along the way I fell harder for design. So after my degree, I chose to do what I really like.",
   whyStudio:
     "Most projects lose something between the designer and the developer. Here there is no gap: I design it, I build it, and I stay with it after launch. You talk to one person who knows every decision, from the first sketch to the last line of code.",
-  why: "RCintel is my starting point. I still take freelance work on the side, but this is the thing I can point to and say: that's mine, and I did the hard work to get it here.",
+  why: "Mantissa is my studio. It started as RCintel, and the new name says what I care about. In maths the mantissa is the digits after the decimal point, the part that carries a number's precision. I still take freelance work on the side, but this is the thing I can point to and say: that's mine."
   facts: [
     { label: "Based", value: "India, working with clients worldwide" },
     { label: "Team", value: "A solo founder, for now" },
@@ -809,7 +810,8 @@ export const ABOUT = {
     { when: "Degree", what: "Bachelor's in Computer Science, with a soft spot for data and AI/ML." },
     { when: "2024", what: "First freelance commission: a wedding invitation and RSVP portal." },
     { when: "2026", what: "RI360, the Safal Vidyalaya redesign, Portfolio v2 and the RCintel brand system." },
-    { when: "Jan 2027", what: "RCintel Design Studio opens." },
+    { when: "Dec 2026", what: "RCintel becomes Mantissa." },
+    { when: "Jan 2027", what: "Mantissa opens." },
   ],
 };
 

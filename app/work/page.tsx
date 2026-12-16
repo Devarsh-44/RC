@@ -6,8 +6,8 @@ import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/work" },
-  title: "Case studies — RCintel Design Studio",
-  description: "Brand, product and web case studies by RCintel Design Studio, told end to end.",
+  title: "Case studies | Mantissa",
+  description: "Brand, product and web case studies by Mantissa, told end to end.",
 };
 
 export default function CaseStudiesPage() {

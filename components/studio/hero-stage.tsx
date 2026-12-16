@@ -74,7 +74,7 @@ export function HeroStage({ ready }: { ready: boolean }) {
       <div className="hero-content flex flex-1 flex-col items-center justify-center pb-10 pt-28 text-center">
         <h1
           id="hero-title"
-          className="px-4 font-heading text-[clamp(2.5rem,5.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-rc-paper"
+          className="px-4 font-display text-[clamp(2.5rem,5.6vw,5rem)] leading-[0.98] tracking-[-0.05em] text-rc-paper"
         >
           {/* The sentence screen readers and search engines get; the rolling
               words below are visual only. */}

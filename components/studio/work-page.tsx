@@ -185,7 +185,7 @@ export function WorkPage() {
         <h2 className="mt-5 max-w-[14ch] font-poster text-[clamp(2.75rem,6vw,7.5rem)] uppercase leading-[0.86]">More client work is under NDA</h2>
         <p className="mt-6 max-w-[52ch] text-[1.125rem] leading-[1.6] text-rc-deep">Ask for a short, private walkthrough of active commissions.</p>
         <div className="mt-8">
-          <PillButton href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent("Request walkthrough of active RCintel commissions")}`} variant="night" external>
+          <PillButton href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent("Request walkthrough of active Mantissa commissions")}`} variant="night" external>
             Ask for a walkthrough
           </PillButton>
         </div>

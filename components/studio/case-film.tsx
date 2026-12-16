@@ -144,7 +144,7 @@ export function CaseFilm({ film, variant }: { film: CaseStudyFilm; variant: "lau
         <div className="cf-title flex flex-col gap-2 overflow-clip pb-[0.2em] sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm text-rc-foil">{film.kicker}</p>
-            <h2 className="mt-2 pb-[0.08em] font-heading text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.055em]">{film.title}</h2>
+            <h2 className="mt-2 pb-[0.08em] font-display text-[clamp(2.5rem,6vw,5rem)] leading-[0.95] tracking-[-0.055em]">{film.title}</h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-rc-paper/60">{film.caption}</p>
         </div>

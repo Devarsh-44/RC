@@ -7,8 +7,8 @@ import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/start" },
-  title: "Start a project — RCintel Design Studio",
-  description: "Brief RCintel Design Studio on a brand, product, website, design system or data interface project.",
+  title: "Start a project | Mantissa",
+  description: "Brief Mantissa on a brand, product, website, design system or data interface project.",
 };
 
 /** ?type=brand|product|website|system|data opens that card straight away (linked from /services). */

@@ -6,8 +6,8 @@ import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/media" },
-  title: "Media — RCintel Design Studio",
-  description: "Films and posters from RCintel Design Studio: launch films, campaign cuts and poster design.",
+  title: "Media | Mantissa",
+  description: "Films and posters from Mantissa: launch films, campaign cuts and poster design.",
 };
 
 export default function Media() {

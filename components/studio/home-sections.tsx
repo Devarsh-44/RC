@@ -218,7 +218,7 @@ export function OnePerson() {
   return (
     <section ref={root} aria-labelledby="hs-one-title" className="overflow-x-clip py-28 sm:py-36">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 id="hs-one-title" className="hs-one font-heading text-[clamp(2.5rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.06em] text-rc-night">
+        <h2 id="hs-one-title" className="hs-one font-display text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.06em] text-rc-night">
           Designed{" "}
           <button
             type="button"
@@ -599,8 +599,8 @@ const FAQ = [
   { q: "What do you design?", a: "Brand identities, product UI/UX, websites with motion, design systems, and data or telemetry interfaces. Most projects mix two or three of these." },
   { q: "Do you build it too, or only design it?", a: "Both. The same person takes it from the first sketch in Figma to production code, usually in Next.js, so nothing gets lost in a handoff." },
   { q: "How does a project run?", a: "Brief, shape, build, launch. A short call and a written brief first, then structure and direction reviewed together, then design and code shared as live previews, then launch and handover." },
-  { q: "Where are you, and can we work across time zones?", a: "RCintel is based in India (IST) and works with clients worldwide. Reviews happen on live previews, so you can check progress whenever suits you." },
-  { q: "When can we start?", a: `RCintel opens in January 2027, and briefs are welcome now. Send one through the project form and you'll get a reply by email.` },
+  { q: "Where are you, and can we work across time zones?", a: "Mantissa is based in India (IST) and works with clients worldwide. Reviews happen on live previews, so you can check progress whenever suits you." },
+  { q: "When can we start?", a: `Mantissa opens in January 2027, and briefs are welcome now. Send one through the project form and you'll get a reply by email.` },
   { q: "What does a project cost?", a: "Most projects start from $1,000. A UI/UX audit is a fixed $350 and takes about a week, which is the easiest way to start. Bigger work is quoted from a written brief after a short call, and you see the full price before anything begins." },
   { q: "How do I pay?", a: "50% to start and 50% before handover. I invoice in US dollars, or in pounds or euros if you prefer, and you pay by bank transfer from your own country." },
 ];
@@ -669,7 +669,7 @@ export function ClosingCard() {
   return (
     <section ref={root} id="contact" aria-labelledby="hs-close-title" className="px-2 py-24 sm:px-4">
       <div className="hs-close-card mx-auto max-w-6xl rounded-[2rem] bg-rc-almond px-6 py-16 text-rc-night sm:px-12 sm:py-20">
-        <h2 id="hs-close-title" className="hs-reveal font-heading text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.065em]">
+        <h2 id="hs-close-title" className="hs-reveal font-display text-[clamp(3rem,9vw,8rem)] leading-[0.88] tracking-[-0.065em]">
           Let&apos;s build
           <br />
           the next one.

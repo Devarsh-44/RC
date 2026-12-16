@@ -6,7 +6,7 @@ import { PageTransition } from "@/components/studio/page-transition";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
-  title: "Services — RCintel Design Studio",
+  title: "Services | Mantissa",
   description: "Brand identity, product UI/UX, websites and motion, design systems, and data interfaces.",
 };
 

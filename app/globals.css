@@ -1,5 +1,6 @@
-/* Hallmark v2.0.0 | system: RCintel Brand Kit v2 (locked brand, custom direction) | genre: editorial | signature: speed-field hero with rev-counter word roller */
-/* critique: one brand palette via tokens, sentence-case labels, one reveal family (masked lines), every motion has a reduced-motion path and content renders without JS */
+/* Mantissa (brand book v1.1). Obsidian, graphite, pearl and ash, with neon as
+   one small accent on dark. The rc-* token names stay so every page picks up
+   the Mantissa palette; their values are Mantissa's now. No shadows. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -9,32 +10,38 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sora), system-ui, sans-serif;
-  --font-heading: var(--font-sora), system-ui, sans-serif;
-  --font-mono: var(--font-sora), system-ui, sans-serif;
-  --font-serif: var(--font-sora), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-heading: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: var(--font-display), Georgia, serif;
 
-  --color-rc-night: #1F2A36;
-  --color-rc-deep: #2B3A4C;
-  --color-rc-blue: #7393B3;
-  --color-rc-blue-300: #9DB4CB;
-  --color-rc-blue-700: #5F7F9F;
-  --color-rc-almond: #E1D4C0;
-  --color-rc-paper: #F3EEE5;
-  --color-rc-foil: #C9B89A;
-  --color-rc-ink: #1A242F;
-  --color-rc-panel: #24313F;
-  --color-rc-mat: #141416;
-  --color-rc-chalk: #EDE8DF;
-  --color-rc-linen: #EFE6D8;
-  --color-rc-card: #FBF8F2;
+  --color-rc-night: #0D0E10;
+  --color-rc-deep: #1C1E22;
+  --color-rc-blue: #8A8D92;
+  --color-rc-blue-300: #8A8D92;
+  --color-rc-blue-700: #6E7176;
+  --color-rc-almond: #F1EFEA;
+  --color-rc-paper: #F1EFEA;
+  --color-rc-foil: #8A8D92;
+  --color-rc-ink: #0D0E10;
+  --color-rc-panel: #1C1E22;
+  --color-rc-mat: #0D0E10;
+  --color-rc-chalk: #F1EFEA;
+  --color-rc-linen: #F1EFEA;
+  --color-rc-card: #F1EFEA;
   --color-rc-margin: #C7524A;
 
-  --shadow-rc-nav: 0 8px 30px rgba(0, 0, 0, 0.22);
-  --shadow-rc-pill: 0 8px 24px rgba(0, 0, 0, 0.18);
-  --shadow-rc-preview: 0 24px 60px rgba(0, 0, 0, 0.4);
-  --shadow-rc-paper: 0 2cqw 5cqw rgba(31, 42, 54, 0.12);
-  --drop-shadow-rc-mascot: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --color-mn-obsidian: #0D0E10;
+  --color-mn-graphite: #1C1E22;
+  --color-mn-pearl: #F1EFEA;
+  --color-mn-ash: #8A8D92;
+  --color-mn-neon: #E7FF40;
+
+  --shadow-rc-nav: none;
+  --shadow-rc-pill: none;
+  --shadow-rc-preview: none;
+  --shadow-rc-paper: none;
+  --drop-shadow-rc-mascot: none;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -56,19 +63,19 @@
 
 :root {
   /* Short brand tokens (used in inline styles and art) */
-  --rc-night: #1F2A36;
-  --rc-deep: #2B3A4C;
-  --rc-blue: #7393B3;
-  --rc-blue-300: #9DB4CB;
-  --rc-blue-700: #5F7F9F;
-  --rc-almond: #E1D4C0;
-  --rc-paper: #F3EEE5;
-  --rc-foil: #C9B89A;
-  --rc-ink: #1A242F;
-  --rc-panel: #24313F;
-  --rc-mat: #141416;
-  --rc-chalk: #EDE8DF;
-  --rc-linen: #EFE6D8;
+  --rc-night: #0D0E10;
+  --rc-deep: #1C1E22;
+  --rc-blue: #8A8D92;
+  --rc-blue-300: #8A8D92;
+  --rc-blue-700: #6E7176;
+  --rc-almond: #F1EFEA;
+  --rc-paper: #F1EFEA;
+  --rc-foil: #8A8D92;
+  --rc-ink: #0D0E10;
+  --rc-panel: #1C1E22;
+  --rc-mat: #0D0E10;
+  --rc-chalk: #F1EFEA;
+  --rc-linen: #F1EFEA;
   /* Project colours: each case study's hero, card and colour flood */
   --rc-case-ri360: #D3282C;
   --rc-case-brand: #E1D4C0;
@@ -78,47 +85,48 @@
   --rc-case-tessra: #295068;
   --rc-card: #FBF8F2;
   --rc-margin: #C7524A;
-  --rc-grid-line-dark: rgba(157, 180, 203, 0.06);
-  --rc-grid-line-light: rgba(43, 58, 76, 0.065);
-  --rc-vignette: radial-gradient(ellipse at 30% 50%, rgba(31, 42, 54, 0.92) 0%, rgba(31, 42, 54, 0.55) 45%, rgba(31, 42, 54, 0) 80%);
+  --rc-grid-line-dark: rgba(138, 141, 146, 0.06);
+  --rc-grid-line-light: rgba(13, 14, 16, 0.065);
+  --rc-vignette: radial-gradient(ellipse at 30% 50%, rgba(13, 14, 16, 0.92) 0%, rgba(13, 14, 16, 0.55) 45%, rgba(13, 14, 16, 0) 80%);
+  --mn-neon: #E7FF40;
   /* Safal study stage colours (art material) */
   --rc-stage-1: #E8C9A0;
   --rc-stage-2: #B9CDB0;
   --rc-stage-3: #A9BFD6;
   --rc-stage-4: #D8B4B4;
 
-  --rc-blue-gray: #7393B3;
-  --rc-blue-gray-300: #9DB4CB;
-  --rc-blue-gray-700: #5F7F9F;
-  --rc-almond: #E1D4C0;
-  --rc-deep-slate: #2B3A4C;
-  --rc-night-slate: #1F2A36;
-  --rc-warm-off-white: #F3EEE5;
-  --rc-champagne-foil: #C9B89A;
+  --rc-blue-gray: #8A8D92;
+  --rc-blue-gray-300: #8A8D92;
+  --rc-blue-gray-700: #6E7176;
+  --rc-almond: #F1EFEA;
+  --rc-deep-slate: #1C1E22;
+  --rc-night-slate: #0D0E10;
+  --rc-warm-off-white: #F1EFEA;
+  --rc-champagne-foil: #8A8D92;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --background: #1F2A36;
-  --foreground: #F3EEE5;
-  --card: #2B3A4C;
-  --card-foreground: #F3EEE5;
-  --popover: #1F2A36;
-  --popover-foreground: #F3EEE5;
-  --primary: #E1D4C0;
-  --primary-foreground: #1F2A36;
-  --secondary: #2B3A4C;
-  --secondary-foreground: #F3EEE5;
-  --muted: #2B3A4C;
-  --muted-foreground: #9DB4CB;
-  --accent: #7393B3;
-  --accent-foreground: #1F2A36;
+  --background: #0D0E10;
+  --foreground: #F1EFEA;
+  --card: #1C1E22;
+  --card-foreground: #F1EFEA;
+  --popover: #0D0E10;
+  --popover-foreground: #F1EFEA;
+  --primary: #F1EFEA;
+  --primary-foreground: #0D0E10;
+  --secondary: #1C1E22;
+  --secondary-foreground: #F1EFEA;
+  --muted: #1C1E22;
+  --muted-foreground: #8A8D92;
+  --accent: #8A8D92;
+  --accent-foreground: #0D0E10;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(225, 212, 192, 0.14);
-  --input: rgba(225, 212, 192, 0.18);
-  --ring: #7393B3;
-  --radius: 0.75rem;
+  --border: rgba(241, 239, 234, 0.14);
+  --input: rgba(241, 239, 234, 0.18);
+  --ring: #8A8D92;
+  --radius: 1.25rem;
 }
 
 @layer base {
@@ -128,7 +136,7 @@
 
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-sora), system-ui, sans-serif;
+    font-family: var(--font-instrument), system-ui, sans-serif;
   }
 
   html,
@@ -157,7 +165,7 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-sora), system-ui, sans-serif;
+    font-family: var(--font-instrument), system-ui, sans-serif;
     text-wrap: balance;
   }
 
@@ -232,7 +240,7 @@
 }
 
 .rc-reel-watermark {
-  background-image: url("/brand/rcintel-monogram-mono-slate.svg");
+  background-image: url("/mantissa/mantissa-mark-pearl.svg");
   background-size: 22% auto;
   background-repeat: space;
   background-position: center;
@@ -411,9 +419,17 @@
   background-color: var(--color-rc-almond);
 }
 
+/* Display type: Noto Serif Display Light, 40px and up only (brand book).
+   Unlayered, so it wins over any weight utility next to it. */
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
 /* About: poster type and the swirl clouds. */
 .font-poster {
-  font-family: var(--font-poster), Impact, "Arial Narrow", sans-serif;
+  font-family: var(--font-poster), Georgia, serif;
   font-weight: 400;
 }
 .sc-curl {
@@ -479,4 +495,32 @@
   .cp-hero-cloud {
     opacity: 0;
   }
+}
+
+/* Mantissa home: the name tile's digits (components/mantissa/name-digits.tsx).
+   Without JS a noscript style on the home page shows them. */
+.mn-digits[data-on="false"] .mn-d {
+  opacity: 0;
+  transform: translateY(0.28em);
+}
+.mn-digits .mn-d {
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-digits .mn-d {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* Film grain at 4% over the dark field (brand book). */
+.mn-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

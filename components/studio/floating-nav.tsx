@@ -38,20 +38,23 @@ export function FloatingNav() {
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 sm:pt-5 pointer-events-none">
         <nav
           aria-label="Primary"
-          className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-full border border-rc-almond/15 bg-rc-night/95 px-3 py-2 shadow-rc-nav"
+          className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-4 rounded-[20px] border border-rc-almond/10 bg-rc-deep/95 px-3 py-2.5"
         >
           <Link
             href="/"
-            className="flex items-center pl-2.5 pr-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue rounded-full"
-            aria-label="RCintel Design Studio Home"
+            className="flex items-center pl-2 pr-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rc-blue rounded-xl"
+            aria-label="Mantissa, home"
           >
+            {/* The lockup file as supplied: its viewBox already holds the 1g
+                clear space, and it never goes below 140px wide. */}
             <Image
-              src="/brand/rcintel-signature-almond-for-dark.svg"
-              alt="RCintel"
-              width={92}
-              height={40}
+              src="/mantissa/mantissa-lockup-dark.svg"
+              alt="Mantissa"
+              width={148}
+              height={39}
               priority
-              className="h-8 w-auto"
+              unoptimized
+              className="h-auto w-[148px]"
             />
           </Link>
 
@@ -60,7 +63,7 @@ export function FloatingNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-full px-3.5 py-1.5 text-sm font-medium text-rc-blue-300 transition-[color,background-color,opacity] duration-300 hover:bg-rc-almond/8 hover:text-rc-paper"
+                  className="rounded-full px-3.5 py-1.5 text-sm text-rc-blue-300 transition-[color,background-color,opacity] duration-300 hover:bg-rc-almond/8 hover:text-rc-paper"
                 >
                   {item.label}
                 </Link>
@@ -71,7 +74,7 @@ export function FloatingNav() {
           <div className="flex items-center gap-2">
             <Link
               href="/start"
-              className="group rc-pressable hidden sm:inline-flex items-center gap-2 rounded-full bg-rc-almond py-1 pl-3.5 pr-1 text-xs font-medium text-rc-night hover:bg-rc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
+              className="group rc-pressable hidden sm:inline-flex items-center gap-2 rounded-full bg-rc-paper py-1 pl-3.5 pr-1 text-xs font-medium text-rc-night hover:bg-rc-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rc-blue"
             >
               <span>Start a project</span>
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rc-night/10 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -121,7 +124,7 @@ export function FloatingNav() {
               onClick={() => setOpen(false)}
               style={{ transitionDelay: open ? `${idx * 55}ms` : "0ms" }}
               className={cn(
-                "font-heading text-3xl font-semibold tracking-tight text-rc-paper py-2 border-b border-rc-almond/10 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                "font-display text-[2.5rem] leading-tight text-rc-paper py-2 border-b border-rc-almond/10 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
                 open ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
               )}
             >

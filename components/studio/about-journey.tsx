@@ -18,7 +18,8 @@ const PANEL_ART: Record<string, string | null> = {
   Degree: null,
   "2024": "wedding-rsvp",
   "2026": "ri360",
-  "Jan 2027": "rcintel-brand-system",
+  "Dec 2026": "rcintel-brand-system",
+  "Jan 2027": null,
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -154,14 +155,14 @@ export function AboutJourney() {
     <div ref={root}>
       {/* 1. Hero: a flat poster in the brand colours. Small credits at the
           top, one giant word in brand blue, the desk photo pinned over it with
-          the RCintel seal stamped on, cartoon clouds with turning curls
+          the Mantissa badge stamped on, cartoon clouds with turning curls
           around it, the name set big at the bottom. */}
       <section className="aj-hero relative flex min-h-[100svh] flex-col overflow-clip bg-rc-paper px-4 pb-12 pt-28 sm:px-6 lg:px-8">
         <div className="relative z-30 mx-auto flex w-full max-w-6xl items-start justify-between gap-6">
           <p className="aj-hero-fade font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-rc-deep sm:text-xs">
             {STUDIO_INFO.founderRole}
             <br />
-            RCintel Design Studio
+            {STUDIO_INFO.name}
           </p>
           <h1 className="aj-title text-right font-heading text-[clamp(2rem,4.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.055em]">
             <span className="block text-rc-blue-700">From data</span>
@@ -172,9 +173,9 @@ export function AboutJourney() {
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center py-10 sm:py-6">
           <p
             aria-hidden="true"
-            className="aj-giant font-poster pointer-events-none absolute left-1/2 top-[4%] -translate-x-1/2 select-none whitespace-nowrap text-[clamp(7rem,27vw,25rem)] uppercase leading-[0.8] text-rc-blue sm:top-1/2 sm:-translate-y-1/2"
+            className="aj-giant font-poster pointer-events-none absolute left-1/2 top-[4%] -translate-x-1/2 select-none whitespace-nowrap text-[clamp(5rem,19vw,18rem)] uppercase leading-[0.8] text-rc-blue sm:top-1/2 sm:-translate-y-1/2"
           >
-            <span className="aj-giant-in block">RCintel</span>
+            <span className="aj-giant-in block">Mantissa</span>
           </p>
 
           <Cloud variant={0} depth={0.6} side="left" className="left-[-2%] top-[4%] z-10 w-[clamp(130px,30vw,400px)]" delay={0} />
@@ -194,13 +195,13 @@ export function AboutJourney() {
                 />
               </div>
               <Image
-                src="/brand/rcintel-seal.svg"
+                src="/mantissa/mantissa-badge-dark.svg"
                 alt=""
                 aria-hidden="true"
                 width={220}
                 height={220}
                 unoptimized
-                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] drop-shadow-[0_8px_12px_rgba(31,42,54,0.25)] sm:h-28 sm:w-28"
+                className="aj-seal pointer-events-none absolute -right-6 -top-9 z-10 h-24 w-24 -rotate-[8deg] sm:h-28 sm:w-28"
               />
               <figcaption className="absolute bottom-2.5 left-3 font-mono text-[10px] uppercase tracking-[0.12em] text-rc-deep sm:bottom-3.5">
                 Hi, I&apos;m {STUDIO_INFO.founder.split(" ")[0]}
@@ -218,7 +219,7 @@ export function AboutJourney() {
           </p>
           <div className="aj-hero-fade lg:col-span-4 lg:pb-3">
             <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-rc-deep">
-              The story behind RCintel, told by its founder. {ABOUT.facts[0].value}.
+              The story behind Mantissa, told by its founder. {ABOUT.facts[0].value}.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-rc-night px-3.5 py-1 text-sm text-rc-paper">Scroll to read</p>
           </div>
@@ -356,10 +357,10 @@ export function AboutJourney() {
         </div>
       </section>
 
-      {/* 4. Why RCintel */}
+      {/* 4. Why Mantissa */}
       <section aria-labelledby="aj-why-title" className="mx-auto max-w-6xl px-4 py-28 sm:px-6 sm:py-40 lg:px-8">
         <h2 id="aj-why-title" className="w-fit rounded-full bg-rc-blue px-3.5 py-1 text-sm text-rc-night">
-          Why RCintel
+          Why Mantissa
         </h2>
         <p className="aj-why mt-8 max-w-5xl font-heading text-[clamp(2rem,4.6vw,4rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-rc-night">
           {ABOUT.whyStudio}

@@ -25,9 +25,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudyBySlug(slug);
-  if (!study) return { title: "Case Study Not Found — RCintel Design Studio" };
+  if (!study) return { title: "Case Study Not Found | Mantissa" };
   return {
-    title: `${study.shortTitle} — RCintel Design Studio`,
+    title: `${study.shortTitle} | Mantissa`,
     description: study.summary,
     alternates: { canonical: `/work/${study.slug}` },
     openGraph: { type: "article", title: study.shortTitle, description: study.summary },

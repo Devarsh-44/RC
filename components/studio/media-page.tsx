@@ -244,7 +244,7 @@ export function MediaPage() {
         </h2>
         <div className="mt-16 grid grid-cols-1 gap-x-6 gap-y-10 md:mt-24 md:grid-cols-8">
           <p className="md-fade max-w-[40ch] font-heading text-[clamp(1.25rem,1.7vw,1.7rem)] font-semibold leading-[1.3] tracking-[-0.02em] text-rc-almond md:col-span-4">
-            Launch films, reels, Instagram carousels and posters made at RCintel, each one shown the way it was meant to be seen.
+            Launch films, reels, Instagram carousels and posters made at RCintel, the studio now called Mantissa, each one shown the way it was meant to be seen.
           </p>
           <nav aria-label="On this page" className="md-fade md:col-span-3 md:col-start-6">
             <ol className="border-t border-rc-paper/15">

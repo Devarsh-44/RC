@@ -211,7 +211,7 @@ export function WorkIndex() {
       <div className="mx-auto max-w-6xl">
         <RevealBlock className="mb-12 flex flex-col gap-8 border-b border-rc-almond/14 pb-8 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="font-heading text-4xl font-semibold tracking-[-0.04em] text-rc-paper sm:text-6xl">
+            <h2 className="font-display text-4xl tracking-[-0.04em] text-rc-paper sm:text-6xl">
               Work<span className="text-rc-blue">.</span>{" "}
               <sup className="align-super font-mono text-base font-normal tracking-normal text-rc-blue-300 sm:text-lg">
                 ({pad(CASE_STUDIES.length)})
