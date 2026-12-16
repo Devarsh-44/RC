@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FloatingNav } from "@/components/studio/floating-nav";
-import { StudioFooter } from "@/components/studio/studio-footer";
-import { PageTransition } from "@/components/studio/page-transition";
+import { MnShell } from "@/components/mantissa/shell";
+import { btnPearl, grid, h1, label, pearlTile, tile } from "@/components/mantissa/ui";
 
 export const metadata: Metadata = {
   title: "Page not found | Mantissa",
@@ -17,47 +16,31 @@ const LINKS = [
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-rc-night text-rc-paper">
-      <FloatingNav />
-      <PageTransition>
-        <main className="flex flex-1 items-center">
-          <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-4 pb-24 pt-40 sm:px-6 lg:grid-cols-12 lg:px-8">
-            <div className="lg:col-span-8">
-              <p className="font-mono text-sm tabular-nums text-rc-blue-300">Error 404</p>
-              <h1 className="mt-4 font-display text-[clamp(3.5rem,11vw,9rem)] leading-[0.92] tracking-[-0.055em] text-rc-paper">
-                Off track.
-              </h1>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-rc-almond/80">
-                This page doesn&apos;t exist, or it moved. Head back to the pit lane and pick up from there.
-              </p>
-              <Link
-                href="/"
-                className="rc-pressable mt-10 inline-flex items-center rounded-full bg-rc-almond px-6 py-3 text-sm font-medium text-rc-night hover:bg-rc-paper"
-              >
-                Back to home
-              </Link>
-            </div>
-            <nav aria-label="Elsewhere on the site" className="self-end lg:col-span-4">
-              <ul className="border-t border-rc-almond/14">
-                {LINKS.map((l) => (
-                  <li key={l.href} className="border-b border-rc-almond/14">
-                    <Link
-                      href={l.href}
-                      className="flex items-center justify-between py-4 font-heading text-xl tracking-[-0.02em] text-rc-paper transition-colors duration-200 hover:text-rc-almond"
-                    >
-                      {l.label}
-                      <span aria-hidden="true" className="text-rc-blue-300">
-                        &rarr;
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </section>
-        </main>
-        <StudioFooter />
-      </PageTransition>
-    </div>
+    <MnShell>
+      <div className={grid}>
+        <section aria-labelledby="nf-h" className={`${tile} min-h-[420px] justify-between md:col-span-6 xl:col-span-8`}>
+          <p className={label}>Error 404</p>
+          <h1 id="nf-h" className={`${h1} mn-rise`}>
+            Not exact.
+          </h1>
+          <p className="max-w-[32em] text-[16px] leading-[26px] text-mn-pearl/85">This page doesn&apos;t exist, or it moved. Start again from the home page.</p>
+          <Link href="/" className={btnPearl}>
+            Back to home
+          </Link>
+        </section>
+        <nav aria-label="Elsewhere on the site" className={`${pearlTile} justify-end md:col-span-6 xl:col-span-4`}>
+          <ul className="border-t border-mn-obsidian/15">
+            {LINKS.map((l) => (
+              <li key={l.href} className="border-b border-mn-obsidian/15">
+                <Link href={l.href} className="flex items-center justify-between py-4 text-[18px]">
+                  {l.label}
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </MnShell>
   );
 }

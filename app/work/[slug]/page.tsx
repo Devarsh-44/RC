@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CASE_STUDIES, getCaseStudyBySlug } from "@/lib/studio-data";
-import { FloatingNav } from "@/components/studio/floating-nav";
-import { StudioFooter } from "@/components/studio/studio-footer";
+import { MnNav } from "@/components/mantissa/nav";
+import { MnFooter } from "@/components/mantissa/footer";
 import { CasePage } from "@/components/studio/case-page";
 import { PageTransition } from "@/components/studio/page-transition";
 
@@ -46,12 +46,12 @@ async function CaseStudyContent({ params }: { params: Promise<{ slug: string }> 
 export default function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <div className={`flex min-h-screen flex-col bg-rc-paper text-rc-night`}>
-      <FloatingNav />
+      <MnNav />
       <PageTransition>
-        <main className="flex-1">
+        <main className="flex-1 pt-6 md:pt-0">
           <CaseStudyContent params={params} />
         </main>
-        <StudioFooter />
+        <MnFooter />
       </PageTransition>
     </div>
   );

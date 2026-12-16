@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { HomeExperience } from "@/components/studio/home-experience";
+import { MantissaHome } from "@/components/mantissa/home";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 export default function HomePage() {
-  return <HomeExperience />;
+  return <MantissaHome />;
 }

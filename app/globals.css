@@ -484,3 +484,62 @@
 
 /* Case study hero: Mantissa keeps it still, so the picture sits framed and
    the clouds are shown from the start. */
+
+/* ------------------------------------------------------------------ */
+/* Mantissa bento (components/mantissa). Obsidian field, graphite and   */
+/* pearl tiles, neon only as small points. Brand book v1.1.            */
+/* ------------------------------------------------------------------ */
+
+/* Film grain at 4% over the whole page (brand book allows 3 to 5%). */
+.mn-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Grid paper, as on the logo board's sketch strip. */
+.mn-paper {
+  background-color: var(--color-mn-pearl);
+  background-image:
+    linear-gradient(to right, rgb(13 14 16 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(13 14 16 / 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* The one fast moment on most pages: the title rises once, 320 ms. */
+@keyframes mn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mn-rise {
+    animation: mn-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Home: the name tile's digits (components/mantissa/name-digits.tsx).
+   Without JS a noscript style on the home page shows them. */
+.mn-digits[data-on="false"] .mn-d {
+  opacity: 0;
+  transform: translateY(0.28em);
+}
+.mn-digits .mn-d {
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-digits .mn-d {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+}

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import { FloatingNav } from "@/components/studio/floating-nav";
-import { StudioFooter } from "@/components/studio/studio-footer";
-import { AboutJourney } from "@/components/studio/about-journey";
-import { PageTransition } from "@/components/studio/page-transition";
-
+import { MantissaAbout } from "@/components/mantissa/about";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
@@ -12,15 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return (
-    <div className={`flex min-h-screen flex-col bg-rc-paper text-rc-night`}>
-      <FloatingNav />
-      <PageTransition>
-        <main className="flex-1">
-          <AboutJourney />
-        </main>
-        <StudioFooter />
-      </PageTransition>
-    </div>
-  );
+  return <MantissaAbout />;
 }
